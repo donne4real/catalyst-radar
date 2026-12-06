@@ -68,6 +68,33 @@ CREATE TABLE IF NOT EXISTS runs (
     filings_new    INTEGER DEFAULT 0,
     notes          TEXT
 );
+
+-- One row per (source, extractor). The same article gets one row per
+-- extractor, which is what makes the head-to-head comparison possible: the
+-- two rows differ only in what the two models said.
+CREATE TABLE IF NOT EXISTS extractions (
+    id              INTEGER PRIMARY KEY,
+    source_kind     TEXT NOT NULL,
+    source_id       INTEGER NOT NULL,
+    extractor       TEXT NOT NULL,
+    run_id          TEXT,
+    relevant        INTEGER NOT NULL DEFAULT 0,
+    ticker          TEXT,
+    company         TEXT,
+    event_type      TEXT,
+    direction       TEXT,
+    confidence      REAL,
+    quoted_sentence TEXT,
+    summary         TEXT,
+    guard_status    TEXT NOT NULL DEFAULT 'pass',
+    guard_reason    TEXT,
+    raw_response    TEXT,
+    created_at      TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_extractions_source
+    ON extractions(source_kind, source_id, extractor);
+CREATE INDEX IF NOT EXISTS idx_extractions_ticker ON extractions(ticker);
+CREATE INDEX IF NOT EXISTS idx_extractions_guard ON extractions(guard_status);
 """
 
 def utcnow() -> str:
@@ -97,6 +124,32 @@ class Filing:
     event_type: str | None = None
     primary_document: str | None = None
     source_url: str | None = None
+
+
+@dataclass
+class ExtractionRecord:
+    """One extractor's answer about one source."""
+
+    source_kind: str          # "news" or "filing"
+    source_id: int            # the article id or the filing id
+    extractor: str            # e.g. "gemini:gemini-3.8-flash"
+    relevant: bool = False
+    ticker: str | None = None
+    company: str | None = None
+    event_type: str | None = None
+    direction: str | None = None
+    confidence: float | None = None
+    quoted_sentence: str | None = None
+    summary: str | None = None
+    guard_status: str = "pass"
+    guard_reason: str | None = None
+    raw_response: str | None = None
+    run_id: str | None = None
+
+
+# A failed attempt is not an answer. It is kept — the failure rate is worth
+# measuring — but it does not stop the item from being tried again.
+ERROR_STATUSES = ("error", "invalid_json", "invalid_schema")
 
 
 class Store:
@@ -260,6 +313,118 @@ class Store:
         )
         return int(cur.lastrowid), True
 
+    # ----------------------------------------------------------- extractions
+
+    def insert_extraction(self, record: ExtractionRecord) -> tuple[int, bool]:
+        """Store one extractor's answer. Returns `(row_id, is_new)`.
+
+        One row per (source, extractor). The first *answer* stands, so the
+        ablation compares the first run of each extractor rather than the last
+        one to finish. A failed attempt is replaced by the next real answer.
+        """
+        existing = self.conn.execute(
+            "SELECT id, guard_status FROM extractions"
+            " WHERE source_kind=? AND source_id=? AND extractor=?",
+            (record.source_kind, record.source_id, record.extractor),
+        ).fetchone()
+        if existing and existing["guard_status"] not in ERROR_STATUSES:
+            return existing["id"], False
+
+        values = (
+            record.run_id,
+            1 if record.relevant else 0,
+            record.ticker,
+            record.company,
+            record.event_type,
+            record.direction,
+            record.confidence,
+            record.quoted_sentence,
+            record.summary,
+            record.guard_status,
+            record.guard_reason,
+            record.raw_response,
+            utcnow(),
+        )
+
+        if existing:
+            self.conn.execute(
+                "UPDATE extractions SET run_id=?, relevant=?, ticker=?, company=?,"
+                " event_type=?, direction=?, confidence=?, quoted_sentence=?, summary=?,"
+                " guard_status=?, guard_reason=?, raw_response=?, created_at=?"
+                " WHERE id=?",
+                values + (existing["id"],),
+            )
+            self.conn.commit()
+            return existing["id"], True
+
+        cur = self.conn.execute(
+            "INSERT INTO extractions (source_kind, source_id, extractor, run_id, relevant,"
+            " ticker, company, event_type, direction, confidence, quoted_sentence, summary,"
+            " guard_status, guard_reason, raw_response, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (record.source_kind, record.source_id, record.extractor) + values,
+        )
+        self.conn.commit()
+        return int(cur.lastrowid), True
+
+    def pending_articles(
+        self,
+        extractor: str,
+        limit: int | None = None,
+        sources: list[str] | None = None,
+        since_days: int | None = None,
+    ) -> list[sqlite3.Row]:
+        """Articles this extractor has not looked at yet.
+
+        Syndicated copies are skipped: they are the same story told by another
+        outlet, and paying for a second reading of it buys nothing.
+        """
+        sql = (
+            "SELECT a.* FROM articles a"
+            " LEFT JOIN extractions e ON e.source_kind = 'news' AND e.source_id = a.id"
+            "   AND e.extractor = ?"
+            "   AND e.guard_status NOT IN ('error', 'invalid_json', 'invalid_schema')"
+            " WHERE e.id IS NULL AND a.duplicate_of IS NULL"
+        )
+        params: list = [extractor]
+        if sources:
+            sql += f" AND a.source IN ({','.join('?' for _ in sources)})"
+            params.extend(sources)
+        if since_days:
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+            sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
+            params.append(cutoff)
+        sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
+        if limit:
+            sql += " LIMIT ?"
+            params.append(int(limit))
+        return self.conn.execute(sql, params).fetchall()
+
+    def pending_filings(
+        self,
+        extractor: str,
+        limit: int | None = None,
+        since_days: int | None = None,
+    ) -> list[sqlite3.Row]:
+        """Filings this extractor has not looked at yet."""
+        sql = (
+            "SELECT f.* FROM filings f"
+            " LEFT JOIN extractions e ON e.source_kind = 'filing' AND e.source_id = f.id"
+            "   AND e.extractor = ?"
+            "   AND e.guard_status NOT IN ('error', 'invalid_json', 'invalid_schema')"
+            " WHERE e.id IS NULL"
+        )
+        params: list = [extractor]
+        if since_days:
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+            sql += " AND f.filing_date >= ?"
+            params.append(cutoff)
+        sql += " ORDER BY f.filing_date DESC, f.id DESC"
+        if limit:
+            sql += " LIMIT ?"
+            params.append(int(limit))
+        return self.conn.execute(sql, params).fetchall()
+
     # -------------------------------------------------------------- reads
 
     def counts(self) -> dict:
@@ -272,6 +437,10 @@ class Store:
             "articles_syndicated": one("SELECT COUNT(*) FROM articles WHERE duplicate_of IS NOT NULL"),
             "filings": one("SELECT COUNT(*) FROM filings"),
             "runs": one("SELECT COUNT(*) FROM runs"),
+            "extractions": one("SELECT COUNT(*) FROM extractions"),
+            "extractions_passed": one(
+                "SELECT COUNT(*) FROM extractions WHERE guard_status = 'pass'"
+            ),
         }
 
     def recent_filings(self, limit: int = 50) -> list[sqlite3.Row]:

@@ -1,0 +1,343 @@
+"""Running an extractor across the corpus.
+
+Two channels, one loop each:
+
+* **news** — a headline, matched against the watchlist first, then judged.
+* **filing** — an 8-K's text, with the SEC's own item codes as a prior.
+
+Both write one row per (source, extractor). Rows that fail a guard are stored
+with the reason attached, because how often each extractor trips a guard is
+one of the numbers the ablation reports.
+"""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+
+import requests
+
+from ..candidates import load_aliases, match_candidates
+from ..config import Settings, load_universe
+from ..filing_text import fetch_filing_text
+from ..storage import ExtractionRecord, Store
+from .guards import apply_guards
+from .prompts import FILING_SYSTEM, NEWS_SYSTEM, build_filing_prompt, build_news_prompt
+from .providers.base import ProviderResult
+from .schema import parse_extraction
+
+GUARD_REJECTIONS = ("ticker_rejected", "quote_rejected")
+
+
+@dataclass
+class ExtractStats:
+    """What one extractor did over one channel."""
+
+    extractor: str = ""
+    channel: str = "news"
+    attempted: int = 0
+    relevant: int = 0
+    usable: int = 0
+    guard_rejected: int = 0
+    invalid: int = 0
+    errors: int = 0
+    requests: int = 0
+    prompt_tokens: int = 0
+    output_tokens: int = 0
+    guard_breakdown: dict = field(default_factory=dict)
+
+    def as_dict(self) -> dict:
+        return {
+            "extractor": self.extractor,
+            "channel": self.channel,
+            "attempted": self.attempted,
+            "relevant": self.relevant,
+            "usable": self.usable,
+            "guard_rejected": self.guard_rejected,
+            "invalid": self.invalid,
+            "errors": self.errors,
+            "requests": self.requests,
+            "prompt_tokens": self.prompt_tokens,
+            "output_tokens": self.output_tokens,
+            "guard_breakdown": dict(self.guard_breakdown),
+        }
+
+
+def extract_news(
+    settings: Settings,
+    store: Store,
+    extractor,
+    *,
+    limit: int | None = None,
+    sources: list[str] | None = None,
+    since_days: int | None = None,
+    run_id: str | None = None,
+    progress=None,
+    max_workers: int = 4,
+    keep_raw: bool = False,
+) -> ExtractStats:
+    """Run an extractor over the collected headlines."""
+    universe = load_universe(settings.universe_path())
+    aliases = load_aliases(settings.root / "config" / "aliases.txt")
+    watchlist = [entry.ticker for entry in universe]
+    stats = ExtractStats(extractor=extractor.name, channel="news")
+
+    rows = store.pending_articles(
+        extractor.name, limit=limit, sources=sources, since_days=since_days
+    )
+    if not rows:
+        return stats
+
+    def work(row):
+        headline = row["title"]
+        candidates = match_candidates(headline, universe, aliases)
+        prompt = build_news_prompt(headline, candidates)
+        try:
+            result = extractor.extract(prompt, system=NEWS_SYSTEM)
+        except Exception as exc:  # one bad reply must not kill the run
+            result = ProviderResult(ok=False, error=f"extractor raised: {exc}")
+        return row, candidates, result
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for row, candidates, result in pool.map(work, rows):
+            stats.attempted += 1
+            stats.requests += 1
+            stats.prompt_tokens += result.prompt_tokens
+            stats.output_tokens += result.output_tokens
+
+            if not result.ok:
+                stats.errors += 1
+                store.insert_extraction(
+                    ExtractionRecord(
+                        source_kind="news",
+                        source_id=row["id"],
+                        extractor=extractor.name,
+                        run_id=run_id,
+                        guard_status="error",
+                        guard_reason=result.error[:300],
+                        raw_response=(result.text or "")[:2000],
+                    )
+                )
+                continue
+
+            extraction, status = parse_extraction(result.text)
+            if extraction is None:
+                stats.invalid += 1
+                store.insert_extraction(
+                    ExtractionRecord(
+                        source_kind="news",
+                        source_id=row["id"],
+                        extractor=extractor.name,
+                        run_id=run_id,
+                        guard_status=status,
+                        guard_reason="the reply was not usable JSON",
+                        raw_response=(result.text or "")[:2000],
+                    )
+                )
+                continue
+
+            outcome = apply_guards(extraction, row["title"], watchlist)
+            company = extraction.company or next(
+                (c.name for c in candidates if c.ticker == extraction.ticker), None
+            )
+            store.insert_extraction(
+                ExtractionRecord(
+                    source_kind="news",
+                    source_id=row["id"],
+                    extractor=extractor.name,
+                    run_id=run_id,
+                    relevant=extraction.relevant,
+                    ticker=extraction.ticker,
+                    company=company,
+                    event_type=extraction.event_type,
+                    direction=extraction.direction,
+                    confidence=extraction.confidence,
+                    quoted_sentence=extraction.quoted_sentence,
+                    summary=extraction.summary,
+                    guard_status=outcome.status,
+                    guard_reason=outcome.reason,
+                    raw_response=(result.text or "")[:2000] if keep_raw else None,
+                )
+            )
+
+            if extraction.relevant:
+                stats.relevant += 1
+            if outcome.status in GUARD_REJECTIONS:
+                stats.guard_rejected += 1
+                stats.guard_breakdown[outcome.status] = (
+                    stats.guard_breakdown.get(outcome.status, 0) + 1
+                )
+            if outcome.ok:
+                stats.usable += 1
+
+            if progress and stats.attempted % 25 == 0:
+                progress(
+                    f"  {extractor.name}: {stats.attempted} headlines, "
+                    f"{stats.relevant} relevant, {stats.usable} usable"
+                )
+
+    return stats
+
+
+def extract_filings(
+    settings: Settings,
+    store: Store,
+    extractor,
+    *,
+    limit: int | None = None,
+    since_days: int = 7,
+    run_id: str | None = None,
+    progress=None,
+    session: requests.Session | None = None,
+    max_workers: int = 2,
+    keep_raw: bool = False,
+) -> ExtractStats:
+    """Run an extractor over recent 8-K filings."""
+    universe = {
+        entry.ticker: entry.name for entry in load_universe(settings.universe_path())
+    }
+    watchlist = list(universe)
+    stats = ExtractStats(extractor=extractor.name, channel="filing")
+    session = session or requests.Session()
+
+    rows = store.pending_filings(extractor.name, limit=limit, since_days=since_days)
+    if not rows:
+        return stats
+
+    def work(row):
+        ticker = row["ticker"]
+        if not ticker:
+            return row, None, ProviderResult(ok=False, error="filing has no ticker")
+        text = fetch_filing_text(
+            row["source_url"], settings, session=session, cache_dir=settings.cache_dir()
+        )
+        if not text:
+            return row, None, ProviderResult(ok=False, error="could not fetch the filing text")
+        prompt = build_filing_prompt(
+            ticker,
+            universe.get(ticker, ticker),
+            row["items"] or "none",
+            row["event_type"] or "other",
+            text,
+        )
+        try:
+            result = extractor.extract(prompt, system=FILING_SYSTEM)
+        except Exception as exc:
+            result = ProviderResult(ok=False, error=f"extractor raised: {exc}")
+        return row, text, result
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for row, text, result in pool.map(work, rows):
+            stats.attempted += 1
+            stats.requests += 1
+            stats.prompt_tokens += result.prompt_tokens
+            stats.output_tokens += result.output_tokens
+
+            if not result.ok or text is None:
+                stats.errors += 1
+                store.insert_extraction(
+                    ExtractionRecord(
+                        source_kind="filing",
+                        source_id=row["id"],
+                        extractor=extractor.name,
+                        run_id=run_id,
+                        guard_status="error",
+                        guard_reason=result.error[:300],
+                        raw_response=(result.text or "")[:2000],
+                    )
+                )
+                continue
+
+            extraction, status = parse_extraction(result.text)
+            if extraction is None:
+                stats.invalid += 1
+                store.insert_extraction(
+                    ExtractionRecord(
+                        source_kind="filing",
+                        source_id=row["id"],
+                        extractor=extractor.name,
+                        run_id=run_id,
+                        guard_status=status,
+                        guard_reason="the reply was not usable JSON",
+                        raw_response=(result.text or "")[:2000],
+                    )
+                )
+                continue
+
+            # The ticker comes from EDGAR, not from the model. The model may
+            # only say what happened, not who it happened to.
+            extraction.ticker = row["ticker"]
+            outcome = apply_guards(extraction, text, watchlist)
+
+            store.insert_extraction(
+                ExtractionRecord(
+                    source_kind="filing",
+                    source_id=row["id"],
+                    extractor=extractor.name,
+                    run_id=run_id,
+                    relevant=extraction.relevant,
+                    ticker=extraction.ticker,
+                    company=universe.get(extraction.ticker),
+                    event_type=extraction.event_type,
+                    direction=extraction.direction,
+                    confidence=extraction.confidence,
+                    quoted_sentence=extraction.quoted_sentence,
+                    summary=extraction.summary,
+                    guard_status=outcome.status,
+                    guard_reason=outcome.reason,
+                    raw_response=(result.text or "")[:2000] if keep_raw else None,
+                )
+            )
+
+            if extraction.relevant:
+                stats.relevant += 1
+            if outcome.status in GUARD_REJECTIONS:
+                stats.guard_rejected += 1
+                stats.guard_breakdown[outcome.status] = (
+                    stats.guard_breakdown.get(outcome.status, 0) + 1
+                )
+            if outcome.ok:
+                stats.usable += 1
+
+            if progress and stats.attempted % 10 == 0:
+                progress(
+                    f"  {extractor.name}: {stats.attempted} filings, "
+                    f"{stats.usable} usable"
+                )
+
+    return stats
+
+
+def extraction_status(store: Store) -> list[dict]:
+    """What each extractor has produced so far."""
+    rows = store.conn.execute(
+        "SELECT extractor, source_kind, COUNT(*) AS n,"
+        " SUM(CASE WHEN relevant = 1 THEN 1 ELSE 0 END) AS relevant,"
+        " SUM(CASE WHEN guard_status = 'pass' THEN 1 ELSE 0 END) AS passed,"
+        " SUM(CASE WHEN guard_status IN ('ticker_rejected', 'quote_rejected')"
+        "   THEN 1 ELSE 0 END) AS rejected"
+        " FROM extractions GROUP BY extractor, source_kind"
+        " ORDER BY extractor, source_kind"
+    ).fetchall()
+
+    return [
+        {
+            "extractor": row["extractor"],
+            "channel": row["source_kind"],
+            "rows": row["n"],
+            "relevant": row["relevant"] or 0,
+            "passed": row["passed"] or 0,
+            "guard_rejected": row["rejected"] or 0,
+        }
+        for row in rows
+    ]
+
+
+def extraction_tickers(store: Store, extractor: str, limit: int = 15) -> list[dict]:
+    """The companies an extractor flagged most often."""
+    rows = store.conn.execute(
+        "SELECT ticker, COUNT(*) AS n FROM extractions"
+        " WHERE extractor = ? AND guard_status = 'pass' AND ticker IS NOT NULL"
+        " GROUP BY ticker ORDER BY n DESC LIMIT ?",
+        (extractor, int(limit)),
+    ).fetchall()
+    return [{"ticker": row["ticker"], "events": row["n"]} for row in rows]

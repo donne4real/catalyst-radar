@@ -1,9 +1,13 @@
 # Catalyst Radar
 
-> **Status: the collector is built and running; the analysis is not.** As of 5 Dec 2026 the
-> project holds a real corpus — 35,982 SEC filings going back to 1994, and the last day's news
-> headlines for every S&P 100 company — but nothing is extracted, scored or backtested yet.
-> That is the next stage, and it needs an LLM key.
+> **Status: the collector and the extraction stage are built; the backtest is not.** As of
+> 5 Dec 2026 the project holds a real corpus — 35,982 SEC filings going back to 1994, and the
+> last day's news headlines for every S&P 100 company — and it now reads those headlines with a
+> language model, checks what the model says against two deterministic rules, and commits the
+> headline record to the repository every day so the history keeps growing.
+>
+> What is *not* built yet: the price join, the scoring, the backtest harness against the
+> baselines, and the dashboard. The one input the built part needs is a Google AI Studio key.
 >
 > The design and every decision behind it are in [`DESIGN.md`](DESIGN.md).
 
@@ -25,7 +29,7 @@ Three things in that sentence do the work:
 
 ## What is built right now
 
-The **collector** is built and running. The **analysis** is not.
+The **collector** and the **extraction stage** are built. The **measurement** is not.
 
 | Piece | State |
 |---|---|
@@ -33,20 +37,28 @@ The **collector** is built and running. The **analysis** is not.
 | SEC filings | **35,982** 8-K filings, 100 companies, **1994-01-10 → 2026-12-04**, every one carrying its item codes |
 | News headlines | **868** distinct headlines from the last day, 20 syndicated copies flagged, 25 generated quote pages filtered out |
 | Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
-| Tests | 55 passing |
-| Extraction (LLM) | Not built — next |
-| Scoring, backtest, dashboard | Not built |
+| Durable corpus | `corpus/headlines.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
+| Daily collection | GitHub Actions, 06:17 UTC: restore corpus → collect → export → commit |
+| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared |
+| Tests | 119 passing |
+| Price join, scoring, backtest, dashboard | Not built |
 
 Run it yourself:
 
 ```bash
 pip install -e .
 catalyst-radar collect        # pull filings and headlines into the store
+catalyst-radar extract        # read the headlines with a model, apply the guards
+catalyst-radar extract-status # what each extractor has produced
+catalyst-radar corpus export  # write new headlines to the durable file
 catalyst-radar report         # render the daily digest
 catalyst-radar counts         # what is in the store
 ```
 
 Or from a clone without installing: `python scripts/cr.py collect`.
+
+The extractor reads its key from the `GEMINI_API_KEY` environment variable, or from
+`~/.catalyst-radar/gemini_api_key.txt`. It is never stored in the repository.
 
 ## Two things the first build discovered
 
@@ -62,6 +74,26 @@ was a generated quote page — options chains, bond profiles, chart widgets — 
 template. No overlap threshold separates them: false positives scored as high as 0.833 while true
 positives went as low as 0.600. Filtering that genre instead of tuning the number took flagged
 pairs from 36 to 20, and the near-duplicate precision from roughly 47% to roughly 95%.
+
+## What the second build discovered
+
+**Almost every headline names a watched company, and almost none of them is an event.** Running the
+watchlist matcher over the 868 collected headlines: **802 of them (92.4%) name at least one S&P 100
+company.** Reading the matched set shows what that number actually means:
+
+- *"Amazon Listed a 2-story Tiny Home With a Bright, Airy Layout—Plus a Full Kitchen and 2
+  Balconies Under $45K"* — a house listing **on** Amazon.
+- *"Lamoni residents want answers after Amazon packages go undelivered"* — a local delivery
+  complaint.
+- *"Why Did Accenture Stock Jump?"* — a genuine catalyst that names no cause at all.
+
+So the model stage is not decoration. A rule that filtered on company names would call the first two
+catalysts. The matcher only *proposes* candidates; the model decides whether each one is an event,
+and the two guards check the answer afterwards.
+
+This is also why the headline record is committed to the repository. The news window only reaches
+back about three months, so a headline that is not collected today cannot be collected tomorrow.
+The daily GitHub Actions job exists for exactly that reason.
 
 ## Why the evaluation is the actual product
 
@@ -91,15 +123,18 @@ If the system does not beat the naive baseline, that gets published too.
 ## How it will work
 
 ```
-06:00 ET cron (GitHub Actions)
+06:17 UTC cron (GitHub Actions)
      │
      ├── Google News RSS   → headlines        (free, no key)  ← primary
      ├── GDELT DOC 2.0     → headlines        (free, no key)  ← backup
      └── SEC EDGAR         → 8-K filings      (free, no key)
               │
-     ingest → dedupe → filter quote pages → resolve company → ticker
+     ingest → dedupe → filter quote pages → match company names
               │
-     extract (two LLMs, one schema, compared head-to-head)
+     corpus/headlines.jsonl  ← the durable record, committed to the repo
+              │
+     extract (two models, one schema, compared head-to-head)
+              │   guards: ticker on the watchlist · quotation verbatim
               │
      score: severity × direction × source weight × coverage
               │
@@ -110,7 +145,8 @@ If the system does not beat the naive baseline, that gets published too.
 
 Two guards stop the model from making things up, and both are deterministic rather than
 trust-based: a ticker must exist in the S&P 100 list the system holds, and any sentence the model
-quotes must appear **verbatim** in the source text.
+quotes must appear **verbatim** in the source text. The prompt asks for that quotation on purpose —
+a model that has to produce a span of the source has to have read it.
 
 ## Data sources (all free, no API key required)
 

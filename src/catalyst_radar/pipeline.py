@@ -57,6 +57,7 @@ def run_daily(
     skip_google_news: bool = False,
     sources: list[str] | None = None,
     timespan: str | None = None,
+    include_history: bool | None = None,
     verbose: bool = True,
 ) -> RunResult:
     settings = settings or load_settings()
@@ -92,6 +93,7 @@ def run_daily(
             result.edgar = ingest_edgar(
                 universe, ticker_map, settings, store, run_id,
                 session=session, limit=limit, progress=log,
+                include_history=include_history,
             )
             log(
                 f"    EDGAR: {result.edgar.get('filings_new', 0)} new filings "

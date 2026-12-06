@@ -1,8 +1,9 @@
 # Catalyst Radar — Design & Decision Record
 
-**Owner:** Leye Ajibola · **Status:** DESIGN ONLY — nothing built yet
-**Written:** 5 Dec 2026 · **Repo owner:** `donne4real`
-**Start condition:** build begins after Project Aso Oke ships (13 Dec 2026)
+**Owner:** Leye Ajibola · **Status:** COLLECTOR + EXTRACTION BUILT — evaluation harness to come
+**Written:** 5 Dec 2026 · **Last updated:** 5 Dec 2026 (extraction stage) · **Repo owner:** `donne4real`
+**Start condition:** build begins after Project Aso Oke ships (13 Dec 2026) — *overridden by the
+owner on 5 Dec 2026, who asked for the build to start now*
 
 ---
 
@@ -50,23 +51,27 @@ measured, reproducible pipeline whose ranking quality is reported honestly.
 ## 3. Architecture
 
 ```
-                  06:00 ET cron  (GitHub Actions)
+                  06:17 UTC cron  (GitHub Actions)
                             │
       ┌─────────────────────┴─────────────────────┐
-      │  GDELT DOC 2.0        EDGAR (8-K / 10-Q)  │
-      │  broad crawl          2+ yr history        │
-      │  3-mo window          keyless              │
+      │  Google News RSS       EDGAR (8-K)         │
+      │  primary news source   32 yr history       │
+      │  keyless               keyless             │
       └─────────────────────┬─────────────────────┘
                             ▼
-    ingest → normalize → dedupe (title simhash + canonical URL)
+    ingest → normalize → dedupe (exact + near-duplicate + widget filter)
                             ▼
-    entity resolve (SEC company_tickers.json whitelist + alias table)
+    corpus/headlines.jsonl  ← the durable record, committed to the repo
                             ▼
-    extract ─── A: API small model ──┐
-              B: local HF model ────┤ same Pydantic schema; both write to one table
-                                    ▼
+    candidate match (watchlist names + aliases) → which companies are named
+                            ▼
+    extract ─── A: Gemini free tier ──┐
+              B: local HF / ZeroGPU ──┤ one Pydantic schema; both write to one table
+                                       ▼
+    guards: ticker on the watchlist · quotation verbatim in the source
+                                       ▼
     score: severity × direction × source_weight × log(1 + distinct_outlets)
-                                    ▼
+                                       ▼
     SQLite ──▶ dashboard (Cloudflare Pages) + JSON feed
       │
       └─▶ eval harness: backtest vs B0–B3 baselines, train/report split
@@ -143,6 +148,36 @@ optional: the raw headline feed contains local crime reports, consumer-lifestyle
 retail stories that merely mention a watched company, and only a relevance filter can tell them
 apart from "this company just agreed to be acquired".
 
+### What the second build measured (5 Dec 2026)
+
+The extraction stage was built and then measured against the real corpus before any model was run
+on it (`scripts/measure_candidates.py`).
+
+**802 of 868 headlines (92.4%) name at least one watched company. 66 name none.** The named ones are
+mostly noise:
+
+| Headline | Watchlist match | What it actually is |
+|---|---|---|
+| "Amazon Listed a 2-story Tiny Home With a Bright, Airy Layout—Plus a Full Kitchen and 2 Balconies Under $45K" | AMZN | a house listing *on* Amazon |
+| "Lamoni residents want answers after Amazon packages go undelivered" | AMZN | a local delivery complaint |
+| "'Vought Rising' Trailer: 'The Boys' Prequel Sets Amazon Release Date and Drops Super-Charged Footage" | AMZN | a streaming trailer |
+| "Why Did Accenture Stock Jump?" | ACN | a real catalyst that names no cause |
+
+So the matching step is **candidate generation, not judgement** — it is cheap, deterministic and
+auditable, and it produces false candidates on purpose. The model's job is the part that cannot be
+written as a rule: is this a *mention* or an *event*, and what did it say?
+
+Three consequences for the design:
+
+1. **The LLM stage is load-bearing, with a measured number behind it.** A regex pipeline that
+   filtered on company names would flag the first three headlines above as catalysts.
+2. **A headline can be a catalyst without naming a cause** (the Accenture line). The model has to
+   cope with low information, and its own confidence has to be allowed to be low — which is why
+   `confidence` is recorded but never used as a gate.
+3. **The 66 headlines that name nobody are not wasted.** They are the market-wide channel: index
+   moves, rates, macro shocks. They get their own prompt, which can only answer "macro event" or
+   "not an event" — and the guard requires `ticker: null` for a macro answer.
+
 ---
 
 ## 5. Module layout
@@ -162,38 +197,47 @@ catalyst-radar/
 │   ├── storage.py               SQLite schema, migrations, insert helpers
 │   ├── dedupe.py                exact + near-duplicate detection, widget filter
 │   ├── entities.py              SEC ticker → CIK map, ticker spelling variants
+│   ├── candidates.py            which watched companies a headline names
+│   ├── corpus.py                the durable headline corpus (JSONL in, JSONL out)
+│   ├── filing_text.py           EDGAR HTML → plain text, cached on disk
+│   ├── secrets.py               key from the environment or a key file
 │   ├── ingest/
 │   │   ├── edgar.py             submissions + 8-K items, User-Agent, <10 req/s
 │   │   ├── google_news.py       RSS headlines, publisher-prefix stripping
 │   │   └── gdelt.py             ArtList, fail-fast on 429
-│   ├── extract/                 ← M4/M5, not built yet
-│   │   ├── schema.py            Pydantic Extraction model
-│   │   ├── prompt.py            versioned prompts + few-shot examples
-│   │   ├── api_extractor.py     extractor A
-│   │   ├── hf_extractor.py      extractor B (local model, constrained decoding)
-│   │   └── compare.py           A/B agreement report
+│   ├── extract/                 ← M4/M5, built 5 Dec 2026
+│   │   ├── schema.py            Pydantic Extraction model, lenient JSON parsing
+│   │   ├── prompts.py           news prompt + filing prompt
+│   │   ├── guards.py            ticker whitelist + verbatim quote checks
+│   │   ├── runner.py            the loop over the corpus, one per channel
+│   │   └── providers/
+│   │       ├── gemini.py        extractor A — Gemini on the AI Studio free tier
+│   │       └── hf_zero.py       extractor B — local model or a ZeroGPU space
 │   ├── score.py                 severity × direction × source_weight × coverage
 │   ├── prices.py                daily bars + forward-return join
 │   ├── pipeline.py              daily run orchestration
 │   ├── report.py                Markdown digest + JSON feed
-│   └── cli.py                   collect / report / counts / universe
+│   └── cli.py                   collect / extract / corpus / report / counts
 ├── eval/                        ← M6/M7, not built yet
 │   ├── backtest.py              walk the stored window, compute metrics
 │   ├── baselines.py             B0 random, B1 mentioned-basket, B2 VADER, B3 SPY
 │   ├── metrics.py               hit rate, excess return, IC, coverage, turnover
 │   ├── splits.py                train / report window split
 │   └── report.py                regenerate results.md + charts
+├── corpus/
+│   └── headlines.jsonl           the durable headline record, committed
 ├── data/                        ← git-ignored except data/labeled/
-│   ├── catalyst.sqlite          the store: articles, filings, runs
-│   ├── cache/                   cached API responses
+│   ├── catalyst.sqlite          the store: articles, filings, extractions, runs
+│   ├── cache/                   cached API responses and filing text
 │   └── labeled/                 hand-labeled extraction sample (~200 articles, committed)
-├── tests/                       55 tests
+├── tests/                       119 tests
 ├── scripts/
 │   ├── snapshot_universe.py     refresh the S&P 100 watchlist
+│   ├── measure_candidates.py    how many headlines name a watched company
 │   ├── run_daily.py             collect, without installing
 │   └── cr.py                    any command, without installing
 └── .github/workflows/
-    ├── daily.yml                cron 06:00 ET
+    ├── daily-collect.yml        cron 06:17 UTC — collect, export, commit
     └── eval.yml                 on demand + weekly
 ```
 
@@ -216,34 +260,60 @@ A Pages project must exist before the deploy workflow can target it:
 
 ## 6. Extraction contract
 
+**As built (5 Dec 2026)** — `src/catalyst_radar/extract/schema.py`:
+
 ```python
 class Extraction(BaseModel):
-    ticker: str | None            # must exist in the S&P 100 whitelist
-    company_name: str | None
-    event_type: Literal["mna", "earnings", "guidance", "regulatory",
-                        "product", "litigation", "management",
-                        "dividend", "other"]
-    direction: Literal["bullish", "bearish", "neutral", "uncertain"]
-    severity: Literal[1, 2, 3]    # 3 = material
-    quoted_sentence: str          # must be a verbatim substring of the source
-    source_url: str
-    published_at: datetime
-    confidence: float             # 0..1
+    relevant: bool = False
+    ticker: Optional[str] = None        # must exist in the S&P 100 whitelist
+    company: Optional[str] = None
+    event_type: Literal["earnings", "guidance", "mna", "management", "regulatory",
+                        "product", "litigation", "financing", "macro", "other"]
+    direction: Literal["positive", "negative", "neutral", "unclear"]
+    confidence: float = 0.0             # the model's own, recorded but not trusted
+    quoted_sentence: str = ""           # must be a verbatim span of the source
+    summary: str = ""
 ```
 
 **Two hard guards, both deterministic and cheap — applied after the model returns:**
 
 1. **Ticker whitelist.** Any `ticker` not in the S&P 100 file is rejected outright.
-2. **Verbatim quote check.** `quoted_sentence` must be a substring of the source text. A quote
-   that does not appear is a fabrication — fail the row.
+2. **Verbatim quote check.** `quoted_sentence` must appear in the source text. A quote that does not
+   appear is a fabrication — fail the row. A quote that is the whole source is also rejected, unless
+   the source is under 40 characters and there is nothing shorter to select.
 
 These two checks catch hallucinated tickers and invented quotes at the gate, without trusting the
-model's own confidence score. "Not relevant to this company" is expressed as `ticker: null`, which
-is a valid, expected outcome — not an error.
+model's own confidence score. "Not relevant to this company" is expressed as `relevant: false`,
+which is a valid, expected outcome — not an error.
 
-**Extractor B** (local model): a small instruction-tuned model (Qwen3-8B or Llama-3.1-8B class)
-running on the existing HF ZeroGPU setup, with JSON-schema-constrained decoding (Outlines) so it
-emits the schema natively instead of hoping for valid JSON.
+**The guards are not a safety net bolted on afterwards; the prompt asks for the quotation on
+purpose.** A model that has to produce a verbatim span of the source is much harder to hallucinate
+with, because the span has to exist. The guard then checks that it does.
+
+**A rejected row is still stored**, with the guard that rejected it and why. How often each extractor
+trips a guard is one of the numbers the ablation reports.
+
+**Extraction runs on headlines, not article bodies.** The RSS feed gives a headline and a
+`news.google.com` redirect; the publisher's own text is not fetched. A quotation is therefore
+checked against the headline. The consequence is honest and worth stating: **a story whose company
+is named only in the body is not attributed**, because the headline does not name it. See §4 for the
+size of that effect.
+
+**Extractor A — Gemini on the Google AI Studio free tier** (decided 5 Dec 2026). Free tier publishes
+200 requests/minute and 10,000 requests/day, which covers ~900 headlines a day with room to spare, and
+needs no card. The key is read from `GEMINI_API_KEY` or from `~/.catalyst-radar/gemini_api_key.txt`,
+sent in the `x-goog-api-key` header, and never appears in a URL, a log line or an error message.
+Model: `gemini-3.8-flash` (or `gemini-3.5-flash-lite`). The deprecated `gemini-2.5-flash` and
+`gemini-2.5-pro` are not used — they silently re-route, which would make the ablation a comparison
+of two models other than the one named.
+
+**Extractor B** (local model): a small instruction-tuned model (Qwen2.5-1.5B class) run either
+through a local `transformers` pipeline or on the existing HF ZeroGPU setup, reached with
+`gradio_client`. Both paths are written; neither has been exercised against a live endpoint yet.
+
+**The extractor does not depend on native structured output.** JSON is prompted for, parsed leniently
+(fenced blocks and surrounding prose are tolerated), validated with Pydantic, and then handed to the
+guards. Gemini's `responseSchema` is available behind a flag, but the pipeline does not require it.
 
 ---
 
@@ -321,37 +391,42 @@ report) is the credibility pattern this project should match.
 
 ## 10. Build order — 12–14 sessions at ≤3 hrs/wk
 
-### Build status (5 Dec 2026)
+### Build status (5 Dec 2026, second increment)
 
-**M0, M1 and the ingest half of M3 are built and working.** The corpus exists and is growing.
+**M0, M1, M3-ingest and M4 are built. M5 is written but not exercised against a live endpoint.**
 
 | # | Milestone | Sessions | Status |
 |---|---|---|---|
 | M0 | Repo skeleton, LICENSE, settings, versioned S&P 100 snapshot | 1 | ✅ **Done** — 101 securities, as-of 2026-12-05, snapshot archived |
 | M1 | EDGAR ingestion → SQLite. No LLM. 8-K events only. | 1 | ✅ **Done** — 35,982 filings, 100 companies, 1994-01-10 → 2026-12-04 |
 | M2 | Price join + forward-return builder | 1 | ⬜ Not started |
-| M3 | GDELT ingestion + dedupe + headline extraction | 2 | ◐ **Half done** — dedupe built and measured; extraction is M4 |
-| M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ⬜ Not started — **next** |
-| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ⬜ Not started |
+| M3 | News ingestion + dedupe + headline extraction | 2 | ◐ **Ingest done** — two sources, dedupe built and measured; the extraction half is M4 |
+| M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ✅ **Done** — schema, prompts, guards, Gemini client, runner, CLI, 119 tests |
+| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **Written, not exercised** — `hf-local` and `hf-zero` providers exist; neither has run against a live endpoint, and the A/B report is not written |
 | M6 | Scoring + backtest over the stored window | 2 | ⬜ Not started |
 | M7 | Baselines + metrics + train/report split | 2 | ⬜ Not started |
-| M8 | Dashboard + daily cron | 2 | ⬜ Not started |
+| M8 | Dashboard + daily cron | 2 | ◐ **Cron done** — the collector now runs on GitHub Actions daily and commits the corpus; the dashboard is not built |
 | M9 | README, results.md, limitations, hub card, demo | 1 | ⬜ Not started |
 
 **What the corpus holds right now:** 35,982 8-K filings (32 years, full SEC history, every one
-carrying its item codes) and 868 distinct news headlines from the last day, with 20 syndicated
-copies flagged and 25 generated quote pages filtered out. 55 tests pass.
+carrying its item codes) and 868 distinct news headlines from the last day, with 20 syndicated copies
+flagged and 25 generated quote pages filtered out. 119 tests pass.
 
-**The next milestone is M2 + M4** — the price join, then the extraction contract and extractor A.
-Extraction is the first stage that needs an LLM, so it needs an API key decision (D6: extractor A
-is a small API model, extractor B a local model on the existing ZeroGPU setup).
+**What the extraction stage adds:** a durable corpus file (`corpus/headlines.jsonl`, 888 headlines,
+committed) so the daily collection keeps running on GitHub Actions and the news history stops
+decaying; a watchlist matcher with an alias table; the extraction schema, prompts and the two
+deterministic guards; the Gemini free-tier client; the runner that drives either extractor over
+either channel; and the CLI commands `extract`, `extract-status` and `corpus export|import`.
+
+**The next milestone is M2** — the price join — and then M5's live exercise, which needs the
+Gemini key and a decision on the extractor B model.
 
 | # | Milestone | Sessions | Depends on Aso Oke? |
 |---|---|---|---|
 | M0 | Repo skeleton, LICENSE, settings, versioned S&P 100 snapshot | 1 | No |
 | M1 | EDGAR ingestion → SQLite. No LLM. 8-K events only. | 1 | No |
 | M2 | Price join + forward-return builder | 1 | No |
-| M3 | GDELT ingestion + dedupe + headline extraction | 2 | No |
+| M3 | News ingestion + dedupe + headline extraction | 2 | No |
 | M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | Partly |
 | M5 | Extractor B + A/B agreement report ← the ablation | 1 | Partly |
 | M6 | Scoring + backtest over the stored window | 2 | Yes |
@@ -382,7 +457,7 @@ repo with one.
 | Free-tier quota changes mid-run | Medium | Every source sits behind an interface; all free tiers have paid equivalents |
 | LLM cost overrun | Low–Med | Cache by content hash; ~100 tickers × ~50 articles/day; batch API where available |
 | Scope overrun | High | Ship M0–M4 + a minimal M8 before touching eval; publish incrementally |
-| Aso Oke slips past 13 Dec | Medium | The project does not start until Aso Oke ships, regardless |
+| Aso Oke slips past 13 Dec | Medium | The build was started early at the owner's request; the scope cap still holds — ≤3 hrs/wk of leftover effort |
 | Universe drift (S&P 100 membership changes) | Medium | Snapshot with an as-of date in `config/universe.txt`; never silently change mid-backtest |
 
 ---
@@ -433,23 +508,29 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 
 - **Repo name**: `catalyst-radar` vs `news-signal` (working title is Catalyst Radar).
 - **Local model for extractor B**: Qwen3-8B vs Llama-3.1-8B — decided by the M5 ablation, not now.
-- **API provider for extractor A** — *resolved 5 Dec 2026 as an open decision for the owner.*
-  The desktop app's `minimax` provider cannot be used from a standalone script: its configured
-  `apiKey` is a 6-character placeholder and the real credential is injected at runtime by the
+- **API provider for extractor A** — *decided 5 Dec 2026: **Google AI Studio free tier**.* The desktop
+  app's `minimax` provider cannot be used from a standalone script: its configured `apiKey` is a
+  6-character placeholder and the real credential is injected at runtime by the
   `agent.minimax.io/mavis` gateway, so the built-in `llm-call` skill and any project script get
   `HTTP 401 — token is required`. A real provider key is needed.
-  **Recommendation: Google AI Studio** — the free tier publishes 200 requests/minute and
-  10,000 requests/day, which comfortably covers ~900 headlines a day, needs no card, and
-  supports native JSON schema output. Gemini 2.5 Flash and 2.5 Pro are deprecated and now route
-  to Gemini 3.8 Flash and 3.5 Flash-Lite respectively, so target the current Flash model rather
-  than the 2.5 name in older examples. The key goes in as a GitHub repo secret, never in the repo.
-  *The extractor does not depend on native structured output either way* — prompt for JSON,
-  validate with Pydantic, and let the two deterministic guards do the rest.
-- **Where the collector's store lives** — the run is scheduled but the SQLite file has to survive
-  between runs. Options: keep it local and push a compressed copy, or move the store to Cloudflare
-  D1 (the account and the `bible-app` pattern already exist, and it matches the Cloudflare-only
-  hosting policy). D1 is the better answer once the dashboard ships; local-first is the right
-  answer until then.
+  The free tier publishes 200 requests/minute and 10,000 requests/day, which comfortably covers
+  ~900 headlines a day, needs no card, and supports native JSON schema output. Gemini 2.5 Flash and
+  2.5 Pro are deprecated and now route to Gemini 3.8 Flash and 3.5 Flash-Lite respectively, so
+  target the current Flash model rather than the 2.5 name in older examples. The key goes in as a
+  GitHub repo secret, never in the repo.
+  *The extractor does not depend on native structured output either way* — prompt for JSON, validate
+  with Pydantic, and let the two deterministic guards do the rest.
+  **Outstanding:** the key itself. It has to be created in AI Studio by the owner and reach the
+  project as `GEMINI_API_KEY` (environment variable or `~/.catalyst-radar/gemini_api_key.txt`).
+- **Where the collector's store lives** — *decided 5 Dec 2026: **a committed corpus file**, local-first.*
+  The SQLite store is a working copy that is rebuilt from `corpus/headlines.jsonl`; the JSONL is the
+  record, and it is committed so the GitHub Actions collection survives between runs and so the news
+  history stops decaying. Cloudflare D1 remains the better answer once the dashboard ships — the
+  account and the `bible-app` pattern already exist, and it matches the Cloudflare-only hosting
+  policy. D1 is not needed for the collector to keep running, which is why it waits.
+- **Extractor B's model and endpoint** — the local and ZeroGPU providers are written, but the model
+  (Qwen2.5-1.5B-Instruct is the default), the Space and the token are still to be chosen, and
+  neither path has been exercised against a live endpoint.
 - **Actual free-tier quota** for Finnhub — published limits conflict across sources; verify with a
   live key before relying on it. (Not currently needed — GDELT is the source that would have used
   it, and it is throttled.)
@@ -469,3 +550,5 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | **D10 added** — hosting policy: Cloudflare only. Netlify is legacy; the dashboard is a Cloudflare Pages project and the pipeline runs on GitHub Actions with repo secrets. |
 | 5 Dec 2026 | Project moved to `OneDrive\Documents\Vibe Coding\Minimax\catalyst-radar\`, alongside the other Minimax projects. All 37 files verified hash-identical; `git fsck` clean; history and remote unchanged. |
 | 5 Dec 2026 | **First working increment shipped.** M0 (skeleton, settings, versioned S&P 100 snapshot), M1 (EDGAR 8-K ingestion with full SEC history and item-code classification) and the ingest half of M3 (two news sources, exact + near-duplicate detection, market-data widget filter). D2 amended — Google News RSS added as the primary news source because GDELT throttles this address with HTTP 429. 55 tests pass. Corpus: 35,982 filings and 868 headlines. |
+| 5 Dec 2026 | **Second increment: the extraction stage (M4) and the durable corpus.** The extraction schema, prompts, the two deterministic guards, the watchlist matcher, the Gemini free-tier client, the runner and the CLI commands `extract` / `extract-status` / `corpus export\|import` are written and tested — **119 tests pass**. The collector now runs daily on GitHub Actions and commits `corpus/headlines.jsonl`, so the news history no longer decays. Measured on the real corpus before any model ran on it: **92.4% of headlines name a watched company, and most of those are mentions rather than events** — the number that makes the model stage load-bearing rather than optional. The Gemini key is the one outstanding input. |
+| 5 Dec 2026 | **Provider decided:** Google AI Studio free tier for extractor A (200 req/min, 10,000 req/day, no card). Extractor B's model and endpoint are still open. |

@@ -1,0 +1,232 @@
+# Extra names for watchlist companies, one `ticker<TAB>alias` per line.
+#
+# The watchlist holds the legal name from Wikipedia ("Alphabet Inc.",
+# "Walt Disney Company"). Headlines use the short name ("Google", "Disney"),
+# an old name, or the ticker. Matching on the legal name alone misses those,
+# so the common forms are listed here.
+#
+# Company names are shortened automatically by dropping the corporate suffix,
+# so only the forms that cannot be derived are listed. Every ticker here is
+# one of the 101 securities in config/universe.txt.
+
+GOOGL	Google
+GOOG	Google
+
+DIS	Disney
+
+XOM	Exxon
+XOM	ExxonMobil
+
+BRK.B	Berkshire
+BRK.B	Berkshire Hathaway
+
+META	Facebook
+META	Meta Platforms
+
+NEE	NextEra
+
+VZ	Verizon Communications
+
+TMUS	T-Mobile
+TMUS	T Mobile
+
+T	AT&T
+T	AT T
+
+FDX	Federal Express
+
+UPS	United Parcel Service
+
+IBM	International Business Machines
+
+CVX	Chevron
+
+AXP	American Express
+AXP	AMEX
+
+LLY	Eli Lilly
+LLY	Lilly
+
+PM	Philip Morris
+
+KO	Coca-Cola
+KO	Coca Cola
+
+PEP	Pepsi
+
+PG	Procter & Gamble
+PG	Procter and Gamble
+
+JNJ	Johnson & Johnson
+JNJ	Johnson and Johnson
+
+MRK	Merck
+
+MMM	3M
+
+NOW	ServiceNow
+NOW	Service Now
+
+SNDK	Sandisk
+SNDK	SanDisk
+
+GE	GE Aerospace
+GE	General Electric
+
+BLK	BlackRock
+
+PYPL	PayPal
+
+PLTR	Palantir
+
+PANW	Palo Alto Networks
+
+ANET	Arista Networks
+
+AMAT	Applied Materials
+
+MU	Micron
+
+AMD	Advanced Micro Devices
+
+AVGO	Broadcom
+
+NVDA	Nvidia
+
+TSLA	Tesla
+
+AMZN	Amazon
+AMZN	Amazon Web Services
+AMZN	AWS
+
+MSFT	Microsoft
+
+AAPL	Apple
+
+ADBE	Adobe
+
+CRM	Salesforce
+CRM	Sales Force
+
+ORCL	Oracle
+
+CSCO	Cisco
+
+BAC	Bank of America
+BAC	BofA
+
+JPM	JPMorgan
+JPM	JP Morgan
+JPM	JPMorgan Chase
+
+GS	Goldman Sachs
+
+MS	Morgan Stanley
+
+WFC	Wells Fargo
+
+SCHW	Charles Schwab
+
+USB	U.S. Bancorp
+USB	US Bancorp
+
+DELL	Dell
+DELL	Dell Technologies
+
+RTX	RTX
+RTX	Raytheon
+
+LMT	Lockheed
+LMT	Lockheed Martin
+
+GD	General Dynamics
+
+CAT	Caterpillar
+
+DE	Deere
+DE	John Deere
+
+GEV	GE Vernova
+
+DHR	Danaher
+
+TMO	Thermo Fisher
+
+ABT	Abbott
+
+ABBV	AbbVie
+
+AMGN	Amgen
+
+BMY	Bristol Myers Squibb
+BMY	Bristol-Myers Squibb
+
+GILD	Gilead
+
+ISRG	Intuitive Surgical
+
+MDT	Medtronic
+
+MO	Altria
+
+UNH	UnitedHealth
+UNH	UnitedHealth Group
+
+CVS	CVS Health
+
+PFE	Pfizer
+
+LIN	Linde
+
+INTU	Intuit
+
+EMR	Emerson Electric
+
+CMCSA	Comcast
+
+AMT	American Tower
+
+COST	Costco
+
+HD	Home Depot
+
+LOW	Lowe's
+
+SBUX	Starbucks
+
+MCD	McDonald's
+
+MDLZ	Mondelez International
+MDLZ	Mondelez
+
+NFLX	Netflix
+NFLX	Netflix Inc
+
+INTC	Intel
+
+TXN	Texas Instruments
+
+WMT	Walmart
+
+SO	Southern Company
+SO	Georgia Power
+
+DUK	Duke Energy
+
+BA	Boeing
+
+BKNG	Booking Holdings
+BKNG	Booking.com
+
+C	Citigroup
+C	Citibank
+
+MA	Mastercard
+
+V	Visa
+
+WFC	Wells Fargo & Co
+
+UNP	Union Pacific
+
+TSLA	Tesla Inc

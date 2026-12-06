@@ -202,11 +202,13 @@ def ingest_edgar(
     session: requests.Session | None = None,
     limit: int | None = None,
     progress=None,
+    include_history: bool | None = None,
 ) -> dict:
     """Fetch filings for every watched ticker and store the new ones."""
     session = session or requests.Session()
     limiter = RateLimiter(settings.sec.get("min_interval_seconds", 0.15))
-    include_history = bool(settings.sec.get("include_history", True))
+    if include_history is None:
+        include_history = bool(settings.sec.get("include_history", True))
 
     stats = {"companies": 0, "filings_seen": 0, "filings_new": 0, "missing_cik": 0}
     for entry in (universe[:limit] if limit else universe):

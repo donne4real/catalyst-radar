@@ -1,0 +1,64 @@
+name: Daily collection
+
+# The headline window decays: Google News only looks back a day or so, so a
+# headline that is not collected today is gone. This job collects every day
+# and commits the corpus, so the history keeps growing even when the laptop
+# is off.
+on:
+  schedule:
+    # 06:17 UTC. Off the hour on purpose — the scheduled-action queue is
+    # emptiest a few minutes past the hour.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect and commit the corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Restore the corpus
+        run: python -m catalyst_radar corpus import
+
+      - name: Collect
+        env:
+          # Overrides the contact address in config/settings.yaml when the
+          # repository variable is set. The SEC wants a real contact.
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: python -m catalyst_radar collect --no-history --skip-gdelt
+
+      - name: Export the corpus
+        run: python -m catalyst_radar corpus export
+
+      - name: Commit the corpus
+        run: |
+          git config user.name "catalyst-radar-bot"
+          git config user.email "catalyst-radar-bot@users.noreply.github.com"
+          git add corpus/
+          if git diff --cached --quiet; then
+            echo "No new headlines today."
+          else
+            git commit -m "corpus: headlines collected on $(date -u +%Y-%m-%d)"
+            git push
+          fi
