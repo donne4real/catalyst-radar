@@ -7,6 +7,11 @@ The key is read from the environment or from a key file outside the project.
 It is sent in the `x-goog-api-key` header, never in the URL, never in a log
 line and never in an error message.
 
+One thing the live API taught us: `maxOutputTokens` covers the model's
+*thinking* as well as its answer. Gemini 3 Flash spent 397 thinking tokens on
+a one-headline judgement, so a 500-token cap truncated the answer mid-JSON.
+The default is 2048 for that reason.
+
 Model choice: `gemini-3.8-flash` is the free-tier workhorse and
 `gemini-3.5-flash-lite` is the cheaper, faster one. The deprecated
 `gemini-2.5-flash` and `gemini-2.5-pro` are deliberately not used — they
@@ -42,7 +47,7 @@ class GeminiExtractor:
         api_key: str | None = None,
         *,
         temperature: float = 0.0,
-        max_output_tokens: int = 500,
+        max_output_tokens: int = 2048,
         session=None,
         min_interval: float = 0.35,
         timeout: int = 90,
@@ -138,6 +143,10 @@ class GeminiExtractor:
         usage = payload.get("usageMetadata") or {}
         prompt_tokens = int(usage.get("promptTokenCount") or 0)
         output_tokens = int(usage.get("candidatesTokenCount") or 0)
+        # Gemini's reasoning tokens are billed separately from the answer and
+        # are a real cost on a metered plan. They count against
+        # `maxOutputTokens`, which is why the default cap is 2048.
+        thought_tokens = int(usage.get("thoughtsTokenCount") or 0)
 
         candidates = payload.get("candidates") or []
         if not candidates:
@@ -160,5 +169,6 @@ class GeminiExtractor:
             text=text,
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
+            thought_tokens=thought_tokens,
             raw=payload,
         )

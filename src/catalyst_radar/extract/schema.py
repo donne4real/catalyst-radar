@@ -64,7 +64,7 @@ class Extraction(BaseModel):
     quoted_sentence: str = ""
     summary: str = ""
 
-    @field_validator("ticker")
+    @field_validator("ticker", mode="before")
     @classmethod
     def _clean_ticker(cls, value):
         if value is None:
@@ -72,16 +72,18 @@ class Extraction(BaseModel):
         ticker = str(value).strip().upper()
         return ticker or None
 
-    @field_validator("confidence")
+    @field_validator("confidence", mode="before")
     @classmethod
     def _clamp_confidence(cls, value):
+        if value is None:
+            return 0.0
         try:
             number = float(value)
         except (TypeError, ValueError):
             return 0.0
         return max(0.0, min(1.0, number))
 
-    @field_validator("quoted_sentence", "summary")
+    @field_validator("quoted_sentence", "summary", mode="before")
     @classmethod
     def _clean_text(cls, value):
         return str(value or "").strip()
@@ -106,7 +108,12 @@ def json_object_from_text(text: str) -> Optional[dict]:
 
 
 def _coerce(payload: dict) -> dict:
-    """One lenient pass over the payload before validation."""
+    """One lenient pass over the payload before validation.
+
+    A model that answers `"event_type": null` is not being ill-formed, it is
+    being unsure — and "unsure" has a value in this vocabulary: `other` for
+    the event, `unclear` for the direction.
+    """
     data = dict(payload)
     if isinstance(data.get("relevant"), str):
         data["relevant"] = data["relevant"].strip().casefold() in _TRUEISH

@@ -4,6 +4,7 @@ from catalyst_radar.extract.guards import (
     apply_guards,
     normalise_ticker,
     quote_is_verbatim,
+    quote_is_whole_source,
     ticker_on_watchlist,
 )
 from catalyst_radar.extract.schema import Extraction
@@ -38,13 +39,12 @@ def test_a_paraphrased_quotation_is_not():
     assert not quote_is_verbatim("Apple surprised investors", HEADLINE)
 
 
-def test_a_quotation_that_quotes_the_whole_source_is_rejected():
-    assert not quote_is_verbatim(HEADLINE, HEADLINE)
-
-
-def test_a_quotation_that_quotes_a_very_short_source_is_allowed():
-    short = "Apple wins big"
-    assert quote_is_verbatim(short, short)
+def test_a_quotation_that_quotes_the_whole_source_is_allowed():
+    # The live model quotes whole headlines often. The quotation is still
+    # honest, so it passes — but it is counted, not silently accepted.
+    assert quote_is_verbatim(HEADLINE, HEADLINE)
+    assert quote_is_whole_source(HEADLINE, HEADLINE)
+    assert not quote_is_whole_source("Apple beats earnings estimates", HEADLINE)
 
 
 def test_a_quotation_that_is_too_short_is_rejected():

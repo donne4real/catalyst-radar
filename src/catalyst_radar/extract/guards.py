@@ -19,10 +19,6 @@ from dataclasses import dataclass
 # A quotation shorter than this is not evidence of anything.
 MIN_QUOTE_CHARS = 12
 
-# Below this length a headline has no span worth selecting, so quoting all of
-# it is the only thing a model could do.
-MIN_SOURCE_FOR_PARTIAL = 40
-
 _WS = re.compile(r"\s+")
 
 
@@ -57,17 +53,24 @@ def ticker_on_watchlist(ticker: str, watchlist) -> bool:
 def quote_is_verbatim(quote: str, source: str, min_chars: int = MIN_QUOTE_CHARS) -> bool:
     """True when the quotation really is a span of the source text.
 
-    A model that quotes the whole source has quoted nothing in particular —
-    so a whole-source quotation is rejected, unless the source is so short
-    that there is no span to select.
+    The live model often quotes the entire headline — for a short headline
+    there is no shorter span to select, and the quote is still honest. So a
+    whole-source quotation passes. It is counted separately
+    (`quote_is_whole_source`) rather than rejected, because the thing this
+    guard exists to catch is a *fabricated* quote, not a lazy one.
     """
     quoted = normalise(quote)
     text = normalise(source)
     if len(quoted) < min_chars or len(quoted) > len(text):
         return False
-    if quoted == text and len(text) >= MIN_SOURCE_FOR_PARTIAL:
-        return False
     return quoted in text
+
+
+def quote_is_whole_source(quote: str, source: str) -> bool:
+    """True when the quotation is the entire source — honest, but uninformative."""
+    quoted = normalise(quote)
+    text = normalise(source)
+    return bool(quoted) and quoted == text
 
 
 def apply_guards(extraction, source_text: str, watchlist) -> GuardOutcome:

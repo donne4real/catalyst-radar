@@ -176,7 +176,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  guard rejected : {stats['guard_rejected']} {stats['guard_breakdown']}")
                 print(f"  unusable reply : {stats['invalid']}")
                 print(f"  errors         : {stats['errors']}")
-                print(f"  tokens         : {stats['prompt_tokens']} in / {stats['output_tokens']} out")
+                print(f"  tokens         : {stats['prompt_tokens']} in / "
+                      f"{stats['output_tokens']} out / {stats['thought_tokens']} thinking")
         return 0
 
     if args.command == "extract-status":

@@ -20,7 +20,7 @@ from ..candidates import load_aliases, match_candidates
 from ..config import Settings, load_universe
 from ..filing_text import fetch_filing_text
 from ..storage import ExtractionRecord, Store
-from .guards import apply_guards
+from .guards import apply_guards, quote_is_whole_source
 from .prompts import FILING_SYSTEM, NEWS_SYSTEM, build_filing_prompt, build_news_prompt
 from .providers.base import ProviderResult
 from .schema import parse_extraction
@@ -43,6 +43,8 @@ class ExtractStats:
     requests: int = 0
     prompt_tokens: int = 0
     output_tokens: int = 0
+    thought_tokens: int = 0
+    echo_whole: int = 0
     guard_breakdown: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
@@ -58,6 +60,8 @@ class ExtractStats:
             "requests": self.requests,
             "prompt_tokens": self.prompt_tokens,
             "output_tokens": self.output_tokens,
+            "thought_tokens": self.thought_tokens,
+            "echo_whole": self.echo_whole,
             "guard_breakdown": dict(self.guard_breakdown),
         }
 
@@ -103,6 +107,7 @@ def extract_news(
             stats.requests += 1
             stats.prompt_tokens += result.prompt_tokens
             stats.output_tokens += result.output_tokens
+            stats.thought_tokens += result.thought_tokens
 
             if not result.ok:
                 stats.errors += 1
@@ -139,6 +144,8 @@ def extract_news(
             company = extraction.company or next(
                 (c.name for c in candidates if c.ticker == extraction.ticker), None
             )
+            if quote_is_whole_source(extraction.quoted_sentence, row["title"]):
+                stats.echo_whole += 1
             store.insert_extraction(
                 ExtractionRecord(
                     source_kind="news",
@@ -231,6 +238,7 @@ def extract_filings(
             stats.requests += 1
             stats.prompt_tokens += result.prompt_tokens
             stats.output_tokens += result.output_tokens
+            stats.thought_tokens += result.thought_tokens
 
             if not result.ok or text is None:
                 stats.errors += 1
@@ -267,6 +275,8 @@ def extract_filings(
             # only say what happened, not who it happened to.
             extraction.ticker = row["ticker"]
             outcome = apply_guards(extraction, text, watchlist)
+            if quote_is_whole_source(extraction.quoted_sentence, text):
+                stats.echo_whole += 1
 
             store.insert_extraction(
                 ExtractionRecord(

@@ -1,13 +1,16 @@
 # Catalyst Radar
 
-> **Status: the collector and the extraction stage are built; the backtest is not.** As of
-> 5 Dec 2026 the project holds a real corpus — 35,982 SEC filings going back to 1994, and the
-> last day's news headlines for every S&P 100 company — and it now reads those headlines with a
-> language model, checks what the model says against two deterministic rules, and commits the
-> headline record to the repository every day so the history keeps growing.
+> **Status: the collector and the extraction stage are built and running against the live model;
+> the backtest is not.** As of 5 Dec 2026 the project holds a real corpus — 35,982 SEC filings going
+> back to 1994, and the last day's news headlines for every S&P 100 company — and it now reads those
+> headlines with a language model, checks what the model says against two deterministic rules, and
+> commits the headline record to the repository every day so the history keeps growing.
+>
+> The first live run: 30 real headlines, 30 requests, no errors, no unparseable replies, **8 events
+> flagged, 0 guard rejections, 0 fabricated quotations.**
 >
 > What is *not* built yet: the price join, the scoring, the backtest harness against the
-> baselines, and the dashboard. The one input the built part needs is a Google AI Studio key.
+> baselines, and the dashboard.
 >
 > The design and every decision behind it are in [`DESIGN.md`](DESIGN.md).
 
@@ -39,8 +42,8 @@ The **collector** and the **extraction stage** are built. The **measurement** is
 | Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
 | Durable corpus | `corpus/headlines.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
 | Daily collection | GitHub Actions, 06:17 UTC: restore corpus → collect → export → commit |
-| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared |
-| Tests | 119 passing |
+| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — 30 headlines, 8 events, 0 guard rejections, 0 fabricated quotations |
+| Tests | 120 passing |
 | Price join, scoring, backtest, dashboard | Not built |
 
 Run it yourself:
@@ -94,6 +97,37 @@ and the two guards check the answer afterwards.
 This is also why the headline record is committed to the repository. The news window only reaches
 back about three months, so a headline that is not collected today cannot be collected tomorrow.
 The daily GitHub Actions job exists for exactly that reason.
+
+## What the first live run found
+
+The first call to the real model found three things that reading the documentation would not have.
+All three are fixed, and all three are covered by tests.
+
+**The model's *thinking* counts against the output limit.** Gemini 3 Flash spent **397 thinking
+tokens** on a single one-headline judgement — more than the answer itself. With the answer cap set
+at 500 tokens, the budget ran out mid-JSON and the reply came back unparseable. The cap is now
+2048, and thinking tokens are counted and reported instead of being invisible.
+
+**"Unsure" arrives as `null`, and the validator ran too late to catch it.** A model that answers
+`"event_type": null` is not being ill-formed, it is being unsure — and "unsure" has a value in this
+vocabulary. But a text field with the value `null` fails validation *before* a default-mode
+validator runs, so those replies were being thrown away as malformed.
+
+**The model quotes the whole headline 73% of the time, and that is an honest quote.** The original
+design rejected a quotation as long as the source, on the reasoning that a model echoing everything
+has quoted nothing in particular. Against the live model that rule was simply wrong: 22 of 30
+replies quoted the entire headline, and every one was genuinely in the source. The rule was
+inverted — a whole-headline quotation now passes and is counted, not rejected. The guard keeps the
+one job it is actually good at: catching a quotation that is *not* in the source.
+
+The eight events from that run, read by hand: Boeing's 737 Max fuselage delays (product/negative,
+confidence 0.95), an Intel Hyper-Threading bug affecting 12th–14th Gen chips (product/negative,
+0.75), Nvidia under regulatory scrutiny (regulatory/negative, 0.75), Amazon slowing two NYC
+warehouses under a council bill (regulatory/negative, 0.75), Qualcomm's Firewheel coprocessor
+hitting phone thermal limits in 86 seconds (product/negative, 0.85). Every quotation is verbatim
+in its headline, and every classification is one a reader would agree with.
+
+You can run the same check yourself: `python scripts/verify_extraction.py --limit 5`.
 
 ## Why the evaluation is the actual product
 

@@ -98,6 +98,33 @@ def test_json_object_from_text_handles_empty_text():
     assert json_object_from_text(None) is None
 
 
+def test_a_reply_full_of_nulls_is_still_read():
+    # Gemini answers with nulls when it is unsure. "Unsure" has a value in
+    # this vocabulary: other / unclear, and an empty quotation.
+    extraction, status = parse_extraction(
+        '{"relevant": false, "ticker": null, "event_type": null,'
+        ' "direction": null, "confidence": 0.95, "quoted_sentence": null,'
+        ' "summary": null}'
+    )
+    assert status == "ok"
+    assert extraction.relevant is False
+    assert extraction.ticker is None
+    assert extraction.event_type == "other"
+    assert extraction.direction == "unclear"
+    assert extraction.quoted_sentence == ""
+    assert extraction.summary == ""
+    assert extraction.confidence == pytest.approx(0.95)
+
+
+def test_a_null_confidence_is_read_as_zero():
+    extraction, status = parse_extraction(
+        '{"relevant": true, "confidence": null, "quoted_sentence": "a quoted line",'
+        ' "summary": "s"}'
+    )
+    assert status == "ok"
+    assert extraction.confidence == 0.0
+
+
 def test_the_schema_defaults_are_conservative():
     extraction = Extraction()
     assert extraction.relevant is False

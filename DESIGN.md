@@ -315,6 +315,55 @@ through a local `transformers` pipeline or on the existing HF ZeroGPU setup, rea
 (fenced blocks and surrounding prose are tolerated), validated with Pydantic, and then handed to the
 guards. Gemini's `responseSchema` is available behind a flag, but the pipeline does not require it.
 
+### What the first live run changed (5 Dec 2026, 30 real headlines)
+
+The first call to the real model found three things that no amount of reading the documentation would
+have. All three are now fixed and covered by tests.
+
+**1. `maxOutputTokens` covers the model's *thinking*, not just its answer.** Gemini 3.8 Flash spent
+**397 thinking tokens** on a single one-headline judgement — more than the answer itself. With the
+cap at 500, the budget ran out mid-JSON and the reply came back unparseable:
+
+```
+{"relevant": false, "ticker": null, "event_type": "other", "direction
+```
+
+`usageMetadata` tells the whole story: `promptTokenCount 422`, `thoughtsTokenCount 397`,
+`candidatesTokenCount 84`, `totalTokenCount 903`. The cap is now **2048**, and thinking tokens are
+counted and reported separately rather than being invisible.
+
+**2. "Unsure" arrives as `null`, and Pydantic's validators run *after* type checking.** A model that
+answers `"event_type": null, "direction": null, "quoted_sentence": null` is not being ill-formed — it
+is being unsure, and "unsure" has a value in this vocabulary (`other`, `unclear`, an empty quotation).
+But a `str` field with the value `null` fails validation *before* a default-mode validator ever runs,
+so those replies were being counted as `invalid_schema`. The validators moved to `mode="before"`, and
+`_coerce` maps `null` onto the fallback values.
+
+**3. The model quotes the whole headline 73% of the time — and that is an honest quote.** The first
+design rejected a quotation as long as the source, on the reasoning that a model echoing everything
+has quoted nothing in particular. Against the live model that rule was wrong: 22 of 30 replies quoted
+the entire headline, and every one of them was genuinely in the source. The rule was inverted. A
+whole-source quotation now **passes**, and is **counted** (`echo_whole`) instead of rejected. The
+guard keeps the one job it is actually good at: catching a quotation that is *not* in the source.
+
+**The live numbers, 30 headlines from the last three days:**
+
+| | |
+|---|---|
+| Requests | 30, no retries, no errors |
+| Replies that would not parse | **0** (was 1 in 3 before the fixes) |
+| Flagged as events | **8** (26.7%) |
+| Rows rejected by a guard | **0** |
+| Fabricated quotations | **0** |
+| Quoted the whole headline | 22 (73%) |
+
+Eight events, read by hand: Boeing's 737 Max fuselage delays (product/negative, 0.95), an Intel
+Hyper-Threading bug affecting 12th–14th Gen chips (product/negative, 0.75), Nvidia under regulatory
+scrutiny (regulatory/negative, 0.75), Amazon slowing two NYC warehouses under a council bill
+(regulatory/negative, 0.75), Qualcomm's Firewheel coprocessor hitting thermal limits in 86 seconds
+(product/negative, 0.85). Each quotation is verbatim in its headline, and each classification is one
+a reader would agree with.
+
 ---
 
 ## 7. 8-K item codes → event_type (deterministic, no LLM)
@@ -552,3 +601,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | **First working increment shipped.** M0 (skeleton, settings, versioned S&P 100 snapshot), M1 (EDGAR 8-K ingestion with full SEC history and item-code classification) and the ingest half of M3 (two news sources, exact + near-duplicate detection, market-data widget filter). D2 amended — Google News RSS added as the primary news source because GDELT throttles this address with HTTP 429. 55 tests pass. Corpus: 35,982 filings and 868 headlines. |
 | 5 Dec 2026 | **Second increment: the extraction stage (M4) and the durable corpus.** The extraction schema, prompts, the two deterministic guards, the watchlist matcher, the Gemini free-tier client, the runner and the CLI commands `extract` / `extract-status` / `corpus export\|import` are written and tested — **119 tests pass**. The collector now runs daily on GitHub Actions and commits `corpus/headlines.jsonl`, so the news history no longer decays. Measured on the real corpus before any model ran on it: **92.4% of headlines name a watched company, and most of those are mentions rather than events** — the number that makes the model stage load-bearing rather than optional. The Gemini key is the one outstanding input. |
 | 5 Dec 2026 | **Provider decided:** Google AI Studio free tier for extractor A (200 req/min, 10,000 req/day, no card). Extractor B's model and endpoint are still open. |
+| 5 Dec 2026 | **First live extraction run.** The Gemini key arrived (saved outside the repo, then set as the `GEMINI_API_KEY` repo secret via stdin, never in argv). 30 real headlines: 30 requests, 0 errors, 0 unparseable replies, 8 events flagged, **0 guard rejections, 0 fabricated quotations**. The live run found three real bugs, now fixed and covered by tests: `maxOutputTokens` counts the model's *thinking* tokens (397 of them on one headline) and a 500-token cap truncated the answer mid-JSON; `null` for a `str` field failed Pydantic validation because the validators ran after type checking; and the anti-echo rule wrongly rejected the model's whole-headline quotations (22 of 30 replies), which are honest — a whole-source quotation now passes and is counted instead. |

@@ -20,6 +20,7 @@ class ProviderResult:
     error: str = ""
     prompt_tokens: int = 0
     output_tokens: int = 0
+    thought_tokens: int = 0
     raw: dict = field(default_factory=dict)
 
 
