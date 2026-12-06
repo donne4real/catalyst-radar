@@ -33,7 +33,7 @@ measured, reproducible pipeline whose ranking quality is reported honestly.
 | D5 | History depth | **Free sources only** | News backtest ~3 months at launch and growing monthly; filings backtest 2+ years immediately. No new spend. |
 | D6 | Extraction model | **Two extractors, head-to-head ablation** | An ablation (A vs B) is a stronger artifact than one model. Let the harness pick the winner. |
 | D7 | Repo | `donne4real/catalyst-radar` (name not final) | Separate repo + shared library beats merging into MarketSage. |
-| D8 | Local path | `OneDrive\Documents\catalyst-radar\` | Durable location per `portfolio-ops\README.md` §1. Never a session workspace. |
+| D8 | Local path | `OneDrive\Documents\Vibe Coding\Minimax\catalyst-radar\` | Durable location per `portfolio-ops\README.md` §1, alongside the other Minimax projects. Never a session workspace. Moved here from `OneDrive\Documents\catalyst-radar\` on 5 Dec 2026. |
 | D9 | Effort cap | ≤3 hrs/wk | Master Development Plan rule: Aso Oke first, everything else ≤3 leftover hrs/wk, zero in high-intensity weeks. |
 | D10 | Hosting | **Cloudflare only** | Standing policy from 5 Dec 2026: every new deployment goes to Cloudflare Pages / Workers. Netlify is legacy. |
 
@@ -381,3 +381,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 |---|---|
 | 5 Dec 2026 | Initial design. Decisions D1–D9 locked through discussion. Nothing built. |
 | 5 Dec 2026 | **D10 added** — hosting policy: Cloudflare only. Netlify is legacy; the dashboard is a Cloudflare Pages project and the pipeline runs on GitHub Actions with repo secrets. |
+| 5 Dec 2026 | Project moved to `OneDrive\Documents\Vibe Coding\Minimax\catalyst-radar\`, alongside the other Minimax projects. All 37 files verified hash-identical; `git fsck` clean; history and remote unchanged. |
