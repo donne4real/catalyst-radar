@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catalyst-radar"
+version = "0.1.0"
+description = "Reads yesterday's financial news and SEC filings, extracts the events, and backtests whether the flagged stocks actually moved."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Leye Ajibola" }]
+dependencies = [
+    "httpx>=0.28",
+    "requests>=2.32",
+    "pyyaml>=6.0",
+    "pydantic>=2.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pandas>=2.2"]
+
+[project.scripts]
+catalyst-radar = "catalyst_radar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

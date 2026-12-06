@@ -1,28 +1,67 @@
 # Catalyst Radar
 
-> **Status: design locked, nothing built yet.** The design and every decision behind it were
-> settled on 5 Dec 2026. Build starts after Project Aso Oke ships on 13 Dec 2026.
-> This repository currently contains [`DESIGN.md`](DESIGN.md) and nothing else.
+> **Status: the collector is built and running; the analysis is not.** As of 5 Dec 2026 the
+> project holds a real corpus — 35,982 SEC filings going back to 1994, and the last day's news
+> headlines for every S&P 100 company — but nothing is extracted, scored or backtested yet.
+> That is the next stage, and it needs an LLM key.
+>
+> The design and every decision behind it are in [`DESIGN.md`](DESIGN.md).
 
----
-
-## What it will do
-
-**In plain English:** It reads the previous day's financial news and SEC filings, works out what
-happened and which company it affects, then checks on a backtest whether the stocks it flagged
+**What it will do:** read the previous day's financial news and SEC filings, work out what
+happened and which company it affects, then check on a backtest whether the stocks it flagged
 actually moved.
 
 Three things in that sentence do the work:
 
-1. **It reads two kinds of source.** Financial news headlines (GDELT), and official SEC filings
-   (EDGAR). Filings are free, official, precisely timestamped, and — importantly — the SEC already
-   classifies what each filing is about, so the system only has to *interpret* them, not classify
-   them.
+1. **It reads two kinds of source.** Financial news headlines (Google News RSS, with GDELT as a
+   backup), and official SEC filings (EDGAR). Filings are free, official, precisely timestamped, and
+   — importantly — the SEC already classifies what each filing is about, so the system only has to
+   *interpret* them, not classify them.
 2. **It turns prose into structured data.** A language model pulls out which company is involved,
    what kind of event it is, whether it looks good or bad for the business, and how serious it
    is. Two different models do this so they can be compared against each other.
 3. **It measures itself.** The part that makes it trustworthy: a backtest harness that checks the
    system's top picks against four baselines, on a window the scoring was never tuned on.
+
+## What is built right now
+
+The **collector** is built and running. The **analysis** is not.
+
+| Piece | State |
+|---|---|
+| Watchlist | 101 S&P 100 securities, snapshotted with an as-of date, refreshed by a script |
+| SEC filings | **35,982** 8-K filings, 100 companies, **1994-01-10 → 2026-12-04**, every one carrying its item codes |
+| News headlines | **868** distinct headlines from the last day, 20 syndicated copies flagged, 25 generated quote pages filtered out |
+| Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
+| Tests | 55 passing |
+| Extraction (LLM) | Not built — next |
+| Scoring, backtest, dashboard | Not built |
+
+Run it yourself:
+
+```bash
+pip install -e .
+catalyst-radar collect        # pull filings and headlines into the store
+catalyst-radar report         # render the daily digest
+catalyst-radar counts         # what is in the store
+```
+
+Or from a clone without installing: `python scripts/cr.py collect`.
+
+## Two things the first build discovered
+
+**GDELT throttles harder than it documents.** Every query — every syntax, at 5.5-second and
+12-second spacing, after a 60-second cooldown — came back `HTTP 429`. The endpoint is free and
+keyless, but this address is refused. A collector that depends on one free endpoint is one
+throttle away from collecting nothing, so **Google News RSS** was added as a second source and is
+now the one the corpus depends on. GDELT stays configured and runs when it is not throttled.
+
+**The duplicate detector needed a genre filter, not a better threshold.** The first collection
+flagged 36 pairs of headlines as the same story. Reading all 36 showed that *every* false positive
+was a generated quote page — options chains, bond profiles, chart widgets — which all share one
+template. No overlap threshold separates them: false positives scored as high as 0.833 while true
+positives went as low as 0.600. Filtering that genre instead of tuning the number took flagged
+pairs from 36 to 20, and the near-duplicate precision from roughly 47% to roughly 95%.
 
 ## Why the evaluation is the actual product
 
@@ -54,10 +93,11 @@ If the system does not beat the naive baseline, that gets published too.
 ```
 06:00 ET cron (GitHub Actions)
      │
-     ├── GDELT DOC 2.0   → headlines        (free, no key)
-     └── SEC EDGAR       → 8-K / 10-Q filings (free, no key)
+     ├── Google News RSS   → headlines        (free, no key)  ← primary
+     ├── GDELT DOC 2.0     → headlines        (free, no key)  ← backup
+     └── SEC EDGAR         → 8-K filings      (free, no key)
               │
-     ingest → dedupe → resolve company name → ticker
+     ingest → dedupe → filter quote pages → resolve company → ticker
               │
      extract (two LLMs, one schema, compared head-to-head)
               │
@@ -76,7 +116,8 @@ quotes must appear **verbatim** in the source text.
 
 | Source | Provides | Limit |
 |---|---|---|
-| GDELT DOC 2.0 | Headlines, URLs, timestamps, source domain | No article body; history reaches back ~3 months |
+| **Google News RSS** | Headlines, publisher, timestamp | Links are `news.google.com` redirects, not the publisher's own URL; titles carry a publisher prefix that is stripped |
+| GDELT DOC 2.0 | Headlines, URLs, timestamps, source domain | No article body; history reaches back ~3 months; **currently refuses this address with HTTP 429** |
 | GDELT Context 2.0 | The sentence matching the query | Rolling 72 hours |
 | SEC `data.sec.gov` | Filing history, 8-K item codes, ticker mapping | Needs a `User-Agent` with a contact; under 10 req/s |
 | SEC full-text search | Full text of filings since 2001 | 2001 onward |

@@ -1,0 +1,52 @@
+# Catalyst Radar configuration.
+# Every tunable the pipeline has. Nothing here is a secret — API keys live in
+# the environment, never in this file or in the repo.
+
+# SEC requires a descriptive User-Agent with a contact address on every request.
+# Missing or generic agents get 403.
+user_agent: "LeyeAjibola leyeajibola@gmail.com"
+
+sec:
+  # SEC Fair Access: stay under 10 requests per second. 0.15s spacing is a safe margin.
+  min_interval_seconds: 0.15
+  ticker_map_url: "https://www.sec.gov/files/company_tickers.json"
+  submissions_url: "https://data.sec.gov/submissions/CIK{cik:010d}.json"
+  # 8-K and 8-K/A are the event-bearing forms. 10-Q/10-K are periodic reports.
+  forms:
+    - "8-K"
+    - "8-K/A"
+  # Also pull the older filing shards (CIK##########-submissions-00N.json) so the
+  # backtest window can reach back years, not just the last ~1,000 filings.
+  include_history: true
+
+gdelt:
+  # GDELT allows roughly one request every five seconds — but in practice it
+  # throttles harder than that and starts returning HTTP 429. Treated as a
+  # best-effort source; Google News is the one the corpus depends on.
+  min_interval_seconds: 5.5
+  max_records: 250
+  timespan: "24h"
+  # GDELT monitors 65 languages; keep the feed to English for now.
+  sourcelang: "english"
+  # ArtList caps at 250 records per query, so long watchlists need batching.
+  # This is the character budget for one OR-query.
+  query_max_chars: 200
+
+google_news:
+  # Google News RSS window, using its `when:` operator (1d, 7d, 1m).
+  when: "1d"
+  min_interval_seconds: 1.0
+  query_max_chars: 200
+
+# Which news sources the collector runs. Google News is the reliable one;
+# GDELT adds breadth (global outlets, 65 languages) when it is not throttled.
+news_sources:
+  - google_news
+  - gdelt
+
+universe_file: "config/universe.txt"
+
+storage:
+  db_path: "data/catalyst.sqlite"
+  # Raw API responses are cached here so a re-run costs no requests.
+  cache_dir: "data/cache"

@@ -27,7 +27,7 @@ measured, reproducible pipeline whose ranking quality is reported honestly.
 | # | Decision | Value | Rationale |
 |---|---|---|---|
 | D1 | Goal | **Public portfolio project** (job-facing) | The pivot from BI Architect to ML/AI Engineer needs artifacts showing engineering judgment under measurement, not more app shells. |
-| D2 | Signal channels | **GDELT news + SEC EDGAR filings** | Two noise profiles. Filings are official, free, keyless and precisely timestamped; news adds breadth and volume. |
+| D2 | Signal channels | **SEC EDGAR filings + Google News RSS** (GDELT retained as a backup) | Two noise profiles. Filings are official, free, keyless and precisely timestamped; news adds breadth and volume. **Amended 5 Dec 2026** — GDELT throttles this address with HTTP 429 on every query, so Google News RSS became the primary news source. |
 | D3 | Evaluation | **Backtest harness, included** | The single highest-value component. Without it the project is a dashboard; with it, it's defensible. |
 | D4 | Universe | **S&P 100** | Large enough for a meaningful cross-section and a real top-decile; small enough to stay per-ticker-queryable on free tiers. |
 | D5 | History depth | **Free sources only** | News backtest ~3 months at launch and growing monthly; filings backtest 2+ years immediately. No new spend. |
@@ -105,6 +105,44 @@ months. Every day without a collector running is a day of news history permanent
 The filings channel has no such limit, so the filings backtest is available in full from day one
 and the news backtest grows month by month from launch.
 
+### What the first build changed (5 Dec 2026)
+
+Two findings from the first real collection, both of which amended the design:
+
+**1. GDELT is throttled harder than documented, so a second news source was added.**
+Every GDELT query — every syntax, at 5.5 s and at 12 s spacing, after a 60-second cooldown —
+returns HTTP 429: *"Please limit requests to one every 5 seconds."* The endpoint is keyless and
+free, but this address is being refused. A collector that depends on one free endpoint is one
+throttle away from collecting nothing, so **Google News RSS** (`news.google.com/rss/search`) was
+added as a second source and is now the one the corpus depends on. GDELT stays configured and
+runs when it is not throttled, because it adds breadth — global outlets, 65 languages.
+
+The GDELT client now **fails fast**: a 429 stops the source for the rest of the run rather than
+burning minutes retrying every remaining query.
+
+| Source | Status (5 Dec 2026) | Notes |
+|---|---|---|
+| SEC EDGAR | Working | 35,982 filings across 100 companies, 1994 → 2026-12-04 |
+| Google News RSS | Working | 970 headlines per run across 10 batched queries |
+| GDELT DOC 2.0 | **Throttled** (HTTP 429) | Circuit-breaker stops it on the first refusal |
+
+**2. The near-duplicate detector needed a genre filter, not a better threshold.**
+The first collection flagged 36 headline pairs as syndicated copies. Reading all 36 showed that
+**every false positive was a generated market-data page** — options chains, quote pages, bond
+profiles, chart widgets — which share one template and therefore look near-identical to each
+other. No overlap threshold separates the two groups: false positives scored as high as 0.833 while
+true positives went as low as 0.600. So the fix is a **genre filter** that drops quote pages
+before they enter the store, not a tuned threshold.
+
+Measured effect: flagged pairs fell from 36 to 20, and 25 non-news quote pages were dropped. Of
+the 20 remaining pairs, all but one are the same story carried by two outlets — near-duplicate
+precision rose from roughly 47% to roughly 95%.
+
+This is also the clearest evidence yet that the LLM extraction stage is load-bearing rather than
+optional: the raw headline feed contains local crime reports, consumer-lifestyle pieces and
+retail stories that merely mention a watched company, and only a relevance filter can tell them
+apart from "this company just agreed to be acquired".
+
 ---
 
 ## 5. Module layout
@@ -117,15 +155,18 @@ catalyst-radar/
 ├── LICENSE                      (MIT)
 ├── config/
 │   ├── universe.txt             S&P 100 tickers, versioned with an as-of date
-│   └── settings.yaml            scoring weights, thresholds, model names
+│   ├── universe-snapshots/      archived watchlists, one per as-of date
+│   └── settings.yaml            rates, windows, form list, source list
 ├── src/catalyst_radar/
+│   ├── config.py                settings + universe loading
+│   ├── storage.py               SQLite schema, migrations, insert helpers
+│   ├── dedupe.py                exact + near-duplicate detection, widget filter
+│   ├── entities.py              SEC ticker → CIK map, ticker spelling variants
 │   ├── ingest/
-│   │   ├── gdelt.py             ArtList + Context 2.0, 1 req/5 s, retry + backoff
 │   │   ├── edgar.py             submissions + 8-K items, User-Agent, <10 req/s
-│   │   └── filings.py           8-K item code → event_type
-│   ├── normalize.py             dedupe: title simhash + canonical URL
-│   ├── entities.py              name → ticker via company_tickers.json + alias table
-│   ├── extract/
+│   │   ├── google_news.py       RSS headlines, publisher-prefix stripping
+│   │   └── gdelt.py             ArtList, fail-fast on 429
+│   ├── extract/                 ← M4/M5, not built yet
 │   │   ├── schema.py            Pydantic Extraction model
 │   │   ├── prompt.py            versioned prompts + few-shot examples
 │   │   ├── api_extractor.py     extractor A
@@ -133,22 +174,24 @@ catalyst-radar/
 │   │   └── compare.py           A/B agreement report
 │   ├── score.py                 severity × direction × source_weight × coverage
 │   ├── prices.py                daily bars + forward-return join
-│   ├── storage.py               SQLite schema and migrations
 │   ├── pipeline.py              daily run orchestration
-│   └── report.py                Markdown digest + JSON feed
-├── eval/
+│   ├── report.py                Markdown digest + JSON feed
+│   └── cli.py                   collect / report / counts / universe
+├── eval/                        ← M6/M7, not built yet
 │   ├── backtest.py              walk the stored window, compute metrics
 │   ├── baselines.py             B0 random, B1 mentioned-basket, B2 VADER, B3 SPY
 │   ├── metrics.py               hit rate, excess return, IC, coverage, turnover
 │   ├── splits.py                train / report window split
 │   └── report.py                regenerate results.md + charts
-├── data/
-│   ├── labeled/                 hand-labeled extraction sample (~200 articles, committed)
-│   └── universe/                versioned universe snapshots
-├── tests/
+├── data/                        ← git-ignored except data/labeled/
+│   ├── catalyst.sqlite          the store: articles, filings, runs
+│   ├── cache/                   cached API responses
+│   └── labeled/                 hand-labeled extraction sample (~200 articles, committed)
+├── tests/                       55 tests
 ├── scripts/
-│   ├── backfill.py              replay history into the store
-│   └── run_daily.py
+│   ├── snapshot_universe.py     refresh the S&P 100 watchlist
+│   ├── run_daily.py             collect, without installing
+│   └── cr.py                    any command, without installing
 └── .github/workflows/
     ├── daily.yml                cron 06:00 ET
     └── eval.yml                 on demand + weekly
@@ -278,6 +321,31 @@ report) is the credibility pattern this project should match.
 
 ## 10. Build order — 12–14 sessions at ≤3 hrs/wk
 
+### Build status (5 Dec 2026)
+
+**M0, M1 and the ingest half of M3 are built and working.** The corpus exists and is growing.
+
+| # | Milestone | Sessions | Status |
+|---|---|---|---|
+| M0 | Repo skeleton, LICENSE, settings, versioned S&P 100 snapshot | 1 | ✅ **Done** — 101 securities, as-of 2026-12-05, snapshot archived |
+| M1 | EDGAR ingestion → SQLite. No LLM. 8-K events only. | 1 | ✅ **Done** — 35,982 filings, 100 companies, 1994-01-10 → 2026-12-04 |
+| M2 | Price join + forward-return builder | 1 | ⬜ Not started |
+| M3 | GDELT ingestion + dedupe + headline extraction | 2 | ◐ **Half done** — dedupe built and measured; extraction is M4 |
+| M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ⬜ Not started — **next** |
+| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ⬜ Not started |
+| M6 | Scoring + backtest over the stored window | 2 | ⬜ Not started |
+| M7 | Baselines + metrics + train/report split | 2 | ⬜ Not started |
+| M8 | Dashboard + daily cron | 2 | ⬜ Not started |
+| M9 | README, results.md, limitations, hub card, demo | 1 | ⬜ Not started |
+
+**What the corpus holds right now:** 35,982 8-K filings (32 years, full SEC history, every one
+carrying its item codes) and 868 distinct news headlines from the last day, with 20 syndicated
+copies flagged and 25 generated quote pages filtered out. 55 tests pass.
+
+**The next milestone is M2 + M4** — the price join, then the extraction contract and extractor A.
+Extraction is the first stage that needs an LLM, so it needs an API key decision (D6: extractor A
+is a small API model, extractor B a local model on the existing ZeroGPU setup).
+
 | # | Milestone | Sessions | Depends on Aso Oke? |
 |---|---|---|---|
 | M0 | Repo skeleton, LICENSE, settings, versioned S&P 100 snapshot | 1 | No |
@@ -382,3 +450,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | Initial design. Decisions D1–D9 locked through discussion. Nothing built. |
 | 5 Dec 2026 | **D10 added** — hosting policy: Cloudflare only. Netlify is legacy; the dashboard is a Cloudflare Pages project and the pipeline runs on GitHub Actions with repo secrets. |
 | 5 Dec 2026 | Project moved to `OneDrive\Documents\Vibe Coding\Minimax\catalyst-radar\`, alongside the other Minimax projects. All 37 files verified hash-identical; `git fsck` clean; history and remote unchanged. |
+| 5 Dec 2026 | **First working increment shipped.** M0 (skeleton, settings, versioned S&P 100 snapshot), M1 (EDGAR 8-K ingestion with full SEC history and item-code classification) and the ingest half of M3 (two news sources, exact + near-duplicate detection, market-data widget filter). D2 amended — Google News RSS added as the primary news source because GDELT throttles this address with HTTP 429. 55 tests pass. Corpus: 35,982 filings and 868 headlines. |
