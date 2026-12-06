@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Local database and caches — never commit the collected data or the store
+*.sqlite
+*.sqlite3
+*.db
+data/cache/
+
+# Model artefacts (extractor B weights are pulled at runtime, not vendored)
+models/
+*.gguf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
