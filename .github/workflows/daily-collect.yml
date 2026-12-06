@@ -20,9 +20,9 @@ concurrency:
 
 jobs:
   collect:
-    name: Collect and commit the corpus
+    name: Collect, extract and commit the corpus
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Check out the repository
@@ -38,8 +38,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
 
-      - name: Restore the corpus
-        run: python -m catalyst_radar corpus import
+      - name: Restore the corpus and the extraction record
+        run: |
+          python -m catalyst_radar corpus import
+          python -m catalyst_radar extractions import
 
       - name: Collect
         env:
@@ -48,8 +50,20 @@ jobs:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: python -m catalyst_radar collect --no-history --skip-gdelt
 
-      - name: Export the corpus
-        run: python -m catalyst_radar corpus export
+      - name: Extract the new headlines
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m catalyst_radar extract --extractor gemini --workers 6
+        # Collecting is the irreplaceable half — a headline not collected
+        # today is gone. Extraction is not: a headline with no extraction row
+        # is simply picked up again tomorrow. So a failed model call must not
+        # cost the day's headlines.
+        continue-on-error: true
+
+      - name: Export the corpus and the extraction record
+        run: |
+          python -m catalyst_radar corpus export
+          python -m catalyst_radar extractions export
 
       - name: Commit the corpus
         run: |
@@ -59,6 +73,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new headlines today."
           else
-            git commit -m "corpus: headlines collected on $(date -u +%Y-%m-%d)"
+            git commit -m "corpus: headlines and extractions collected on $(date -u +%Y-%m-%d)"
             git push
           fi

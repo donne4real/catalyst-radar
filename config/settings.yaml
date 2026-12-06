@@ -46,6 +46,11 @@ news_sources:
 
 universe_file: "config/universe.txt"
 
+# The durable record. The SQLite store is a working copy that can be rebuilt
+# from these two files; the files are what the daily job commits.
+corpus_file: "corpus/headlines.jsonl"
+extractions_file: "corpus/extractions.jsonl"
+
 storage:
   db_path: "data/catalyst.sqlite"
   # Raw API responses are cached here so a re-run costs no requests.

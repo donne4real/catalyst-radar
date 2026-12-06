@@ -315,12 +315,14 @@ class Store:
 
     # ----------------------------------------------------------- extractions
 
-    def insert_extraction(self, record: ExtractionRecord) -> tuple[int, bool]:
+    def insert_extraction(self, record: ExtractionRecord, commit: bool = True) -> tuple[int, bool]:
         """Store one extractor's answer. Returns `(row_id, is_new)`.
 
         One row per (source, extractor). The first *answer* stands, so the
         ablation compares the first run of each extractor rather than the last
         one to finish. A failed attempt is replaced by the next real answer.
+
+        `commit=False` lets a bulk import write many rows and commit once.
         """
         existing = self.conn.execute(
             "SELECT id, guard_status FROM extractions"
@@ -354,7 +356,8 @@ class Store:
                 " WHERE id=?",
                 values + (existing["id"],),
             )
-            self.conn.commit()
+            if commit:
+                self.conn.commit()
             return existing["id"], True
 
         cur = self.conn.execute(
@@ -364,7 +367,8 @@ class Store:
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (record.source_kind, record.source_id, record.extractor) + values,
         )
-        self.conn.commit()
+        if commit:
+            self.conn.commit()
         return int(cur.lastrowid), True
 
     def pending_articles(

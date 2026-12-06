@@ -65,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Only items published in the last N days.")
     extract.add_argument("--keep-raw", action="store_true",
                          help="Keep the model's raw reply alongside the row.")
+    extract.add_argument("--workers", type=int, default=4,
+                         help="How many headlines to read at once.")
     extract.add_argument("--json", action="store_true", help="Print the result as JSON.")
 
     status = sub.add_parser("extract-status",
@@ -83,6 +85,20 @@ def build_parser() -> argparse.ArgumentParser:
         "import", help="Rebuild the headline store from the corpus file.")
     corpus_import.add_argument("--path", type=Path, default=None,
                                 help="Corpus file. Defaults to corpus/headlines.jsonl.")
+
+    extractions = sub.add_parser(
+        "extractions", help="The durable extraction record.")
+    extractions_sub = extractions.add_subparsers(dest="extractions_command", required=True)
+    extractions_export = extractions_sub.add_parser(
+        "export", help="Append extraction rows that are not in the file yet.")
+    extractions_export.add_argument(
+        "--path", type=Path, default=None,
+        help="Extraction file. Defaults to corpus/extractions.jsonl.")
+    extractions_import = extractions_sub.add_parser(
+        "import", help="Rebuild the extraction rows from the file.")
+    extractions_import.add_argument(
+        "--path", type=Path, default=None,
+        help="Extraction file. Defaults to corpus/extractions.jsonl.")
 
     sub.add_parser("counts", help="Show what is in the store.")
 
@@ -122,6 +138,18 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, default=str))
         return 0
 
+    if args.command == "extractions":
+        from .corpus import export_extractions, extractions_path, import_extractions
+
+        path = args.path or extractions_path(settings)
+        with Store(settings.db_path()) as store:
+            if args.extractions_command == "export":
+                result = export_extractions(store, path)
+            else:
+                result = import_extractions(store, path)
+        print(json.dumps(result, indent=2, default=str))
+        return 0
+
     if args.command == "report":
         with Store(settings.db_path()) as store:
             text = render_digest(store, limit=args.limit)
@@ -152,13 +180,14 @@ def main(argv: list[str] | None = None) -> int:
                     settings, store, extractor,
                     limit=args.limit, sources=args.sources,
                     since_days=args.since_days, run_id=run_id,
-                    keep_raw=args.keep_raw,
+                    keep_raw=args.keep_raw, max_workers=args.workers,
                 ).as_dict()
             if args.channel in ("filing", "both"):
                 results["filing"] = extract_filings(
                     settings, store, extractor,
                     limit=args.limit, since_days=args.since_days or 7,
                     run_id=run_id, keep_raw=args.keep_raw,
+                    max_workers=max(1, args.workers // 2),
                 ).as_dict()
             store.finish_run(
                 run_id, articles_new=0, articles_dupes=0, filings_new=0,

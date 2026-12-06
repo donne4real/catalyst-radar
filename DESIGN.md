@@ -364,6 +364,47 @@ scrutiny (regulatory/negative, 0.75), Amazon slowing two NYC warehouses under a 
 (product/negative, 0.85). Each quotation is verbatim in its headline, and each classification is one
 a reader would agree with.
 
+### Incremental persistence — the daily job must read only what is new
+
+**The problem this solves.** A headline window of one day means roughly 900 new headlines a day.
+Reading every headline every day would be ~900 requests a day *per day of history* — against a
+free tier that allows **10,000 requests a day**. By the end of the month the daily run would be
+asking for hundreds of thousands of requests a day, and the key would simply stop working.
+
+**The fix.** The extraction row is keyed by `(source key, extractor)`: the headline's `title_hash`
+for news, the accession number for filings. Row ids are *not* usable as the key — they differ
+between the local store and a fresh checkout, so a file keyed on them would re-read everything.
+
+| File | Holds | Keyed on |
+|---|---|---|
+| `corpus/headlines.jsonl` | the headline record | `title_hash` |
+| `corpus/extractions.jsonl` | the extraction record | `source_key` + `extractor` |
+
+Both are append-only, both are committed, and the SQLite store is rebuilt from them at the start of
+every run. The daily job is then:
+
+```
+restore headlines + extractions → collect → extract → export → commit
+```
+
+After the restore, a headline **with** an extraction row is not pending. Only the headlines that
+have never been read are.
+
+**Verified against the live model, on a store rebuilt from the two files alone:**
+
+| Check | Result |
+|---|---|
+| Headlines restored from the file | 933 |
+| Extraction rows restored | 50 (**0 orphans** — every row found its headline) |
+| Already-read headlines offered again | **0** of 50 |
+| A full rerun over a settled store | **0 attempted, 0 requests** |
+| One new headline arrives | **1 attempted, 1 request, 1 usable** |
+| The run after that | **0 attempted, 0 requests** |
+| The file grew by | exactly **1** row |
+
+The first scheduled run backfills the backlog that has not been read yet; every run after that
+reads only the day's new headlines.
+
 ---
 
 ## 7. 8-K item codes → event_type (deterministic, no LLM)
@@ -602,3 +643,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | **Second increment: the extraction stage (M4) and the durable corpus.** The extraction schema, prompts, the two deterministic guards, the watchlist matcher, the Gemini free-tier client, the runner and the CLI commands `extract` / `extract-status` / `corpus export\|import` are written and tested — **119 tests pass**. The collector now runs daily on GitHub Actions and commits `corpus/headlines.jsonl`, so the news history no longer decays. Measured on the real corpus before any model ran on it: **92.4% of headlines name a watched company, and most of those are mentions rather than events** — the number that makes the model stage load-bearing rather than optional. The Gemini key is the one outstanding input. |
 | 5 Dec 2026 | **Provider decided:** Google AI Studio free tier for extractor A (200 req/min, 10,000 req/day, no card). Extractor B's model and endpoint are still open. |
 | 5 Dec 2026 | **First live extraction run.** The Gemini key arrived (saved outside the repo, then set as the `GEMINI_API_KEY` repo secret via stdin, never in argv). 30 real headlines: 30 requests, 0 errors, 0 unparseable replies, 8 events flagged, **0 guard rejections, 0 fabricated quotations**. The live run found three real bugs, now fixed and covered by tests: `maxOutputTokens` counts the model's *thinking* tokens (397 of them on one headline) and a 500-token cap truncated the answer mid-JSON; `null` for a `str` field failed Pydantic validation because the validators ran after type checking; and the anti-echo rule wrongly rejected the model's whole-headline quotations (22 of 30 replies), which are honest — a whole-source quotation now passes and is counted instead. |
+| 5 Dec 2026 | **Incremental extraction persistence.** The extraction row is keyed by `(source key, extractor)` — `title_hash` for news, accession number for filings — because row ids differ between the local store and a fresh checkout. `corpus/extractions.jsonl` holds the record; `catalyst-radar extractions export\|import` reads and writes it; the daily job restores it before extracting, so a headline that has been read is never offered again. Verified on a store rebuilt from the two files alone: 933 headlines and 50 rows restored, **0 orphans**, **0** already-read headlines offered again, a full rerun **0 requests**, one new headline **1 request**, the next rerun **0 requests**, the file grew by exactly 1 row. Without this the daily job would ask for ~900 requests × every day of history against a 10,000-request daily ceiling. 125 tests pass. |

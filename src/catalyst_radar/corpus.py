@@ -1,12 +1,21 @@
-"""The durable headline corpus.
+"""The durable corpus: the headline record and the extraction record.
 
 The news window decays. A headline that was not collected yesterday cannot be
 collected tomorrow — both headline sources only look back a bounded distance
 — so the corpus has to be written down on the day it is seen.
 
 The SQLite store is a working copy: it can be thrown away and rebuilt from
-this file. This file is the record, and it is committed to the repository so
-the daily collection keeps running even when the laptop is off.
+these files. The files are the record, and they are committed to the
+repository so the daily collection keeps running even when the laptop is off.
+
+**The extraction record is what makes the daily job affordable.** An
+extraction row is keyed by `(source key, extractor)` — the headline's
+`title_hash` for news, the accession number for filings. Row ids are not
+stable across stores, so they cannot be the key: a fresh checkout has
+different article ids for the same headlines. With the file in place, a run
+imports it, reads *only the headlines that have no extraction row yet*, and
+appends the new rows. Without it, every daily run would re-read the entire
+history and the free-tier request budget would be gone in a fortnight.
 """
 from __future__ import annotations
 
@@ -14,12 +23,19 @@ import json
 from pathlib import Path
 
 from .dedupe import significant_tokens, title_hash, token_signature
-from .storage import Store
+from .storage import ExtractionRecord, Store
 
 
 def corpus_path(settings) -> Path:
-    """Where the corpus file lives."""
+    """Where the headline corpus file lives."""
     return settings.root / settings.raw.get("corpus_file", "corpus/headlines.jsonl")
+
+
+def extractions_path(settings) -> Path:
+    """Where the extraction record lives."""
+    return settings.root / settings.raw.get(
+        "extractions_file", "corpus/extractions.jsonl"
+    )
 
 
 def _records_in(path: Path) -> list[dict]:
@@ -127,4 +143,125 @@ def import_corpus(store: Store, path: Path) -> dict:
         "imported": imported,
         "skipped": skipped,
         "syndicated": syndicated,
+    }
+
+
+# --------------------------------------------------------------- extractions
+
+
+def export_extractions(store: Store, path: Path) -> dict:
+    """Append every extraction row that is not in the file yet.
+
+    The row is keyed by `(source key, extractor)` — the headline's
+    `title_hash`, or the filing's accession number — because that is the only
+    part of a row that survives being read back into a different store.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    known = {
+        (record.get("source_key"), record.get("extractor"))
+        for record in _records_in(path)
+    }
+
+    rows = store.conn.execute(
+        "SELECT e.*, a.title_hash AS article_hash, f.accession_number AS accession"
+        " FROM extractions e"
+        " LEFT JOIN articles a ON a.id = e.source_id AND e.source_kind = 'news'"
+        " LEFT JOIN filings f ON f.id = e.source_id AND e.source_kind = 'filing'"
+    ).fetchall()
+
+    written = 0
+    with path.open("a", encoding="utf-8") as handle:
+        for row in rows:
+            source_key = row["article_hash"] or row["accession"]
+            if not source_key:
+                continue
+            key = (source_key, row["extractor"])
+            if key in known:
+                continue
+            record = {
+                "source_kind": row["source_kind"],
+                "source_key": source_key,
+                "extractor": row["extractor"],
+                "relevant": bool(row["relevant"]),
+                "ticker": row["ticker"],
+                "company": row["company"],
+                "event_type": row["event_type"],
+                "direction": row["direction"],
+                "confidence": row["confidence"],
+                "quoted_sentence": row["quoted_sentence"],
+                "summary": row["summary"],
+                "guard_status": row["guard_status"],
+                "guard_reason": row["guard_reason"],
+                "created_at": row["created_at"],
+            }
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            known.add(key)
+            written += 1
+
+    return {"path": str(path), "written": written, "total": len(known)}
+
+
+def import_extractions(store: Store, path: Path) -> dict:
+    """Rebuild the extraction rows from the file.
+
+    A row whose source is not in this store is skipped, not an error: the
+    headlines and the filings arrive in the same run, and a row for a headline
+    that has not been collected yet has nothing to attach to.
+    """
+    path = Path(path)
+    records = _records_in(path)
+    if not records:
+        return {"path": str(path), "imported": 0, "skipped": 0, "orphans": 0}
+
+    imported = skipped = orphans = 0
+    for record in records:
+        source_kind = record.get("source_kind") or "news"
+        source_key = record.get("source_key")
+        if not source_key:
+            skipped += 1
+            continue
+
+        if source_kind == "news":
+            source = store.conn.execute(
+                "SELECT id FROM articles WHERE title_hash = ?", (source_key,)
+            ).fetchone()
+        else:
+            source = store.conn.execute(
+                "SELECT id FROM filings WHERE accession_number = ?", (source_key,)
+            ).fetchone()
+        if source is None:
+            orphans += 1
+            continue
+
+        _, is_new = store.insert_extraction(
+            ExtractionRecord(
+                source_kind=source_kind,
+                source_id=source["id"],
+                extractor=record.get("extractor") or "",
+                relevant=bool(record.get("relevant")),
+                ticker=record.get("ticker"),
+                company=record.get("company"),
+                event_type=record.get("event_type"),
+                direction=record.get("direction"),
+                confidence=record.get("confidence"),
+                quoted_sentence=record.get("quoted_sentence"),
+                summary=record.get("summary"),
+                guard_status=record.get("guard_status") or "pass",
+                guard_reason=record.get("guard_reason"),
+            ),
+            commit=False,
+        )
+        if is_new:
+            imported += 1
+        else:
+            skipped += 1
+
+    store.conn.commit()
+    return {
+        "path": str(path),
+        "imported": imported,
+        "skipped": skipped,
+        "orphans": orphans,
     }

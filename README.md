@@ -40,8 +40,9 @@ The **collector** and the **extraction stage** are built. The **measurement** is
 | SEC filings | **35,982** 8-K filings, 100 companies, **1994-01-10 → 2026-12-04**, every one carrying its item codes |
 | News headlines | **868** distinct headlines from the last day, 20 syndicated copies flagged, 25 generated quote pages filtered out |
 | Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
-| Durable corpus | `corpus/headlines.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
-| Daily collection | GitHub Actions, 06:17 UTC: restore corpus → collect → export → commit |
+| Durable corpus | `corpus/headlines.jsonl` and `corpus/extractions.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
+| Daily collection | GitHub Actions, 06:17 UTC: restore both files → collect → extract the new headlines → export → commit |
+| Incremental extraction | A headline that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new headline costs **1** |
 | Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — 30 headlines, 8 events, 0 guard rejections, 0 fabricated quotations |
 | Tests | 120 passing |
 | Price join, scoring, backtest, dashboard | Not built |
@@ -170,6 +171,8 @@ If the system does not beat the naive baseline, that gets published too.
      extract (two models, one schema, compared head-to-head)
               │   guards: ticker on the watchlist · quotation verbatim
               │
+     corpus/extractions.jsonl  ← the extraction record, committed
+              │
      score: severity × direction × source weight × coverage
               │
      SQLite → dashboard (Cloudflare Pages) + JSON feed
@@ -181,6 +184,13 @@ Two guards stop the model from making things up, and both are deterministic rath
 trust-based: a ticker must exist in the S&P 100 list the system holds, and any sentence the model
 quotes must appear **verbatim** in the source text. The prompt asks for that quotation on purpose —
 a model that has to produce a span of the source has to have read it.
+
+**Why the extraction record matters.** A headline window of one day means roughly 900 new headlines a
+day. Reading every headline every day would mean asking for ~900 requests a day *per day of
+history* — against a free tier that allows 10,000 a day. So each extraction row is filed against
+the headline's `title_hash` and the extractor's name, and the daily job restores that record before
+it starts. A headline that has already been read is not offered again: a full rerun over a settled
+store costs **zero** requests, and one new headline costs exactly one.
 
 ## Data sources (all free, no API key required)
 
