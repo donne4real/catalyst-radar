@@ -93,7 +93,8 @@ quotes must appear **verbatim** in the source text.
 
 ## Scope
 
-S&P 100 · US equities · news plus filings · daily batch · two LLMs · one evaluation harness.
+S&P 100 · US equities · news plus filings · daily batch · two LLMs · one evaluation harness ·
+hosted on **Cloudflare Pages** (no Netlify).
 
 ## Further reading
 

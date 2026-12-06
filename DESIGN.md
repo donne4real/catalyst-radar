@@ -35,6 +35,7 @@ measured, reproducible pipeline whose ranking quality is reported honestly.
 | D7 | Repo | `donne4real/catalyst-radar` (name not final) | Separate repo + shared library beats merging into MarketSage. |
 | D8 | Local path | `OneDrive\Documents\catalyst-radar\` | Durable location per `portfolio-ops\README.md` §1. Never a session workspace. |
 | D9 | Effort cap | ≤3 hrs/wk | Master Development Plan rule: Aso Oke first, everything else ≤3 leftover hrs/wk, zero in high-intensity weeks. |
+| D10 | Hosting | **Cloudflare only** | Standing policy from 5 Dec 2026: every new deployment goes to Cloudflare Pages / Workers. Netlify is legacy. |
 
 **Deliberately rejected:**
 
@@ -152,6 +153,21 @@ catalyst-radar/
     ├── daily.yml                cron 06:00 ET
     └── eval.yml                 on demand + weekly
 ```
+
+### Hosting — Cloudflare only
+
+Standing policy from 5 Dec 2026: **every deployment for this project goes to Cloudflare.** No
+Netlify anywhere.
+
+| Piece | Host | Why |
+|---|---|---|
+| Dashboard | **Cloudflare Pages** (`catalyst-radar` project) | Static HTML/JS, no build step — matches the portfolio's no-build convention, and `_headers` / `_redirects` cover cache rules and 301s |
+| Daily pipeline | **GitHub Actions cron** | The scheduled run writes to the repo; it does not need a host of its own |
+| Secrets | **GitHub repo secrets** (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, the LLM provider key) | Same pattern as the seven sibling repos — no `NETLIFY_*` secrets, and no key in the repo or in any OneDrive folder |
+| Data store | **SQLite in the repo workflow** for the published snapshot; the collector's own store stays local | A Cloudflare Pages site is static — it serves the exported dashboard, not a live database |
+
+A Pages project must exist before the deploy workflow can target it:
+`wrangler pages project create catalyst-radar --production-branch=main`.
 
 ---
 
@@ -364,3 +380,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | Date | Change |
 |---|---|
 | 5 Dec 2026 | Initial design. Decisions D1–D9 locked through discussion. Nothing built. |
+| 5 Dec 2026 | **D10 added** — hosting policy: Cloudflare only. Netlify is legacy; the dashboard is a Cloudflare Pages project and the pipeline runs on GitHub Actions with repo secrets. |
