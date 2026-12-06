@@ -433,13 +433,31 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 
 - **Repo name**: `catalyst-radar` vs `news-signal` (working title is Catalyst Radar).
 - **Local model for extractor B**: Qwen3-8B vs Llama-3.1-8B — decided by the M5 ablation, not now.
-- **API provider for extractor A** and which key to use.
+- **API provider for extractor A** — *resolved 5 Dec 2026 as an open decision for the owner.*
+  The desktop app's `minimax` provider cannot be used from a standalone script: its configured
+  `apiKey` is a 6-character placeholder and the real credential is injected at runtime by the
+  `agent.minimax.io/mavis` gateway, so the built-in `llm-call` skill and any project script get
+  `HTTP 401 — token is required`. A real provider key is needed.
+  **Recommendation: Google AI Studio** — the free tier publishes 200 requests/minute and
+  10,000 requests/day, which comfortably covers ~900 headlines a day, needs no card, and
+  supports native JSON schema output. Gemini 2.5 Flash and 2.5 Pro are deprecated and now route
+  to Gemini 3.8 Flash and 3.5 Flash-Lite respectively, so target the current Flash model rather
+  than the 2.5 name in older examples. The key goes in as a GitHub repo secret, never in the repo.
+  *The extractor does not depend on native structured output either way* — prompt for JSON,
+  validate with Pydantic, and let the two deterministic guards do the rest.
+- **Where the collector's store lives** — the run is scheduled but the SQLite file has to survive
+  between runs. Options: keep it local and push a compressed copy, or move the store to Cloudflare
+  D1 (the account and the `bible-app` pattern already exist, and it matches the Cloudflare-only
+  hosting policy). D1 is the better answer once the dashboard ships; local-first is the right
+  answer until then.
 - **Actual free-tier quota** for Finnhub — published limits conflict across sources; verify with a
-  live key before relying on it.
-- **Dashboard framework** — static HTML/JS (matches the portfolio's no-build convention) vs a
-  framework.
-- **S&P 100 snapshot date** — taken at M0 and versioned.
+  live key before relying on it. (Not currently needed — GDELT is the source that would have used
+  it, and it is throttled.)
+- **S&P 100 snapshot date** — taken at M0 and versioned. Current: 2026-12-05.
 - Whether to ever pay for deeper news history, once the 3-month window's results are known.
+- **Google News link resolution** — the RSS feed gives `news.google.com` redirect URLs, not the
+  publisher's own URL. Resolving them (one request each, with caching) would make the published
+  links land on the source article rather than a redirect.
 
 ---
 
