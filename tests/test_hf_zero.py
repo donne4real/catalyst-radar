@@ -183,3 +183,43 @@ def test_the_environment_wins_over_the_key_file(monkeypatch, tmp_path):
     extractor = HFZeroGPUExtractor("owner/space")
 
     assert extractor.api_token == "from_environment"
+
+
+def test_a_token_logged_in_to_the_hub_is_found(monkeypatch, tmp_path):
+    """`hf auth login` saves the token in the standard Hub cache.
+
+    A machine that is already logged in to the Hub should not need a second
+    copy of the credential.
+    """
+    from catalyst_radar import secrets
+
+    key_dir = tmp_path / ".catalyst-radar"
+    key_dir.mkdir()
+    monkeypatch.setattr(secrets, "DEFAULT_KEY_DIR", key_dir)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+
+    import huggingface_hub
+
+    monkeypatch.setattr(huggingface_hub, "get_token", lambda: "from_the_hub_cache")
+
+    extractor = HFZeroGPUExtractor("owner/space")
+
+    assert extractor.api_token == "from_the_hub_cache"
+
+
+def test_no_token_anywhere_is_not_an_error(monkeypatch, tmp_path):
+    """A missing token is None, not a crash — the caller decides what to do."""
+    from catalyst_radar import secrets
+
+    key_dir = tmp_path / ".catalyst-radar"
+    key_dir.mkdir()
+    monkeypatch.setattr(secrets, "DEFAULT_KEY_DIR", key_dir)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+
+    import huggingface_hub
+
+    monkeypatch.setattr(huggingface_hub, "get_token", lambda: None)
+
+    extractor = HFZeroGPUExtractor("owner/space")
+
+    assert extractor.api_token is None
