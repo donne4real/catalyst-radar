@@ -16,6 +16,7 @@ from catalyst_radar.eval.ablation import (
 )
 from catalyst_radar.eval.sample import (
     draw_sample,
+    labelled_subset,
     read_sample_keys,
     write_sample,
 )
@@ -174,6 +175,37 @@ def test_a_sample_longer_than_the_binding_limit_still_works(settings):
         )
 
     assert [row["title_hash"] for row in rows] == [wanted]
+
+
+# ------------------------------------------------------- the labelled subset
+
+
+def test_the_labelled_subset_keeps_the_sample_order():
+    """The sample is already a seeded draw; drawing again inside it would not be."""
+    keys = ["a", "b", "c", "d"]
+    labels = {"b": {"relevant": True}, "d": {"relevant": False}}
+
+    assert labelled_subset(keys, labels, 10) == ["b", "d"]
+
+
+def test_a_headline_that_is_not_in_the_sample_is_not_picked():
+    """A label for a headline outside the sample is not in this comparison."""
+    keys = ["a", "b"]
+    labels = {"a": {"relevant": True}, "zzz": {"relevant": True}}
+
+    assert labelled_subset(keys, labels, 10) == ["a"]
+
+
+def test_the_labelled_subset_is_never_larger_than_the_pool():
+    keys = ["a", "b"]
+    labels = {"a": {"relevant": True}, "b": {"relevant": True}}
+
+    assert labelled_subset(keys, labels, 99) == ["a", "b"]
+
+
+def test_a_labelled_subset_of_nothing_is_nothing():
+    assert labelled_subset(["a"], {}, 10) == []
+    assert labelled_subset(["a"], {"a": {}}, 0) == []
 
 
 # ------------------------------------------------------- the label score

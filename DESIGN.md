@@ -604,7 +604,7 @@ window it was not tuned on". That measurement does not exist yet.
 
 **What the corpus holds right now:** 35,982 8-K filings (32 years, full SEC history, every one
 carrying its item codes) and 1,336 distinct news headlines, with 35 syndicated copies flagged and
-25 generated quote pages filtered out. 266 tests pass.
+25 generated quote pages filtered out. 270 tests pass.
 
 **What the evaluation stage adds:** the fixed score and the fitted ranker, the walk-forward
 selection loop, four baselines, the metrics, the train/report split, the permutation test, the
@@ -615,6 +615,18 @@ run against a live endpoint, because creating it needs a Hugging Face write toke
 arrives the order is fixed: create the Space, run the 10-headline pilot, read the measured
 seconds-per-headline and JSON-validity rate, size the full run against the 40 GPU-min/day PRO
 quota from that measurement, then run the full sample and produce the real ablation report.
+
+**What is already measured, and needs no quota.** `python scripts/run_extractor_b.py --dry-run`
+resolves the shared sample against the real store and prints what a run would read, without a
+single call. On the current store: the 300 sample keys resolve to **300 real headlines** — none
+lost to duplicates — and all **50** of the hand labels are inside them, so the ablation's
+precision and recall will be computable on the same 50 headlines extractor A was scored on. The
+dry run also showed that the **newest** ten headlines contain **none** of the hand labels, which
+is why a pilot can be pointed at the labelled ones instead (`--labelled 12`: twelve headlines,
+three of them real events). The pilot **measures** — time, JSON validity, quota — and does not
+**choose**: the model is picked from the timing and the validity rate, never from the pilot's
+accuracy against the labels, because those labels are the evaluation set and choosing on them
+would be choosing on the answer.
 
 | # | Milestone | Sessions | Depends on Aso Oke? |
 |---|---|---|---|

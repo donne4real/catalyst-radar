@@ -70,3 +70,21 @@ def draw_sample(
     chosen = random.Random(int(seed)).sample(pool, size)
     titles = titles or {}
     return [(key, titles.get(key, "")) for key in chosen]
+
+
+def labelled_subset(keys: list[str], labels: dict[str, dict], size: int) -> list[str]:
+    """The hand-labelled headlines inside the sample, in the sample's order.
+
+    A pilot run reads the newest headlines, and the newest headlines are
+    almost never in the hand-labelled set — the labels were drawn from the
+    headlines extractor A had already read. So a pilot over them measures the
+    time and the JSON validity but says nothing about accuracy. This picks the
+    labelled ones instead, for a pilot that should also show whether the model
+    answers with usable JSON about real events.
+
+    The order is the sample's own, not a fresh shuffle: the sample is already
+    a seeded draw, and drawing again inside it would make the pilot's
+    selection arbitrary and unrepeatable.
+    """
+    chosen = [key for key in keys if key in labels]
+    return chosen[: max(0, int(size))]
