@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .config import load_settings, load_universe, universe_as_of
 from .pipeline import run_daily
-from .report import render_digest
+from .report import render_digest, report_events
 from .storage import Store
 
 
@@ -46,6 +46,12 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--out", type=Path, default=None,
                         help="Write to this file instead of stdout.")
     report.add_argument("--limit", type=int, default=25)
+    report.add_argument("--since-days", type=int, default=1,
+                        help="How many days of events to cover. 0 for everything.")
+    report.add_argument("--horizon", type=int, default=1,
+                        help="Which measured horizon to show: 1 day, 5 days.")
+    report.add_argument("--json", action="store_true",
+                        help="Print the events as JSON, for the dashboard.")
 
     extract = sub.add_parser("extract", help="Run an extractor over the corpus.")
     extract.add_argument("--extractor", default="gemini",
@@ -196,7 +202,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "report":
         with Store(settings.db_path()) as store:
-            text = render_digest(store, limit=args.limit)
+            if args.json:
+                print(json.dumps(report_events(store, args.limit,
+                                               args.since_days or None,
+                                               args.horizon),
+                                 indent=2, default=str))
+                return 0
+            text = render_digest(store, limit=args.limit,
+                                 since_days=args.since_days or None,
+                                 horizon=args.horizon)
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")

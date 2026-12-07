@@ -67,6 +67,9 @@ jobs:
       - name: Measure what the flagged stocks did
         run: python -m catalyst_radar prices join --channel news --horizons 1,5
 
+      - name: Render the daily digest
+        run: python -m catalyst_radar report --since-days 2 --out digest.md
+
       - name: Export the corpus and the records
         run: |
           python -m catalyst_radar corpus export
@@ -77,7 +80,7 @@ jobs:
         run: |
           git config user.name "catalyst-radar-bot"
           git config user.email "catalyst-radar-bot@users.noreply.github.com"
-          git add corpus/
+          git add corpus/ digest.md
           if git diff --cached --quiet; then
             echo "No new headlines today."
           else

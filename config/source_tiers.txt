@@ -1,0 +1,121 @@
+# Source weights — how much a publication is trusted in the priority score.
+#
+# Format: publisher name<TAB>weight
+#
+# Weights follow the design document:
+#   0.9  a press release or a tier-1 wire service
+#   0.7  a major outlet
+#   0.3  an aggregator, a blog, or anything not listed here
+#
+# Matching is on the normalised publisher name — lowercased, punctuation
+# removed — and a listed name also matches when it appears inside a longer
+# one, so "Yahoo Finance UK" and "Investing.com India" land on their parent.
+#
+# The list is deliberately short. A publisher that has not been checked gets
+# the aggregator weight rather than a guessed one, and the list is never
+# widened to make a number look better.
+
+# --- 0.9: press releases and tier-1 wires -------------------------------
+reuters	0.9
+bloomberg	0.9
+bloomberg com	0.9
+barron s	0.9
+barron s com	0.9
+wall street journal	0.9
+wsj com	0.9
+financial times	0.9
+ft com	0.9
+associated press	0.9
+ap news	0.9
+pr newswire	0.9
+business wire	0.9
+globenewswire	0.9
+globe newswire	0.9
+tmx newsfile	0.9
+newswire	0.9
+sec	0.9
+
+# Company newsrooms carry the company s own announcement, which is a press
+# release by another name.
+about amazon	0.9
+amazon web services	0.9
+cisco blogs	0.9
+salesforce	0.9
+the walt disney company	0.9
+disney	0.9
+ge aerospace	0.9
+mastercard	0.9
+openai	0.9
+microsoft	0.9
+alphabet	0.9
+google blog	0.9
+meta newsroom	0.9
+nvidia blog	0.9
+intel newsroom	0.9
+
+# --- 0.7: major outlets -------------------------------------------------
+cnbc	0.7
+new york times	0.7
+the new york times	0.7
+guardian	0.7
+the guardian	0.7
+usa today	0.7
+times of india	0.7
+the times of india	0.7
+business insider	0.7
+fortune	0.7
+forbes	0.7
+newsweek	0.7
+marketwatch	0.7
+nasdaq	0.7
+investing com	0.7
+investing com uk	0.7
+investing com india	0.7
+investing com nigeria	0.7
+motley fool	0.7
+the motley fool	0.7
+seeking alpha	0.7
+globe and mail	0.7
+the globe and mail	0.7
+benzinga	0.7
+stocktwits	0.7
+yahoo finance	0.7
+yahoo	0.7
+yahoo tech	0.7
+yahoo finance uk	0.7
+yahoo finance canada	0.7
+yahoo finance australia	0.7
+yahoo finance singapore	0.7
+tradingview	0.7
+trefis	0.7
+simply wall st	0.7
+24 7 wall st	0.7
+barchart com	0.7
+techcrunch	0.7
+the information	0.7
+the hill	0.7
+geekwire	0.7
+the register	0.7
+wired	0.7
+ars technica	0.7
+inc com	0.7
+irish times	0.7
+the irish times	0.7
+bbc	0.7
+abc news	0.7
+cbs news	0.7
+nbc news	0.7
+pbs	0.7
+the washington post	0.7
+washington post	0.7
+associated press com	0.7
+morningstar	0.7
+zacks	0.7
+tipranks	0.7
+quicken	0.7
+fool com	0.7
+benzinga com	0.7
+marketscreener	0.7
+aol com	0.7
+finance yahoo	0.7
+msn com	0.7
