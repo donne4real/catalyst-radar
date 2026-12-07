@@ -516,7 +516,12 @@ never used to fit anything, to choose a hyper-parameter, or to choose a system.
 **The filings channel carries the evaluation, because it is the one with the history.** The news
 channel's train window holds 32 measurable events; the harness refuses to fit anything below 200
 (a regression with eighteen features fitted on thirty rows is a memory, not a ranker) and says so
-in the report rather than publishing a number that would move every time the corpus grew.
+in the report rather than publishing a number that would move every time the corpus grew. So the
+published result has one headline — the filings channel — and the news channel is published as a
+**preview**: what the pipeline currently produces, labelled as not yet a measurement. The label is
+derived from the size of the window rather than from the channel's name, so it changes by itself
+when the corpus grows: a window that produced fewer than twenty picks is a preview, whatever
+channel it is.
 
 ### The entry rule is the same for the system and the baselines
 

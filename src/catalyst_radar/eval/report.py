@@ -106,6 +106,20 @@ def _verdict(result: EvaluationResult) -> list[str]:
     return lines
 
 
+def _role(result: EvaluationResult) -> str:
+    """Whether a channel's numbers are the headline or a preview.
+
+    A window that produced fewer than twenty picks is a preview, whatever
+    channel it is: there is not enough in it to compare anything. The label
+    comes from the size of the window rather than from the channel's name, so
+    it changes when the data does.
+    """
+    primary = result.by_name("SYS-LEARNED") or result.by_name("SYS-FIXED")
+    if primary is None:
+        return "preview"
+    return "preview" if primary.metrics.picks < 20 else "headline"
+
+
 def render(result: EvaluationResult, title_level: int = 1) -> str:
     """The results as markdown."""
     split = result.split
@@ -114,7 +128,9 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
 
     channel_label = "news" if result.channel == "news" else "SEC filings"
     marker = "#" * title_level
-    add(f"{marker} Catalyst Radar — evaluation: {channel_label}, {result.horizon}-day horizon")
+    role = _role(result)
+    suffix = " — preview" if role == "preview" else ""
+    add(f"{marker} Catalyst Radar — evaluation: {channel_label}, {result.horizon}-day horizon{suffix}")
     add("")
     add(
         f"_Train window {split.train_start} → {split.train_end} · "
@@ -248,9 +264,21 @@ def render_all(results: list[EvaluationResult]) -> str:
         "measurement."
     )
     add("")
+    headlines = [result for result in results if _role(result) == "headline"]
+    previews = [result for result in results if _role(result) != "headline"]
+    if headlines and previews:
+        headline = headlines[0]
+        label = "news" if headline.channel == "news" else "SEC filings"
+        add(
+            f"**The headline result is the {label} channel** — the one with enough "
+            "history for a real train/report split. The other channel is shown as a preview: "
+            "its corpus is too young to carry a measurement yet, and its window is re-cut as "
+            "the corpus grows."
+        )
+        add("")
 
-    add("| Channel | Horizon | Window | Picks | Hit rate | Mean excess (bps) | 95% interval | p-value |")
-    add("|---|---|---|---|---|---|---|---|")
+    add("| Channel | Horizon | Role | Window | Picks | Hit rate | Mean excess (bps) | 95% interval | p-value |")
+    add("|---|---|---|---|---|---|---|---|---|")
     for result in results:
         learned = result.by_name("SYS-LEARNED") or result.by_name("SYS-FIXED")
         if learned is None:
@@ -258,13 +286,19 @@ def render_all(results: list[EvaluationResult]) -> str:
         metrics = learned.metrics
         permutation = result.permutation.get(learned.name) or {}
         add(
-            f"| {result.channel} | {result.horizon}d | "
+            f"| {result.channel} | {result.horizon}d | {_role(result)} | "
             f"{result.split.report_start} → {result.split.report_end} | "
             f"{metrics.picks:,} | {_percent(metrics.hit_rate)} | "
             f"{_number(metrics.mean_excess_bps)} | "
             f"{_interval(metrics.ci_low_bps, metrics.ci_high_bps)} | "
             f"{_number(permutation.get('p_value', float('nan')), 3)} |"
         )
+    add("")
+    add(
+        "*Headline* means the window produced enough picks to compare anything. *Preview* means it "
+        "did not — the numbers are shown because they are what the pipeline currently produces, not "
+        "because they are a measurement."
+    )
     add("")
 
     for result in results:

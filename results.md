@@ -2,12 +2,16 @@
 
 The ranking, measured against four baselines on a window it was not fitted on. Every number below comes from the harness in `src/catalyst_radar/eval/`, and the harness is checked against a market with a planted edge: on synthetic data where one candidate a day genuinely is more likely to rise, the same code recovers the edge (hit rate and a significant permutation p-value), and on synthetic data without one it reports a null. A null here is therefore a finding, not a broken measurement.
 
-| Channel | Horizon | Window | Picks | Hit rate | Mean excess (bps) | 95% interval | p-value |
-|---|---|---|---|---|---|---|---|
-| filing | 1d | 2020-01-01 → 2026-12-31 | 1,609 | 41.6% | 6.0 | [-3.0, 15.4] | 0.214 |
-| filing | 5d | 2020-01-01 → 2026-12-31 | 1,607 | 44.9% | 24.3 | [2.9, 45.2] | 0.132 |
-| news | 1d | 2026-12-01 → 2026-12-31 | 3 | 0.0% | -213.0 | [-518.0, -36.0] | 0.177 |
-| news | 5d | 2026-12-01 → 2026-12-31 | 0 | — | — | — | — |
+**The headline result is the SEC filings channel** — the one with enough history for a real train/report split. The other channel is shown as a preview: its corpus is too young to carry a measurement yet, and its window is re-cut as the corpus grows.
+
+| Channel | Horizon | Role | Window | Picks | Hit rate | Mean excess (bps) | 95% interval | p-value |
+|---|---|---|---|---|---|---|---|---|
+| filing | 1d | headline | 2020-01-01 → 2026-12-31 | 1,609 | 41.6% | 6.0 | [-3.0, 15.4] | 0.214 |
+| filing | 5d | headline | 2020-01-01 → 2026-12-31 | 1,607 | 44.9% | 24.3 | [2.9, 45.2] | 0.132 |
+| news | 1d | preview | 2026-12-01 → 2026-12-31 | 3 | 0.0% | -213.0 | [-518.0, -36.0] | 0.177 |
+| news | 5d | preview | 2026-12-01 → 2026-12-31 | 0 | — | — | — | — |
+
+*Headline* means the window produced enough picks to compare anything. *Preview* means it did not — the numbers are shown because they are what the pipeline currently produces, not because they are a measurement.
 
 ---
 
@@ -119,7 +123,7 @@ _Not investment advice. These are measured event studies, not recommendations._
 
 ---
 
-## Catalyst Radar — evaluation: news, 1-day horizon
+## Catalyst Radar — evaluation: news, 1-day horizon — preview
 
 _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-31_
 
@@ -173,7 +177,7 @@ _Not investment advice. These are measured event studies, not recommendations._
 
 ---
 
-## Catalyst Radar — evaluation: news, 5-day horizon
+## Catalyst Radar — evaluation: news, 5-day horizon — preview
 
 _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-31_
 

@@ -196,6 +196,11 @@ python scripts/summarise_returns.py --channel filing --horizon 1
 The harness is built and it has run. The full numbers are in [`results.md`](results.md); the short
 version is this.
 
+**The filings channel is the published headline; the news channel is a preview.** The filings have
+twenty-two years of history, so they can carry a real train/report split. The news corpus is six
+weeks old and cannot yet, so its numbers are shown as a placeholder — a preview of what the
+pipeline produces, not a measurement of it.
+
 **The filings channel carries the evaluation, because it has the history.** The SEC's item codes
 start in 2004, so there are sixteen years to tune on (2004–2019) and seven years to report on
 (2020–2026 — deliberately covering the pandemic, the 2022 drawdown and the rate shock, so the
