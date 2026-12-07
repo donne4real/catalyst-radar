@@ -593,7 +593,7 @@ window it was not tuned on". That measurement does not exist yet.
 | M2 | Price join + forward-return builder | 1 | ✅ **Done** — 103 tickers, 1,026,850 daily bars (1970 → 2026-12-07), keyless Yahoo chart API; the first measurement is in §9 |
 | M3 | News ingestion + dedupe + headline extraction | 2 | ◐ **Ingest done** — two sources, dedupe built and measured; the extraction half is M4 |
 | M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ✅ **Done** — schema, prompts, guards, Gemini client, runner, CLI, 119 tests |
-| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **The A/B report is written, the models are not** — `catalyst-radar ablate` measures schema-validity, guard-acceptance, agreement on company / event type / direction (with κ) and precision/recall against the hand-labelled sample; `hf-local` and `hf-zero` providers exist but neither has run against a live endpoint, so the report has nothing to compare yet |
+| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **The report and the Space are written; the model has not run.** `catalyst-radar ablate` measures schema-validity, guard-acceptance, agreement on company / event type / direction (with κ) and precision/recall against the hand-labelled sample; `catalyst-radar score-labels` scores one extractor against those 50 labels with no second model needed (extractor A: precision 90.9%, recall 90.9%, right company 90.9% — 10/11 each, on 11 true events). The Space (`space/`) is a Gradio app on ZeroGPU answering the same prompt with the same JSON contract, with the model on CUDA at module level. **Not yet run against a live endpoint** — creating the Space needs a Hugging Face write token, and no token is on this machine |
 | M6 | Scoring + backtest over the stored window | 2 | ✅ **Done** — the fixed priority score and the fitted ranker (an L2 logistic regression), the walk-forward loop, `catalyst-radar eval`, 200 tests |
 | M7 | Baselines + metrics + train/report split | 2 | ✅ **Done** — B0–B3, the noise band, the split (filings 2004–2019 / 2020–2026; news Nov / Dec 2026), a bootstrap interval, a permutation test and a power check. **The result is a null and it is published** |
 | M8 | Dashboard + daily cron | 2 | ✅ **Done** — the dashboard is live at `radar.leyesapps.com` (static Cloudflare Pages, no server, no build step); the daily job publishes the day's events and the counts, the weekly job writes the measurement, and a deploy workflow puts the site up |
@@ -607,8 +607,8 @@ carrying its item codes) and 1,336 distinct news headlines, with 35 syndicated c
 selection loop, four baselines, the metrics, the train/report split, the permutation test, the
 power check — and `results.md`.
 
-**The next milestone is M5's live exercise** (extractor B has never been run against a live
-endpoint) and then M8's dashboard.
+**The next milestone is M5's live exercise** — the extractor B Space is written but has never been
+run against a live endpoint, because creating it needs a Hugging Face write token.
 
 | # | Milestone | Sessions | Depends on Aso Oke? |
 |---|---|---|---|
