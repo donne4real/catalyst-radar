@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-07T16:56:03+00:00",
+  "counts": {
+    "articles": 2129,
+    "articles_unique": 2051,
+    "articles_syndicated": 78,
+    "filings": 35982,
+    "runs": 9,
+    "extractions": 2019,
+    "extractions_passed": 569,
+    "prices": 1026850,
+    "event_returns": 35820
+  },
+  "news": {
+    "headlines": 2051,
+    "syndicated_copies": 78,
+    "headlines_read": 2019,
+    "events_flagged": 569
+  },
+  "filings": {
+    "filings": 35982,
+    "measured_outcomes": 35820,
+    "daily_price_bars": 1026850
+  }
+}

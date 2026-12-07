@@ -1,0 +1,373 @@
+/* Catalyst Radar — the dashboard's script.
+ *
+ * No framework, no build step. It reads three JSON files the pipeline writes
+ * and renders them.
+ *
+ * Everything is built with DOM nodes rather than innerHTML: the headlines
+ * are other people's text, and they end up on a public page.
+ */
+
+(function () {
+  "use strict";
+
+  var DATA = "data/";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function num(value) {
+    return (value === null || value === undefined || isNaN(value))
+      ? "—"
+      : Number(value).toLocaleString("en-US");
+  }
+
+  function pct(value, digits) {
+    if (value === null || value === undefined || isNaN(value)) return "—";
+    return (value * 100).toFixed(digits === undefined ? 1 : digits) + "%";
+  }
+
+  function bps(value) {
+    if (value === null || value === undefined || isNaN(value)) return "—";
+    return (value >= 0 ? "+" : "") + Number(value).toFixed(1);
+  }
+
+  function when(iso) {
+    if (!iso) return "an unknown time";
+    var stamp = new Date(iso);
+    if (isNaN(stamp.getTime())) return iso;
+    return stamp.toLocaleString("en-US", {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+      timeZoneName: "short"
+    });
+  }
+
+  function get(path) {
+    return fetch(DATA + path, { cache: "no-cache" }).then(function (response) {
+      if (!response.ok) throw new Error(path + ": HTTP " + response.status);
+      return response.json();
+    });
+  }
+
+  /* ------------------------------------------------------------- the events */
+
+  function directionClass(direction) {
+    if (direction === "positive") return "up";
+    if (direction === "negative") return "down";
+    return "flat";
+  }
+
+  function renderEvent(event) {
+    var card = el("article", "event " + directionClass(event.direction));
+
+    var row = el("div", "row");
+    row.appendChild(el("span", "ticker", event.ticker || "?"));
+    row.appendChild(el("span", "company", event.company || ""));
+
+    var tag = el("span", "tag " + directionClass(event.direction),
+      event.direction_plain || "no clear direction");
+    row.appendChild(tag);
+
+    if (event.event_plain) {
+      row.appendChild(el("span", "tag", event.event_plain));
+    }
+    if (event.confidence !== undefined && event.confidence !== null) {
+      row.appendChild(el("span", "conf", "confidence " + Number(event.confidence).toFixed(2)));
+    }
+    card.appendChild(row);
+
+    if (event.summary) card.appendChild(el("p", "summary", event.summary));
+
+    if (event.outcome_plain) {
+      var measured = event.outcome_plain !== "waiting for the close";
+      var outcome = el("p", "outcome" + (measured ? " measured" : ""), event.outcome_plain);
+      card.appendChild(outcome);
+    }
+
+    var source = el("p", "source");
+    var link = el("a", null, event.headline || event.quoted_sentence || "the headline");
+    link.href = event.url || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    source.appendChild(link);
+    if (event.publisher) {
+      source.appendChild(document.createTextNode(" — " + event.publisher));
+    }
+    card.appendChild(source);
+
+    return card;
+  }
+
+  function renderEvents(payload) {
+    var host = document.getElementById("event-list");
+    host.textContent = "";
+
+    var events = (payload && payload.events) || [];
+    if (!events.length) {
+      host.appendChild(el("p", "empty",
+        "Nothing has been flagged in this window yet."));
+      return;
+    }
+
+    events.forEach(function (event) {
+      host.appendChild(renderEvent(event));
+    });
+  }
+
+  /* --------------------------------------------------------- the measurement */
+
+  function horizonLabel(channel) {
+    var horizon = Number(channel.horizon) === 5 ? "5 days" : "1 day";
+    return "What the ranking did " + horizon + " after the event";
+  }
+
+  /* Is the result established? Read from the numbers, not assumed.
+   *
+   * Two things have to hold: the interval has to sit on one side of zero, and
+   * the p-value has to be under 0.05. Either one failing means the gap is
+   * not established — and the page says *which* one failed, because "the
+   * interval crosses zero" would be a false claim on a result whose interval
+   * does not. */
+  function significance(system) {
+    if (!system) return { holds: false, reason: "there is nothing to read", known: false };
+
+    var low = system.ci_low_bps;
+    var high = system.ci_high_bps;
+    var p = system.p_value;
+    var known = low !== null && low !== undefined && high !== null && high !== undefined;
+    var pKnown = p !== null && p !== undefined;
+    var awayFromZero = known && ((low > 0 && high > 0) || (low < 0 && high < 0));
+    var underFive = pKnown && p < 0.05;
+
+    var reason = null;
+    if (!known) {
+      reason = "there is no interval to read";
+    } else if (!awayFromZero) {
+      reason = "the interval crosses zero";
+    } else if (!pKnown) {
+      reason = "the interval sits on one side of zero, but the shuffling test did not run";
+    } else if (!underFive) {
+      reason = "the interval sits on one side of zero, but the shuffling test puts it at p = " +
+               Number(p).toFixed(2) + ", which is not under 0.05";
+    }
+
+    return { holds: !!(awayFromZero && underFive), reason: reason, known: known };
+  }
+
+  /* Was the ranking ahead of the baselines it was measured against? Also read
+   * from the numbers — the page must not keep a claim the data has dropped. */
+  function aheadOfBaselines(systems) {
+    var learned = systems["SYS-LEARNED"];
+    if (!learned || learned.mean_excess_bps === null ||
+        learned.mean_excess_bps === undefined) {
+      return null;
+    }
+    var names = ["SYS-FIXED", "B0", "B1", "B2"];
+    var competitors = names
+      .map(function (name) { return systems[name]; })
+      .filter(function (system) {
+        return system && system.mean_excess_bps !== null &&
+               system.mean_excess_bps !== undefined;
+      });
+    if (!competitors.length) return null;
+    return competitors.every(function (system) {
+      return learned.mean_excess_bps > system.mean_excess_bps;
+    });
+  }
+
+  function systemsTable(host, systems) {
+    var names = ["SYS-LEARNED", "SYS-FIXED", "B0", "B1", "B2", "B3"];
+    var rows = names.filter(function (name) { return systems[name]; });
+    if (!rows.length) return;
+
+    var table = el("table");
+    var head = el("tr");
+    ["System", "Picks", "Beat the index", "Mean excess (bps)", "95% interval", "p-value"]
+      .forEach(function (label, index) {
+        head.appendChild(el("th", index === 0 ? null : "num", label));
+      });
+    table.appendChild(head);
+
+    rows.forEach(function (name) {
+      var system = systems[name];
+      var tr = el("tr", name.indexOf("SYS") === 0 ? "system" : null);
+      tr.appendChild(el("td", null, system.label || name));
+      tr.appendChild(el("td", "num", num(system.picks)));
+      tr.appendChild(el("td", "num", pct(system.hit_rate)));
+      tr.appendChild(el("td", "num", bps(system.mean_excess_bps)));
+      tr.appendChild(el("td", "num",
+        system.ci_low_bps === null || system.ci_low_bps === undefined
+          ? "—" : bps(system.ci_low_bps) + " to " + bps(system.ci_high_bps)));
+      tr.appendChild(el("td", "num",
+        system.p_value === null || system.p_value === undefined
+          ? "—" : Number(system.p_value).toFixed(2)));
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+  }
+
+  function renderChannel(host, channel) {
+    var systems = channel.systems || {};
+    var learned = systems["SYS-LEARNED"];
+    var verdict = significance(learned);
+    var window_ = channel.window || {};
+
+    host.appendChild(el("p", "verdict" + (verdict.holds ? " holds" : " null"),
+      verdict.holds ? "A result that holds up" : "A null result, published as one"));
+
+    var measure = el("p", "measure");
+    measure.appendChild(document.createTextNode(
+      "On the " + (channel.channel_label || channel.channel || "filings") +
+      " channel, over " + (window_.report_start || "?") + " to " + (window_.report_end || "?") +
+      " — a window the ranking was never tuned on — the system made "));
+    if (learned) {
+      measure.appendChild(document.createTextNode(
+        num(learned.picks) + " picks. " + pct(learned.hit_rate) +
+        " of them beat the index by more than 0.3%. The average excess return was " +
+        bps(learned.mean_excess_bps) + " bps (95% interval " +
+        bps(learned.ci_low_bps) + " to " + bps(learned.ci_high_bps) + " bps)."));
+    }
+    if (learned && learned.p_value !== undefined && learned.p_value !== null) {
+      measure.appendChild(document.createTextNode(
+        " A test that shuffles the returns and hands them back to the picks puts that at p = " +
+        Number(learned.p_value).toFixed(2) + "."));
+    }
+    host.appendChild(measure);
+
+    systemsTable(host, systems);
+
+    var ahead = aheadOfBaselines(systems);
+    if (ahead !== null) {
+      host.appendChild(el("p", "note-small",
+        (ahead
+          ? "The ranking's average excess return was ahead of every baseline it was measured against."
+          : "The ranking's average excess return was not ahead of every baseline it was measured against.") +
+        (verdict.holds
+          ? " The gap is established: the interval sits on one side of zero and the p-value is under 0.05."
+          : " The gap is not established — " + verdict.reason +
+            " — and it is published rather than buried.")));
+    }
+  }
+
+  function renderEvaluation(payload) {
+    var host = document.getElementById("evaluation");
+    host.textContent = "";
+
+    if (!payload) {
+      host.appendChild(el("p", "empty",
+        "The measurement is being re-run. The full results are in the repository."));
+      return;
+    }
+
+    var channels = payload.channels || [];
+    if (!channels.length) {
+      host.appendChild(el("p", "empty", "The measurement is being re-run."));
+      return;
+    }
+
+    var headlines = channels.filter(function (channel) { return channel.role === "headline"; });
+    var previews = channels.filter(function (channel) { return channel.role !== "headline"; });
+
+    if (!headlines.length) {
+      host.appendChild(el("p", "verdict preview", "Preview — not yet a measurement"));
+      host.appendChild(el("p", "note-small",
+        "Neither channel has enough history for a train/report split yet. The measurement " +
+        "appears here as soon as the corpus can carry one."));
+      return;
+    }
+
+    headlines.forEach(function (channel, index) {
+      if (index > 0) host.appendChild(el("hr", "rule"));
+      host.appendChild(el("h3", "sub", horizonLabel(channel)));
+      renderChannel(host, channel);
+    });
+
+    if (previews.length) {
+      var rows = 0;
+      previews.forEach(function (channel) {
+        if (channel.report_rows && channel.report_rows > rows) rows = channel.report_rows;
+      });
+      host.appendChild(el("hr", "rule"));
+      host.appendChild(el("h3", "sub", "The news channel — a preview, not a measurement"));
+      host.appendChild(el("p", "measure",
+        "The news channel is younger than the filings channel: " + num(rows) +
+        " candidate rows in its report window so far. The harness will not fit a ranking " +
+        "until it has 200 measured events to train on, so there is nothing to measure here " +
+        "yet. Its window is re-cut as the corpus grows, and this line becomes a measurement " +
+        "in its own right once the corpus can carry one."));
+    }
+
+    host.appendChild(el("p", "note-small",
+      "B0 is a random name from the ones mentioned that day, averaged over many draws. " +
+      "B1 is every name mentioned, equally weighted. B2 is plain sentiment scoring on the " +
+      "headline. B3 is the index over the same window. The ranking was measured against " +
+      "every one of them, and the answer is published whatever it is."));
+  }
+
+  /* ----------------------------------------------------------------- counts */
+
+  function renderCounts(payload) {
+    var host = document.getElementById("counts");
+    host.textContent = "";
+    if (!payload) return;
+
+    var news = payload.news || {};
+    var filings = payload.filings || {};
+
+    var list = el("dl", "counts");
+    var entries = [
+      ["Headlines collected", num(news.headlines)],
+      ["Headlines read by the model", num(news.headlines_read)],
+      ["Events flagged", num(news.events_flagged)],
+      ["SEC filings", num(filings.filings)],
+      ["Measured outcomes", num(filings.measured_outcomes)],
+      ["Daily price bars", num(filings.daily_price_bars)]
+    ];
+    entries.forEach(function (entry) {
+      var group = el("div");
+      group.appendChild(el("dt", null, entry[0]));
+      group.appendChild(el("dd", null, entry[1]));
+      list.appendChild(group);
+    });
+    host.appendChild(list);
+    host.appendChild(el("p", "note-small",
+      "Published " + when(payload.generated_at) + "."));
+  }
+
+  /* ------------------------------------------------------------------- boot */
+
+  function boot() {
+    get("events.json").then(renderEvents).catch(function (error) {
+      var host = document.getElementById("event-list");
+      host.textContent = "";
+      host.appendChild(el("p", "empty",
+        "The events could not be loaded (" + error.message + "). The data is in the repository."));
+    });
+
+    get("summary.json").then(renderCounts).catch(function () {
+      var host = document.getElementById("counts");
+      host.textContent = "";
+      host.appendChild(el("p", "empty", "The counts could not be loaded."));
+    });
+
+    get("evaluation.json").then(renderEvaluation).catch(function () {
+      renderEvaluation(null);
+    });
+
+    get("events.json").then(function (payload) {
+      var host = document.getElementById("published");
+      host.textContent = "Published " + when(payload && payload.generated_at);
+    }).catch(function () {
+      document.getElementById("published").textContent = "Published";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

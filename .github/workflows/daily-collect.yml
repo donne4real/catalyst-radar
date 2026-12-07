@@ -70,6 +70,12 @@ jobs:
       - name: Render the daily digest
         run: python -m catalyst_radar report --since-days 2 --out digest.md
 
+      - name: Publish the dashboard's data
+        # The events and the counts the dashboard shows. The measurement is a
+        # separate file, written by the weekly job — a failed weekly run must
+        # not take the day's events down with it.
+        run: python -m catalyst_radar publish --out site/data
+
       - name: Export the corpus and the records
         run: |
           python -m catalyst_radar corpus export
@@ -80,7 +86,7 @@ jobs:
         run: |
           git config user.name "catalyst-radar-bot"
           git config user.email "catalyst-radar-bot@users.noreply.github.com"
-          git add corpus/ digest.md
+          git add corpus/ digest.md site/data/events.json site/data/summary.json
           if git diff --cached --quiet; then
             echo "No new headlines today."
           else

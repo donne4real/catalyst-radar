@@ -1,0 +1,207 @@
+"""The dashboard's published files.
+
+The site is static: it reads three JSON files the pipeline writes and the
+browser parses them. So two things have to hold — the files must be written
+at all, and they must be readable by a browser's parser, which is stricter
+than Python's about numbers that are not finite.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from catalyst_radar.config import load_settings
+from catalyst_radar.jsonio import dump_json, json_safe, write_json
+from catalyst_radar.publish import publish
+from catalyst_radar.storage import Article, ExtractionRecord, Store
+
+HEADLINE = "Apple beats earnings estimates as iPhone sales rise"
+
+
+def strict_loads(text: str):
+    """Parse JSON the way a browser does: `NaN` and `Infinity` are errors."""
+    def reject(constant):
+        raise ValueError(f"not valid JSON: {constant}")
+
+    return json.loads(text, parse_constant=reject)
+
+
+# ------------------------------------------------------------------ the writer
+
+def test_a_number_that_is_not_finite_becomes_null():
+    payload = {"hit_rate": float("nan"), "ci": [float("inf"), -float("inf")], "ok": 1.5}
+    safe = json_safe(payload)
+
+    assert safe["hit_rate"] is None
+    assert safe["ci"] == [None, None]
+    assert safe["ok"] == 1.5
+
+
+def test_the_written_json_is_readable_by_a_strict_parser():
+    """Python writes `NaN`; a browser refuses the whole file over it."""
+    text = dump_json({"hit_rate": float("nan"), "picks": 0})
+
+    assert "NaN" not in text
+    assert strict_loads(text) == {"hit_rate": None, "picks": 0}
+
+
+def test_an_empty_window_is_written_as_nulls_not_as_nan():
+    """A channel with no picks has no hit rate — that is null, not NaN."""
+    payload = {
+        "channels": [
+            {
+                "channel": "news",
+                "horizon": 5,
+                "role": "preview",
+                "systems": {
+                    "SYS-LEARNED": {
+                        "picks": 0,
+                        "hit_rate": float("nan"),
+                        "mean_excess_bps": float("nan"),
+                        "ci_low_bps": float("nan"),
+                        "ci_high_bps": float("nan"),
+                        "p_value": float("nan"),
+                    }
+                },
+            }
+        ]
+    }
+    written = strict_loads(dump_json(payload))
+    system = written["channels"][0]["systems"]["SYS-LEARNED"]
+
+    assert system["picks"] == 0
+    assert system["hit_rate"] is None
+    assert system["p_value"] is None
+
+
+def test_write_json_reports_how_many_bytes_went_out(tmp_path):
+    path = tmp_path / "nested" / "data.json"
+    written = write_json(path, {"a": 1})
+
+    assert path.exists()
+    assert written == len(path.read_bytes())
+
+
+# ------------------------------------------------------------- the publisher
+
+@pytest.fixture
+def settings(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "settings.yaml").write_text(
+        "user_agent: test\nuniverse_file: config/universe.txt\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "config" / "universe.txt").write_text(
+        "# as-of: 2026-12-05\nAAPL\tApple Inc.\n", encoding="utf-8"
+    )
+    return load_settings(tmp_path / "config" / "settings.yaml")
+
+
+def seed(store, title=HEADLINE, ticker="AAPL"):
+    run_id = store.start_run()
+    store.insert_article(
+        Article(
+            title=title,
+            url="https://news.google.com/rss/articles/x",
+            domain="Example Wire",
+            source="google_news",
+            published_at="2026-12-06T14:00:00+00:00",
+        ),
+        run_id,
+    )
+    article = store.conn.execute(
+        "SELECT id FROM articles ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    store.insert_extraction(
+        ExtractionRecord(
+            source_kind="news",
+            source_id=article["id"],
+            extractor="gemini:test",
+            relevant=True,
+            ticker=ticker,
+            company="Apple Inc.",
+            event_type="earnings",
+            direction="positive",
+            confidence=0.9,
+            quoted_sentence=title,
+            summary="Apple beat expectations.",
+            guard_status="pass",
+        )
+    )
+
+
+def test_the_published_files_can_be_read_by_a_browser(settings, tmp_path):
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, tmp_path / "site" / "data", since_days=3)
+
+    assert result["events"] == 1
+    for name in ("events.json", "summary.json"):
+        strict_loads((tmp_path / "site" / "data" / name).read_text(encoding="utf-8"))
+
+
+def test_the_published_events_are_the_ones_that_were_flagged(settings, tmp_path):
+    with Store(settings.db_path()) as store:
+        seed(store)
+        publish(store, tmp_path / "site" / "data", since_days=3)
+
+    payload = strict_loads(
+        (tmp_path / "site" / "data" / "events.json").read_text(encoding="utf-8")
+    )
+    assert payload["count"] == 1
+    assert payload["events"][0]["ticker"] == "AAPL"
+    assert payload["events"][0]["headline"] == HEADLINE
+
+
+def test_a_store_behind_the_corpus_is_reported_not_published_silently(settings, tmp_path):
+    """The store is a working copy; the corpus file is the record."""
+    corpus = tmp_path / "headlines.jsonl"
+    corpus.write_text(
+        "\n".join(json.dumps({"title_hash": f"h{i}", "title": f"headline {i}"})
+                  for i in range(5)) + "\n",
+        encoding="utf-8",
+    )
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, tmp_path / "site" / "data", since_days=3,
+                         corpus_path=corpus)
+
+    assert result["store_behind_corpus"] == 4
+
+    summary = strict_loads(
+        (tmp_path / "site" / "data" / "summary.json").read_text(encoding="utf-8")
+    )
+    assert summary["store_behind_corpus"] == 4
+
+
+def test_a_store_that_is_up_to_date_reports_nothing(settings, tmp_path):
+    corpus = tmp_path / "headlines.jsonl"
+    corpus.write_text(
+        json.dumps({"title_hash": "h0", "title": HEADLINE}) + "\n", encoding="utf-8"
+    )
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, tmp_path / "site" / "data", since_days=3,
+                         corpus_path=corpus)
+
+    assert result["store_behind_corpus"] == 0
+
+
+# --------------------------------------------------- the files in the repository
+
+def test_the_committed_dashboard_files_are_readable_by_a_browser():
+    """The published files are committed; they must parse as they sit."""
+    data = Path(__file__).resolve().parents[1] / "site" / "data"
+    if not data.exists():
+        pytest.skip("the dashboard data has not been published yet")
+
+    for path in sorted(data.glob("*.json")):
+        text = path.read_text(encoding="utf-8")
+        assert "NaN" not in text, f"{path.name} holds a NaN, which a browser refuses"
+        assert "Infinity" not in text, f"{path.name} holds an Infinity"
+        strict_loads(text)

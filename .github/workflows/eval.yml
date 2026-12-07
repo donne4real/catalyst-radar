@@ -59,13 +59,17 @@ jobs:
         run: python -m catalyst_radar prices fetch --all
 
       - name: Measure the ranking against the baselines
-        run: python -m catalyst_radar eval --channel both --horizon 1,5 --out results.md
+        # Two outputs from one run: the document people read, and the JSON the
+        # dashboard reads. The numbers in them are the same numbers.
+        run: |
+          python -m catalyst_radar eval --channel both --horizon 1,5 \
+            --out results.md --json-out site/data/evaluation.json
 
       - name: Commit the results
         run: |
           git config user.name "catalyst-radar-bot"
           git config user.email "catalyst-radar-bot@users.noreply.github.com"
-          git add results.md
+          git add results.md site/data/evaluation.json
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else

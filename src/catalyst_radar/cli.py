@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .config import load_settings, load_universe, universe_as_of
+from .jsonio import dump_json, write_json
 from .pipeline import run_daily
 from .report import render_digest, report_events
 from .storage import Store
@@ -154,6 +155,17 @@ def build_parser() -> argparse.ArgumentParser:
         "eval", help="Measure the ranking against the baselines on a held-out window.")
     evaluate.add_argument("--channel", default="filing", choices=["news", "filing", "both"],
                           help="news = the extractor's events; filing = the SEC's item codes.")
+    publish = sub.add_parser(
+        "publish", help="Write the dashboard's data files.")
+    publish.add_argument("--out", type=Path, default=Path("site/data"),
+                         help="Directory to write the data files into.")
+    publish.add_argument("--limit", type=int, default=60,
+                         help="How many events to publish.")
+    publish.add_argument("--since-days", type=int, default=2,
+                         help="How many days of events to publish.")
+    publish.add_argument("--horizon", type=int, default=1,
+                         help="Which measured horizon to publish: 1 day, 5 days.")
+
     evaluate.add_argument("--horizon", default="1",
                           help="Trading-day horizons to measure over, e.g. 1 or 1,5.")
     evaluate.add_argument("--extractor", default=None,
@@ -166,6 +178,8 @@ def build_parser() -> argparse.ArgumentParser:
                           help="How many random baskets B0 is averaged over.")
     evaluate.add_argument("--out", type=Path, default=None,
                           help="Write the results to this file instead of stdout.")
+    evaluate.add_argument("--json-out", type=Path, default=None,
+                          help="Write the results as JSON to this file, for the dashboard.")
     evaluate.add_argument("--json", action="store_true",
                           help="Print the results as JSON as well.")
 
@@ -239,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "eval":
-        from .eval.report import render as render_evaluation, render_all
+        from .eval.report import evaluation_payload, render as render_evaluation, render_all
         from .eval.runner import run_evaluation
 
         channels = ["filing", "news"] if args.channel == "both" else [args.channel]
@@ -267,36 +281,45 @@ def main(argv: list[str] | None = None) -> int:
                         )
                     )
         text = render_all(results) if len(results) > 1 else render_evaluation(results[0])
+
+        if args.json or args.json_out:
+            payload = evaluation_payload(results)
+            if args.json_out:
+                write_json(args.json_out, payload)
+                print(f"wrote {args.json_out}")
+            if args.json:
+                print(dump_json(payload), end="")
+            return 0
+
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")
             print(f"wrote {args.out}")
         else:
             print(text)
-        if args.json:
-            print(json.dumps(
-                {
-                    "results": [
-                        {
-                            "channel": result.channel,
-                            "horizon": result.horizon,
-                            "split": result.split.describe(),
-                            "train_rows": result.train_rows,
-                            "report_rows": result.report_rows,
-                            "report_days": result.report_days,
-                            "l2": result.l2,
-                            "systems": {
-                                system.name: system.metrics.as_dict()
-                                for system in result.systems
-                            },
-                            "permutation": result.permutation,
-                        }
-                        for result in results
-                    ]
-                },
-                indent=2,
-                default=str,
-            ))
+        return 0
+
+    if args.command == "publish":
+        from .corpus import corpus_path
+        from .publish import publish as publish_data
+
+        with Store(settings.db_path()) as store:
+            result = publish_data(
+                store,
+                args.out,
+                since_days=args.since_days,
+                limit=args.limit,
+                horizon=args.horizon,
+                corpus_path=corpus_path(settings),
+            )
+        print(dump_json(result), end="")
+        behind = result.get("store_behind_corpus") or 0
+        if behind:
+            print(
+                f"Warning: the store is {behind} headlines behind the corpus file. "
+                "Run `catalyst-radar corpus import` before publishing, or the "
+                "dashboard will under-count what has been collected."
+            )
         return 0
 
     if args.command == "extract":

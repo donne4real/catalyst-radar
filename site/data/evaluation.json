@@ -1,0 +1,387 @@
+{
+  "generated_at": "2026-12-07T16:55:19+00:00",
+  "channels": [
+    {
+      "channel": "filing",
+      "channel_label": "SEC filings",
+      "horizon": 1,
+      "role": "headline",
+      "window": {
+        "train_start": "2004-01-01",
+        "train_end": "2019-12-31",
+        "report_start": "2020-01-01",
+        "report_end": "2026-12-31"
+      },
+      "report_rows": 5691,
+      "report_days": 1741,
+      "systems": {
+        "SYS-FIXED": {
+          "name": "SYS-FIXED",
+          "label": "Fixed priority score (nothing fitted)",
+          "kind": "system",
+          "picks": 1609,
+          "hit_rate": 0.4033561218147918,
+          "mean_excess_bps": -2.290687623561574,
+          "ci_low_bps": -12.05258532459898,
+          "ci_high_bps": 7.3599004807515405,
+          "ic": -0.03505545934293152,
+          "coverage": 0.8879954049396899,
+          "turnover": 0.990752688172043,
+          "directional_hit_rate": null,
+          "p_value": 0.6296851574212894
+        },
+        "SYS-LEARNED": {
+          "name": "SYS-LEARNED",
+          "label": "Learned ranker (L2=0.1, fitted on the train window)",
+          "kind": "system",
+          "picks": 1609,
+          "hit_rate": 0.41640770665009325,
+          "mean_excess_bps": 5.953947823033595,
+          "ci_low_bps": -2.9806439017739,
+          "ci_high_bps": 15.389135144918285,
+          "ic": 0.02882933807283171,
+          "coverage": 0.8879954049396899,
+          "turnover": 0.9883870967741936,
+          "directional_hit_rate": 0.4308557371287999,
+          "p_value": 0.2143928035982009
+        },
+        "B0": {
+          "name": "B0",
+          "label": "Random name from the ones mentioned (average of 200 draws)",
+          "kind": "baseline",
+          "picks": 1551,
+          "hit_rate": 0.413568665377176,
+          "mean_excess_bps": 1.0894496679455177,
+          "ci_low_bps": -8.915815922432941,
+          "ci_high_bps": 11.2099927964377,
+          "ic": null,
+          "coverage": 0.8879954049396899,
+          "turnover": 0.991916129032258,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B1": {
+          "name": "B1",
+          "label": "Equal-weight basket of every name mentioned",
+          "kind": "baseline",
+          "picks": 5691,
+          "hit_rate": 0.412932700755579,
+          "mean_excess_bps": 2.061149616895702,
+          "ci_low_bps": -3.035143649386175,
+          "ci_high_bps": 7.470063978859356,
+          "ic": null,
+          "coverage": 0.8879954049396899,
+          "turnover": 0.9868039575318315,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B3": {
+          "name": "B3",
+          "label": "Buy and hold the index over the same window",
+          "kind": "baseline",
+          "picks": 1739,
+          "hit_rate": 0.3956296722254169,
+          "mean_excess_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "ic": null,
+          "coverage": 1.0,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null
+        }
+      },
+      "notes": [
+        "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the bootstrap interval and the permutation p-value are both, if anything, too confident."
+      ]
+    },
+    {
+      "channel": "filing",
+      "channel_label": "SEC filings",
+      "horizon": 5,
+      "role": "headline",
+      "window": {
+        "train_start": "2004-01-01",
+        "train_end": "2019-12-31",
+        "report_start": "2020-01-01",
+        "report_end": "2026-12-31"
+      },
+      "report_rows": 5688,
+      "report_days": 1741,
+      "systems": {
+        "SYS-FIXED": {
+          "name": "SYS-FIXED",
+          "label": "Fixed priority score (nothing fitted)",
+          "kind": "system",
+          "picks": 1607,
+          "hit_rate": 0.4355942750466708,
+          "mean_excess_bps": 9.578062952109692,
+          "ci_low_bps": -11.15463919830338,
+          "ci_high_bps": 30.60497345032674,
+          "ic": -0.015384902210825516,
+          "coverage": 0.8868466398621482,
+          "turnover": 0.9907407407407407,
+          "directional_hit_rate": null,
+          "p_value": 0.7091454272863568
+        },
+        "SYS-LEARNED": {
+          "name": "SYS-LEARNED",
+          "label": "Learned ranker (L2=0.1, fitted on the train window)",
+          "kind": "system",
+          "picks": 1607,
+          "hit_rate": 0.4492843808338519,
+          "mean_excess_bps": 24.25020104458043,
+          "ci_low_bps": 2.9023318478381004,
+          "ci_high_bps": 45.15163415779752,
+          "ic": 0.026205842322126804,
+          "coverage": 0.8868466398621482,
+          "turnover": 0.9899870801033592,
+          "directional_hit_rate": 0.4692334739803094,
+          "p_value": 0.13193403298350825
+        },
+        "B0": {
+          "name": "B0",
+          "label": "Random name from the ones mentioned (average of 200 draws)",
+          "kind": "baseline",
+          "picks": 1549,
+          "hit_rate": 0.4420271142672692,
+          "mean_excess_bps": 13.72481215149398,
+          "ci_low_bps": -7.860538041261383,
+          "ci_high_bps": 35.241889838653506,
+          "ic": null,
+          "coverage": 0.8868466398621482,
+          "turnover": 0.9921124031007751,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B1": {
+          "name": "B1",
+          "label": "Equal-weight basket of every name mentioned",
+          "kind": "baseline",
+          "picks": 5688,
+          "hit_rate": 0.44251054852320676,
+          "mean_excess_bps": 14.18232752150533,
+          "ci_low_bps": 3.1946522489262796,
+          "ci_high_bps": 25.883542987628683,
+          "ic": null,
+          "coverage": 0.8868466398621482,
+          "turnover": 0.9867869083813559,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B3": {
+          "name": "B3",
+          "label": "Buy and hold the index over the same window",
+          "kind": "baseline",
+          "picks": 1735,
+          "hit_rate": 0.5302593659942363,
+          "mean_excess_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "ic": null,
+          "coverage": 1.0,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null
+        }
+      },
+      "notes": [
+        "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the bootstrap interval and the permutation p-value are both, if anything, too confident."
+      ]
+    },
+    {
+      "channel": "news",
+      "channel_label": "news",
+      "horizon": 1,
+      "role": "preview",
+      "window": {
+        "train_start": "2026-11-01",
+        "train_end": "2026-11-30",
+        "report_start": "2026-12-01",
+        "report_end": "2026-12-31"
+      },
+      "report_rows": 89,
+      "report_days": 4,
+      "systems": {
+        "SYS-FIXED": {
+          "name": "SYS-FIXED",
+          "label": "Fixed priority score (nothing fitted)",
+          "kind": "system",
+          "picks": 3,
+          "hit_rate": 0.0,
+          "mean_excess_bps": -212.98099916441012,
+          "ci_low_bps": -518.014326484505,
+          "ci_high_bps": -36.030979530071725,
+          "ic": 0.12229275045064743,
+          "coverage": 0.75,
+          "turnover": 0.5,
+          "directional_hit_rate": 0.4084507042253521,
+          "p_value": 0.18790604697651175
+        },
+        "B0": {
+          "name": "B0",
+          "label": "Random name from the ones mentioned (average of 200 draws)",
+          "kind": "baseline",
+          "picks": 3,
+          "hit_rate": 0.465,
+          "mean_excess_bps": 59.083721832963484,
+          "ci_low_bps": -198.54510784820314,
+          "ci_high_bps": 326.0192325665106,
+          "ic": null,
+          "coverage": 0.75,
+          "turnover": 0.9475,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B1": {
+          "name": "B1",
+          "label": "Equal-weight basket of every name mentioned",
+          "kind": "baseline",
+          "picks": 39,
+          "hit_rate": 0.48717948717948717,
+          "mean_excess_bps": 76.80673669444727,
+          "ci_low_bps": -24.89861817445945,
+          "ci_high_bps": 181.35618914149467,
+          "ic": null,
+          "coverage": 0.75,
+          "turnover": 0.475,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B2": {
+          "name": "B2",
+          "label": "VADER sentiment, top decile of the day's headlines",
+          "kind": "baseline",
+          "picks": 5,
+          "hit_rate": 0.6,
+          "mean_excess_bps": 84.31747757796138,
+          "ci_low_bps": -55.111671427536145,
+          "ci_high_bps": 222.06079974330504,
+          "ic": 0.033357701526549564,
+          "coverage": 0.75,
+          "turnover": 1.0,
+          "directional_hit_rate": 0.5333333333333333,
+          "p_value": null
+        },
+        "B3": {
+          "name": "B3",
+          "label": "Buy and hold the index over the same window",
+          "kind": "baseline",
+          "picks": 2,
+          "hit_rate": 0.0,
+          "mean_excess_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "ic": null,
+          "coverage": 1.0,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null
+        }
+      },
+      "notes": [
+        "The news channel is where the language model sits. Its corpus is six weeks old, so its train window is far too small to fit anything and its report window holds too few picks to compare anything. The window is re-cut as the corpus grows.",
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the bootstrap interval and the permutation p-value are both, if anything, too confident.",
+        "The train window holds only 32 measurable events, below the 200 needed to fit anything. Nothing was fitted, so there is no learned system in this table — only the fixed score and the baselines."
+      ]
+    },
+    {
+      "channel": "news",
+      "channel_label": "news",
+      "horizon": 5,
+      "role": "preview",
+      "window": {
+        "train_start": "2026-11-01",
+        "train_end": "2026-11-30",
+        "report_start": "2026-12-01",
+        "report_end": "2026-12-31"
+      },
+      "report_rows": 0,
+      "report_days": 4,
+      "systems": {
+        "SYS-FIXED": {
+          "name": "SYS-FIXED",
+          "label": "Fixed priority score (nothing fitted)",
+          "kind": "system",
+          "picks": 0,
+          "hit_rate": null,
+          "mean_excess_bps": null,
+          "ci_low_bps": null,
+          "ci_high_bps": null,
+          "ic": null,
+          "coverage": 0.0,
+          "turnover": null,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B0": {
+          "name": "B0",
+          "label": "Random name from the ones mentioned (average of 200 draws)",
+          "kind": "baseline",
+          "picks": 0,
+          "hit_rate": null,
+          "mean_excess_bps": null,
+          "ci_low_bps": null,
+          "ci_high_bps": null,
+          "ic": null,
+          "coverage": 0.0,
+          "turnover": null,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B1": {
+          "name": "B1",
+          "label": "Equal-weight basket of every name mentioned",
+          "kind": "baseline",
+          "picks": 0,
+          "hit_rate": null,
+          "mean_excess_bps": null,
+          "ci_low_bps": null,
+          "ci_high_bps": null,
+          "ic": null,
+          "coverage": 0.0,
+          "turnover": null,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B2": {
+          "name": "B2",
+          "label": "VADER sentiment, top decile of the day's headlines",
+          "kind": "baseline",
+          "picks": 0,
+          "hit_rate": null,
+          "mean_excess_bps": null,
+          "ci_low_bps": null,
+          "ci_high_bps": null,
+          "ic": null,
+          "coverage": 0.0,
+          "turnover": null,
+          "directional_hit_rate": null,
+          "p_value": null
+        },
+        "B3": {
+          "name": "B3",
+          "label": "Buy and hold the index over the same window",
+          "kind": "baseline",
+          "picks": 0,
+          "hit_rate": null,
+          "mean_excess_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "ic": null,
+          "coverage": null,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null
+        }
+      },
+      "notes": [
+        "The news channel is where the language model sits. Its corpus is six weeks old, so its train window is far too small to fit anything and its report window holds too few picks to compare anything. The window is re-cut as the corpus grows.",
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the bootstrap interval and the permutation p-value are both, if anything, too confident.",
+        "The train window holds only 22 measurable events, below the 200 needed to fit anything. Nothing was fitted, so there is no learned system in this table — only the fixed score and the baselines."
+      ]
+    }
+  ]
+}

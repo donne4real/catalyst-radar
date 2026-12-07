@@ -1,0 +1,40 @@
+name: Deploy the dashboard to Cloudflare Pages
+
+# The dashboard is a static site: no server, no database, no build step. It is
+# the same directory every time, and the only thing that changes is the JSON
+# the pipeline writes into `site/data/`. So there is nothing to build — the
+# deploy is a copy.
+#
+# It runs when `site/` changes, which includes the daily collection job's
+# commit of the day's events. The corpus job pushes to `main`, that push lands
+# here, and the page shows the day's events.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=catalyst-radar --branch=main

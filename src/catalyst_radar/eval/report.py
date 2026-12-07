@@ -247,6 +247,61 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
     return "\n".join(lines) + "\n"
 
 
+def evaluation_payload(results: list[EvaluationResult]) -> dict:
+    """The measurement as JSON — the shape the dashboard reads.
+
+    The dashboard never computes a number. It reads the numbers the harness
+    already produced, in the same document the human-readable results are
+    written from, so the page and the repository cannot disagree.
+    """
+    from datetime import datetime, timezone
+
+    channels = []
+    for result in results:
+        systems = {}
+        for system in result.systems:
+            metrics = system.metrics
+            permutation = result.permutation.get(system.name) or {}
+            systems[system.name] = {
+                "name": system.name,
+                "label": system.label,
+                "kind": system.kind,
+                "picks": metrics.picks,
+                "hit_rate": metrics.hit_rate,
+                "mean_excess_bps": metrics.mean_excess_bps,
+                "ci_low_bps": metrics.ci_low_bps,
+                "ci_high_bps": metrics.ci_high_bps,
+                "ic": metrics.ic,
+                "coverage": metrics.coverage,
+                "turnover": metrics.turnover,
+                "directional_hit_rate": metrics.directional_hit_rate,
+                "p_value": permutation.get("p_value"),
+            }
+        channels.append(
+            {
+                "channel": result.channel,
+                "channel_label": "news" if result.channel == "news" else "SEC filings",
+                "horizon": result.horizon,
+                "role": _role(result),
+                "window": {
+                    "train_start": result.split.train_start,
+                    "train_end": result.split.train_end,
+                    "report_start": result.split.report_start,
+                    "report_end": result.split.report_end,
+                },
+                "report_rows": result.report_rows,
+                "report_days": result.report_days,
+                "systems": systems,
+                "notes": result.notes,
+            }
+        )
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "channels": channels,
+    }
+
+
 def render_all(results: list[EvaluationResult]) -> str:
     """Every channel's evaluation in one document."""
     lines: list[str] = []

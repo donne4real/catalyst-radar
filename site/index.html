@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalyst Radar — news and SEC filing events for the S&amp;P 100</title>
+<meta name="description" content="Every morning Catalyst Radar reads yesterday's financial news and SEC filings for the S&amp;P 100, works out what happened and which company it affects, and checks whether the stocks it flagged actually moved.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23164e3f' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23164e3f'/%3E%3Cpath d='M16 16 L27 9' stroke='%23164e3f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">News &amp; SEC filing events for the S&amp;P 100</p>
+    <h1>Catalyst Radar</h1>
+    <p class="lede">
+      Every morning it reads yesterday's financial news and SEC filings, works out what happened
+      and which company it affects, checks its own answers against two fixed rules, and then
+      measures whether the stocks it flagged actually moved.
+    </p>
+    <p class="stamp">
+      <span id="published">Loading…</span>
+      &middot; <a href="https://github.com/donne4real/catalyst-radar">the code and the data</a>
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="events">
+    <div class="section-head">
+      <h2>What the system flagged</h2>
+      <p class="note">
+        Each card is a headline the model read, a company it named, and a direction it called.
+        Every one links to the headline it came from, so you can check it in a second.
+        The two rules that have to pass first are fixed and not the model's opinion:
+        the company has to be on the S&amp;P 100 list the system holds, and the sentence the model
+        quotes has to appear word for word in the headline.
+      </p>
+    </div>
+    <div id="event-list" class="cards">
+      <p class="empty">Loading the events…</p>
+    </div>
+  </section>
+
+  <section id="measurement">
+    <div class="section-head">
+      <h2>What the measurement says</h2>
+      <p class="note">
+        The ranking is measured against four baselines on a window it was never tuned on, and the
+        answer is published whatever it is.
+      </p>
+    </div>
+    <div id="evaluation" class="panel">
+      <p class="empty">Loading the measurement…</p>
+    </div>
+  </section>
+
+  <section id="corpus">
+    <div class="section-head">
+      <h2>What it has collected</h2>
+    </div>
+    <div id="counts" class="panel">
+      <p class="empty">Loading the counts…</p>
+    </div>
+  </section>
+
+  <section id="honest" class="panel panel-quiet">
+    <h3>What this is not</h3>
+    <ul>
+      <li>It is not investment advice, and it does not print buy or sell calls. It is a list of
+        events worth reading, with a link to the source.</li>
+      <li>It does not claim to produce returns. The published numbers are what the ranking
+        actually achieved on a window it was never tuned on — whatever they turned out to be.</li>
+      <li>The language model is used to read headlines, not to decide what matters. The two
+        checks that decide what gets published are fixed rules, not the model's confidence.</li>
+      <li>A move smaller than 0.3% is not treated as a direction. Calling those would inflate the
+        hit rate.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>
+      Catalyst Radar — built in the open.
+      <a href="https://github.com/donne4real/catalyst-radar">Source, data and the full results</a>.
+      Not investment advice.
+    </p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
