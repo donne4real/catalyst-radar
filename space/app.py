@@ -20,14 +20,21 @@ nudge rather than the model.
 **The endpoint is declared as `predict`, not `/predict`.** Gradio stores the
 name verbatim and the client asks for `"/" + name`, so a leading slash here
 would make the client look for `//predict` and find nothing.
+
+**The model is a Space variable, not a constant.** The pilot run measures how
+long a headline takes and how often the model answers with usable JSON, and
+the sample size and the model are then chosen from that measurement rather
+than from an estimate. A Space variable changes without a rebuild.
 """
+import os
+
 import gradio as gr
 import spaces
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
-MAX_NEW_TOKENS = 400
+MODEL_ID = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct")
+MAX_NEW_TOKENS = int(os.environ.get("MAX_NEW_TOKENS", "400"))
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.float16)
