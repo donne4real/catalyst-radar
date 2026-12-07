@@ -192,6 +192,111 @@ def test_a_store_that_is_up_to_date_reports_nothing(settings, tmp_path):
     assert result["store_behind_corpus"] == 0
 
 
+# ------------------------------------------------- the counts never go down
+
+
+def write_summary(out: Path, counts: dict) -> None:
+    """A published summary, as the page would already be showing it."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.json").write_text(
+        json.dumps({"generated_at": "2026-12-07T16:56:03+00:00", "counts": counts}),
+        encoding="utf-8",
+    )
+
+
+FULL_COUNTS = {
+    "articles": 2129, "articles_unique": 2051, "articles_syndicated": 78,
+    "filings": 35982, "runs": 9, "extractions": 2019, "extractions_passed": 569,
+    "prices": 1026850, "event_returns": 35820,
+}
+
+
+def test_a_publish_never_lowers_a_count_that_is_already_published(settings, tmp_path):
+    """The published summary is the floor.
+
+    Only the headlines, the extractions and the returns are in the durable
+    corpus. A runner that restores it holds a fraction of the filing history
+    and the price history, so its own counts are not the project's counts —
+    publishing them as such would tell a reader the project has 9,613 filings
+    when it has 35,982.
+    """
+    out = tmp_path / "site" / "data"
+    write_summary(out, FULL_COUNTS)
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, out, since_days=3)
+
+    summary = strict_loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["counts"]["filings"] == 35982
+    assert summary["counts"]["prices"] == 1026850
+    assert summary["counts"]["event_returns"] == 35820
+    assert summary["filings"]["filings"] == 35982
+    assert summary["filings"]["daily_price_bars"] == 1026850
+    assert result["counts_carried_over"]["filings"] == 35982
+
+
+def test_the_runner_own_counts_are_recorded_when_it_holds_less(settings, tmp_path):
+    """The difference is on the record rather than hidden."""
+    out = tmp_path / "site" / "data"
+    write_summary(out, FULL_COUNTS)
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        publish(store, out, since_days=3)
+
+    summary = strict_loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["runner_counts"]["filings"] == 0
+    assert summary["counts_carried_over"]["filings"] == 35982
+
+
+def test_a_runner_with_more_headlines_raises_the_published_count(settings, tmp_path):
+    """The rule is a floor, not a freeze."""
+    out = tmp_path / "site" / "data"
+    write_summary(out, {**FULL_COUNTS, "articles": 1, "articles_unique": 1,
+                         "articles_syndicated": 0})
+
+    with Store(settings.db_path()) as store:
+        seed(store, "Apple beats earnings estimates as iPhone sales rise")
+        seed(store, "Tesla opens a plant in Mexico")
+        seed(store, "Nvidia says demand is unchanged")
+        publish(store, out, since_days=3)
+
+    summary = strict_loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["counts"]["articles"] == 3
+    assert summary["counts"]["articles_unique"] == 3
+    assert summary["counts"]["articles_syndicated"] == 0
+    assert summary["counts"]["filings"] == 35982
+
+
+def test_the_headline_triple_stays_consistent(settings, tmp_path):
+    """unique + syndicated == articles, whichever side the triple came from."""
+    out = tmp_path / "site" / "data"
+    write_summary(out, FULL_COUNTS)
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        publish(store, out, since_days=3)
+
+    counts = strict_loads((out / "summary.json").read_text(encoding="utf-8"))["counts"]
+    assert counts["articles_unique"] + counts["articles_syndicated"] == counts["articles"]
+
+
+def test_the_first_publish_carries_nothing_over(settings, tmp_path):
+    """There is nothing published yet, so the runner's own counts stand."""
+    out = tmp_path / "site" / "data"
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, out, since_days=3)
+
+    summary = strict_loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert result["counts_carried_over"] == {}
+    assert "counts_carried_over" not in summary
+    assert "runner_counts" not in summary
+    assert summary["counts"]["articles"] == 1
+
+
 # --------------------------------------------------- the files in the repository
 
 def test_the_committed_dashboard_files_are_readable_by_a_browser():

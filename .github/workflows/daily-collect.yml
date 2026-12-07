@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  deployments: write
 
 concurrency:
   group: daily-collection
@@ -100,3 +101,16 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      - name: Deploy the dashboard
+        # This job deploys the site itself rather than leaving it to a
+        # workflow triggered by its own push. GitHub does not start a
+        # workflow run for a push made with `GITHUB_TOKEN`, so the commit
+        # above never reached the deploy workflow — the page was only ever
+        # refreshed when someone pushed from a laptop. The job that produces
+        # the data is the job that publishes it.
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=catalyst-radar --branch=main

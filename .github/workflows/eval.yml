@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  deployments: write
 
 concurrency:
   group: weekly-evaluation
@@ -79,3 +80,13 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      - name: Deploy the dashboard
+        # The same reason as the daily job: a push made with `GITHUB_TOKEN`
+        # does not start a workflow run, so the measurement this job just
+        # wrote would sit in the repository without ever reaching the page.
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=catalyst-radar --branch=main

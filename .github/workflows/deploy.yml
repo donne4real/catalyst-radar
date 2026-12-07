@@ -5,15 +5,16 @@ name: Deploy the dashboard to Cloudflare Pages
 # the pipeline writes into `site/data/`. So there is nothing to build — the
 # deploy is a copy.
 #
-# It runs when `site/` changes, which includes the daily collection job's
-# commit of the day's events. The corpus job pushes to `main`, that push lands
-# here, and the page shows the day's events.
+# **This workflow is manual only.** The daily collection and the weekly
+# evaluation each deploy the site themselves, at the end of the job that
+# produced the data. That is not a duplication: a push made with
+# `GITHUB_TOKEN` — which is what those jobs use — does not start a workflow
+# run, so a deploy triggered by their commits never happened. The page was
+# only ever refreshed when someone pushed from a laptop.
+#
+# This workflow is here for the other case: a change to `site/` made by hand,
+# which should go up without waiting for the next scheduled job.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 concurrency:
