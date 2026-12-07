@@ -134,7 +134,7 @@ November is tuned on, December is reported on. Six weeks of corpus is the most a
 | SYS-FIXED | Fixed priority score (nothing fitted) | 3 | 0.0% | 40.0% (70) | -213.0 | [-518.0, -36.0] | 0.106 | 60.0% | 50.0% |
 | B0 | Random name from the ones mentioned (average of 200 draws) | 6 | 53.2% | — | 6.3 | [-206.9, 200.4] | — | 80.0% | 96.4% |
 | B1 | Equal-weight basket of every name mentioned | 194 | 59.8% | — | 4.8 | [-39.7, 46.1] | — | 80.0% | 51.9% |
-| B2 | VADER sentiment, top decile of the day's headlines | 22 | 72.7% | 72.7% (22) | 32.1 | [-74.6, 113.8] | 0.103 | 80.0% | 100.0% |
+| B2 | VADER sentiment, top decile of the day's headlines | 22 | 72.7% | 52.5% (158) | 32.1 | [-74.6, 113.8] | 0.039 | 80.0% | 100.0% |
 | B3 | Buy and hold the index over the same window | 3 | 0.0% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.

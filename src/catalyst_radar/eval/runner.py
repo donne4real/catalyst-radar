@@ -349,7 +349,13 @@ def run_evaluation(
 
     b0_runs = []
     for draw in baselines.b0_random(pool, draws=draws, seed=seed):
-        picks = [candidate for rows in draw.values() for candidate in rows]
+        picks = [
+            candidate
+            for rows in draw.values()
+            for candidate in baselines.as_candidates(
+                [baselines.without_a_call(pick) for pick in rows]
+            )
+        ]
         b0_runs.append(
             evaluate(
                 {day: rows for day, rows in draw.items()},
@@ -370,10 +376,14 @@ def run_evaluation(
     )
 
     b1_selection = baselines.b1_mentioned(pool)
+    # An equal-weight basket of everything mentioned makes no directional call
+    # and ranks nothing, so it is measured with neither a score nor a call.
     b1_candidates = [
         candidate
         for rows in b1_selection.values()
-        for candidate in baselines.as_candidates(rows)
+        for candidate in baselines.as_candidates(
+            [baselines.without_a_call(pick) for pick in rows]
+        )
     ]
     result.systems.append(
         SystemResult(
@@ -393,11 +403,10 @@ def run_evaluation(
 
     if channel == "news":
         b2_selection = baselines.b2_sentiment(pool, top_fraction=top_fraction)
-        b2_candidates = [
-            candidate
-            for rows in b2_selection.values()
-            for candidate in baselines.as_candidates(rows)
-        ]
+        # The sentiment baseline calls a direction on every name it ranks, so
+        # it is measured over the whole pool — the same way the fitted ranker
+        # is measured over every event it scores.
+        b2_candidates = pool_candidates
         result.systems.append(
             SystemResult(
                 "B2",

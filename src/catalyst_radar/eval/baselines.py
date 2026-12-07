@@ -101,13 +101,19 @@ def build_pool(
         move = lookup.forward(ticker, day, horizon, rule)
         if move is None:
             continue
+        sentiment = float(sentiments.get((day, ticker), 0.0))
         pool.setdefault(day, []).append(
             PoolPick(
                 day=day,
                 ticker=ticker,
                 ret=move.ret,
                 bench_ret=move.bench_ret,
-                sentiment=float(sentiments.get((day, ticker), 0.0)),
+                sentiment=sentiment,
+                # The score and the call belong to the sentiment baseline, which
+                # is the one that ranks by them. The other baselines make no
+                # call and clear them before they are measured.
+                score=sentiment,
+                predicted_sign=1 if sentiment > 0 else (-1 if sentiment < 0 else 0),
             )
         )
 
@@ -149,6 +155,15 @@ def filing_pool(store, *, horizon: int, start: str, end: str) -> dict[str, list[
     for rows_ in pool.values():
         rows_.sort(key=lambda pick: pick.ticker)
     return pool
+
+
+def without_a_call(pick: PoolPick) -> PoolPick:
+    """A copy of a pick with its score and its direction cleared.
+
+    An equal-weight basket makes no directional call and ranks nothing, so
+    it is measured with neither.
+    """
+    return replace(pick, score=0.0, predicted_sign=0)
 
 
 def as_candidates(picks: list[PoolPick]) -> list[Candidate]:
