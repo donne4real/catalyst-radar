@@ -13,12 +13,24 @@ Two ways to run it:
   with `gradio_client`. This is the one that works without a local GPU.
 
 Both are optional: the pipeline runs with whichever extractor is configured,
-and the ablation compares whichever two are available. Neither has been
-exercised against a live endpoint yet — the model, the Space and the token
-are all still to be chosen.
+and the ablation compares whichever two are available.
+
+**The Space contract.** The Space exposes one endpoint, `/predict`, taking
+`(prompt, system)` and returning the model's reply as text. The system prompt
+is passed separately so the small model gets a real system role, exactly as
+extractor A does — the comparison is between models, not between two ways of
+delivering a prompt.
+
+**The token.** The Space is reached with the caller's own Hugging Face token,
+so the GPU time is drawn from that account's ZeroGPU quota. The token is read
+from the environment or from a key file outside the project, never from a
+command line and never from a log.
 """
 from __future__ import annotations
 
+import inspect
+
+from ...secrets import read_secret
 from .base import ProviderResult
 
 DEFAULT_LOCAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
@@ -106,7 +118,7 @@ class HFZeroGPUExtractor:
     ):
         self.space_id = space_id
         self.name = f"hf-zero:{space_id}"
-        self.api_token = api_token
+        self.api_token = api_token or read_secret("HF_TOKEN")
         self.endpoint = endpoint
         self._client = None
 
@@ -119,13 +131,32 @@ class HFZeroGPUExtractor:
                     "gradio_client is not installed. Install it with "
                     "`pip install catalyst-radar[zero]`."
                 ) from exc
-            self._client = Client(self.space_id, hf_token=self.api_token)
+            self._client = Client(self.space_id, **self._token_kwargs(Client))
         return self._client
 
+    def _token_kwargs(self, Client) -> dict:
+        """The token argument, under whichever name this version wants.
+
+        gradio_client renamed `hf_token` to `token` in 2.x and dropped the old
+        name, so a call written for one version raises `TypeError` on the
+        other — and that error would only surface on the first live call,
+        after the Space was built and the run was half done. The signature is
+        read rather than the version number, because the signature is the
+        thing that actually decides.
+        """
+        accepted = inspect.signature(Client).parameters
+        for name in ("token", "hf_token"):
+            if name in accepted:
+                return {name: self.api_token}
+        return {}
+
     def extract(self, prompt: str, system: str | None = None) -> ProviderResult:
-        full = f"{system}\n\n{prompt}" if system else prompt
+        # The system prompt goes in as its own argument so the Space can give
+        # the model a real system role, the same one extractor A gets.
         try:
-            output = self._load().predict(full, api_name=self.endpoint)
+            output = self._load().predict(
+                prompt, system or "", api_name=self.endpoint
+            )
         except Exception as exc:
             return ProviderResult(ok=False, error=f"ZeroGPU space failed: {exc}")
 

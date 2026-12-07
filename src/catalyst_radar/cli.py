@@ -71,11 +71,39 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Restrict to one news source. Repeatable.")
     extract.add_argument("--since-days", type=int, default=None,
                          help="Only items published in the last N days.")
+    extract.add_argument("--sample", type=Path, default=None,
+                         help="A sample file: read only the headlines listed in it.")
     extract.add_argument("--keep-raw", action="store_true",
                          help="Keep the model's raw reply alongside the row.")
     extract.add_argument("--workers", type=int, default=4,
                          help="How many headlines to read at once.")
     extract.add_argument("--json", action="store_true", help="Print the result as JSON.")
+
+    sample = sub.add_parser(
+        "sample", help="Draw the shared sample of headlines both extractors read.")
+    sample.add_argument("--extractor", default=None,
+                        help="Whose reading to draw from. Defaults to the busiest one.")
+    sample.add_argument("--size", type=int, default=300,
+                        help="How many headlines to draw.")
+    sample.add_argument("--seed", type=int, default=20261207,
+                        help="The draw's seed. The same seed gives the same sample.")
+    sample.add_argument("--out", type=Path, default=None,
+                        help="Write the sample here instead of stdout.")
+    sample.add_argument("--json", action="store_true", help="Print the result as JSON.")
+
+    score_labels = sub.add_parser(
+        "score-labels", help="Score one extractor against the hand-labelled sample.")
+    score_labels.add_argument("--extractor", default=None,
+                              help="Which extractor. Defaults to the busiest one.")
+    score_labels.add_argument("--labels", type=Path, default=None,
+                              help="The hand-labelled sample. JSONL, one object per line.")
+    score_labels.add_argument("--channel", default="news",
+                              choices=["news", "filing", "both"],
+                              help="Which channel to score.")
+    score_labels.add_argument("--out", type=Path, default=None,
+                              help="Write the report to this file instead of stdout.")
+    score_labels.add_argument("--json-out", type=Path, default=None,
+                              help="Write the report as JSON to this file.")
 
     status = sub.add_parser("extract-status",
                             help="Show what each extractor has produced.")
@@ -355,6 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "extract":
         from .extract.providers import build_extractor
         from .extract.runner import extract_filings, extract_news
+        from .eval.sample import read_sample_keys
 
         kwargs = {}
         if args.model:
@@ -362,6 +391,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.space:
             kwargs["space_id"] = args.space
         extractor = build_extractor(args.extractor, **kwargs)
+
+        article_keys = read_sample_keys(args.sample) if args.sample else None
+        if args.sample and not article_keys:
+            print(
+                f"Warning: {args.sample} has no headlines in it — nothing to read.",
+                file=sys.stderr,
+            )
+            return 1
 
         results: dict = {}
         with Store(settings.db_path()) as store:
@@ -371,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
                     settings, store, extractor,
                     limit=args.limit, sources=args.sources,
                     since_days=args.since_days, run_id=run_id,
+                    article_keys=article_keys,
                     keep_raw=args.keep_raw, max_workers=args.workers,
                 ).as_dict()
             if args.channel in ("filing", "both"):
@@ -420,6 +458,96 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\nMost flagged by {args.extractor}:")
                 for row in extraction_tickers(store, args.extractor):
                     print(f"  {row['ticker']:<8} {row['events']}")
+        return 0
+
+    if args.command == "sample":
+        from .eval.sample import draw_sample, write_sample
+
+        with Store(settings.db_path()) as store:
+            names = _extractor_names(store, "news")
+            extractor = args.extractor or (names[0] if names else None)
+            if not extractor:
+                print("No extractor has read any headlines yet.", file=sys.stderr)
+                return 1
+            read = store.read_articles(extractor)
+            titles = dict(read)
+            rows = draw_sample(
+                list(titles), args.size, args.seed, titles=titles
+            )
+
+        if args.out:
+            written = write_sample(args.out, rows)
+            print(f"wrote {written} headlines to {args.out}")
+        elif args.json:
+            print(json.dumps({
+                "extractor": extractor,
+                "seed": args.seed,
+                "size": len(rows),
+                "pool": len(read),
+                "sample": [{"title_hash": k, "title": t} for k, t in rows],
+            }, indent=2))
+        else:
+            for key, title in rows:
+                print(f"{key}\t{title}")
+        return 0
+
+    if args.command == "score-labels":
+        from .eval.ablation import (
+            load_labels,
+            precision_recall,
+            render_label_score,
+        )
+
+        labels = load_labels(args.labels) if args.labels else {}
+        if not labels:
+            print(
+                "No hand-labelled sample was given, so there is nothing to score "
+                "against. Pass --labels <file>.",
+                file=sys.stderr,
+            )
+            return 1
+
+        channels = ["news", "filing"] if args.channel == "both" else [args.channel]
+        reports = {}
+        with Store(settings.db_path()) as store:
+            for channel in channels:
+                names = _extractor_names(store, channel)
+                extractor = args.extractor or (names[0] if names else None)
+                if not extractor:
+                    reports[channel] = {
+                        "channel": channel,
+                        "note": f"no extractor has rows in the {channel} channel",
+                    }
+                    continue
+                reports[channel] = {
+                    "channel": channel,
+                    "extractor": extractor,
+                    "labelled": precision_recall(store, extractor, labels, channel),
+                }
+
+        if args.channel == "both":
+            payload = {"channels": reports}
+            text = "\n\n".join(
+                render_label_score(report) if "note" not in report
+                else f"# Catalyst Radar — labelled score ({channel})\n\n{report['note']}.\n"
+                for channel, report in reports.items()
+            )
+        else:
+            payload = reports[args.channel]
+            text = (
+                render_label_score(payload) if "note" not in payload
+                else f"{payload['note']}.\n"
+            )
+
+        if args.json_out:
+            write_json(args.json_out, payload)
+            print(f"wrote {args.json_out}")
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text, end="")
         return 0
 
     if args.command == "ablate":

@@ -74,6 +74,7 @@ def extract_news(
     limit: int | None = None,
     sources: list[str] | None = None,
     since_days: int | None = None,
+    article_keys: list[str] | None = None,
     run_id: str | None = None,
     progress=None,
     max_workers: int = 4,
@@ -86,7 +87,8 @@ def extract_news(
     stats = ExtractStats(extractor=extractor.name, channel="news")
 
     rows = store.pending_articles(
-        extractor.name, limit=limit, sources=sources, since_days=since_days
+        extractor.name, limit=limit, sources=sources, since_days=since_days,
+        article_keys=article_keys,
     )
     if not rows:
         return stats

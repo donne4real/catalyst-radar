@@ -331,7 +331,6 @@ def precision_recall(
     scored = 0
     true_positive = false_positive = false_negative = 0
     ticker_hits = ticker_total = 0
-
     for key, label in labels.items():
         labelled += 1
         row = rows.get(key)
@@ -365,6 +364,7 @@ def precision_recall(
         "precision": precision,
         "recall": recall,
         "ticker_accuracy": ticker_accuracy,
+        "ticker_hits": ticker_hits,
         "ticker_labelled": ticker_total,
     }
 
@@ -402,6 +402,70 @@ def _percent(value: float | None) -> str:
 
 def _count(value: int, total: int) -> str:
     return f"{value}/{total}"
+
+
+def render_label_score(report: dict) -> str:
+    """One extractor against the hand-labelled sample, as a document.
+
+    This is the half of the ablation that does not need a second model: a
+    hand label says what a headline is, and the extractor is scored against
+    it. The counts are printed next to every rate, because a rate over
+    eleven labelled headlines is a different kind of number from a rate over
+    eleven hundred and has to be read as one.
+    """
+    channel = report.get("channel", "news")
+    extractor = report.get("extractor", "the extractor")
+    scored = report.get("labelled", {})
+
+    lines: list[str] = []
+    add = lines.append
+
+    add("# Catalyst Radar — extractor against the hand-labelled sample")
+    add("")
+    add(f"**Extractor:** {extractor}")
+    add("")
+    add(f"**Channel:** {channel}")
+    add("")
+
+    if not scored.get("labelled"):
+        add(
+            "No hand-labelled sample is committed yet, so precision and recall "
+            "cannot be computed and are not reported."
+        )
+        add("")
+        return "\n".join(lines) + "\n"
+
+    labelled = scored["labelled"]
+    positives = scored["true_positive"] + scored["false_negative"]
+
+    add("## How it scored")
+    add("")
+    add("| | |")
+    add("|---|---|")
+    add(f"| Headlines labelled | {labelled} |")
+    add(f"| Headlines scored | {scored['scored']} |")
+    add(f"| True events in the sample | {positives} |")
+    add("")
+    add("| Judgement | Result |")
+    add("|---|---|")
+    add(f"| Precision — of the ones it called events, how many were | "
+        f"{_percent(scored.get('precision'))} "
+        f"({scored['true_positive']}/{scored['true_positive'] + scored['false_positive']}) |")
+    add(f"| Recall — of the true events, how many it caught | "
+        f"{_percent(scored.get('recall'))} "
+        f"({scored['true_positive']}/{positives}) |")
+    add(f"| Right company, when it is an event | "
+        f"{_percent(scored.get('ticker_accuracy'))} "
+        f"({_count(scored.get('ticker_hits', 0), scored.get('ticker_labelled', 0))}) |")
+    add("")
+    add(
+        f"**Read the counts, not the percentages.** {positives} true events is a "
+        "small sample: one headline being judged differently moves the rate by "
+        "several points, so these numbers say whether the extractor is roughly "
+        "right, not that it is right to the decimal place."
+    )
+    add("")
+    return "\n".join(lines) + "\n"
 
 
 def render_ablation(report: dict) -> str:

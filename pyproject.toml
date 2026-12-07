@@ -21,6 +21,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pandas>=2.2"]
+# Extractor B's two backends. `zero` reaches a Hugging Face Space on ZeroGPU
+# through gradio_client; `local` runs a transformers pipeline on this machine.
+zero = ["gradio_client>=1.0"]
+local = ["transformers>=4.40", "torch>=2.2"]
 
 [project.scripts]
 catalyst-radar = "catalyst_radar.cli:main"

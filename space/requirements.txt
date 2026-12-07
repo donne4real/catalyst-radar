@@ -1,0 +1,8 @@
+gradio==5.29.0
+spaces
+torch==2.8.0
+transformers==4.57.0
+accelerate==1.15.0
+sentencepiece
+protobuf
+numpy<2

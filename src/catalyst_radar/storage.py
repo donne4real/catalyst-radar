@@ -435,11 +435,17 @@ class Store:
         limit: int | None = None,
         sources: list[str] | None = None,
         since_days: int | None = None,
+        article_keys: list[str] | None = None,
     ) -> list[sqlite3.Row]:
         """Articles this extractor has not looked at yet.
 
         Syndicated copies are skipped: they are the same story told by another
         outlet, and paying for a second reading of it buys nothing.
+
+        `article_keys` restricts the run to a fixed set of articles, given by
+        their title hash. That is how the two extractors are put on the same
+        sources: the second one reads exactly the headlines the first one
+        read, and nothing else.
         """
         sql = (
             "SELECT a.* FROM articles a"
@@ -456,6 +462,9 @@ class Store:
             cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
             sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
             params.append(cutoff)
+        if article_keys:
+            sql += f" AND a.title_hash IN ({','.join('?' for _ in article_keys)})"
+            params.extend(article_keys)
         sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
         if limit:
             sql += " LIMIT ?"
@@ -488,6 +497,24 @@ class Store:
         return self.conn.execute(sql, params).fetchall()
 
     # -------------------------------------------------------------- reads
+
+    def read_articles(self, extractor: str) -> list[tuple[str, str]]:
+        """The headlines one extractor has read, as `(title_hash, title)`.
+
+        Only the articles it produced an answer for count: a row that ended
+        in an error is not a reading. This is the pool the shared sample is
+        drawn from, so both extractors answer the same sources.
+        """
+        rows = self.conn.execute(
+            "SELECT a.title_hash, a.title FROM articles a"
+            " JOIN extractions e ON e.source_kind = 'news' AND e.source_id = a.id"
+            " WHERE e.extractor = ?"
+            "   AND e.guard_status NOT IN ('error', 'invalid_json', 'invalid_schema')"
+            "   AND a.duplicate_of IS NULL"
+            " ORDER BY a.title_hash",
+            (extractor,),
+        ).fetchall()
+        return [(row["title_hash"], row["title"]) for row in rows]
 
     def upsert_prices(self, ticker: str, bars) -> int:
         """Store daily bars for one ticker. Returns the number of rows written."""
