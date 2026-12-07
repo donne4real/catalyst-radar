@@ -70,5 +70,8 @@ jobs:
             echo "Nothing changed."
           else
             git commit -m "results: re-measure the ranking on $(date -u +%Y-%m-%d)"
+            # Rebase onto whatever the repository's head has become while
+            # this job was running, so the push is not rejected.
+            git pull --rebase origin main
             git push
           fi

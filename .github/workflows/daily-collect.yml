@@ -85,5 +85,12 @@ jobs:
             echo "No new headlines today."
           else
             git commit -m "corpus: headlines and extractions collected on $(date -u +%Y-%m-%d)"
+            # The repository may have moved while this job was running — a
+            # push from the desktop, say — and a plain push would then be
+            # rejected. Rebasing onto the new head keeps the bot's commit
+            # from being lost. The corpus files are append-only and the
+            # concurrency group stops two of these runs at once, so there is
+            # nothing here for the rebase to conflict over.
+            git pull --rebase origin main
             git push
           fi
