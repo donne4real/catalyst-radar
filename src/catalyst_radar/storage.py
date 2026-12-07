@@ -21,6 +21,18 @@ from .dedupe import (
 )
 from .prices import PriceBar
 
+# SQLite caps the number of parameters one statement may bind. The default
+# limit has been 999 for most of SQLite's life and is higher in newer
+# versions; 500 is safely under both, so a long list of keys is split.
+_MAX_BINDINGS = 500
+
+
+def _chunks(items: list, size: int):
+    """Split a list into pieces of at most `size`."""
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
     id              INTEGER PRIMARY KEY,
@@ -446,6 +458,10 @@ class Store:
         their title hash. That is how the two extractors are put on the same
         sources: the second one reads exactly the headlines the first one
         read, and nothing else.
+
+        A long list of keys is split into chunks rather than put in one `IN`
+        clause: SQLite has a cap on the number of parameters a statement may
+        bind, and a sample of a few thousand headlines would exceed it.
         """
         sql = (
             "SELECT a.* FROM articles a"
@@ -462,10 +478,29 @@ class Store:
             cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
             sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
             params.append(cutoff)
+
+        order = " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
+
         if article_keys:
-            sql += f" AND a.title_hash IN ({','.join('?' for _ in article_keys)})"
-            params.extend(article_keys)
-        sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
+            rows: list[sqlite3.Row] = []
+            for chunk in _chunks(list(article_keys), _MAX_BINDINGS):
+                chunk_sql = (
+                    "SELECT a.* FROM articles a"
+                    " LEFT JOIN extractions e ON e.source_kind = 'news' AND e.source_id = a.id"
+                    "   AND e.extractor = ?"
+                    "   AND e.guard_status NOT IN ('error', 'invalid_json', 'invalid_schema')"
+                    " WHERE e.id IS NULL AND a.duplicate_of IS NULL"
+                    f" AND a.title_hash IN ({','.join('?' for _ in chunk)})"
+                    + order
+                )
+                rows.extend(self.conn.execute(chunk_sql, [extractor, *chunk]).fetchall())
+            rows.sort(key=lambda row: (row["published_at"] or row["first_seen_at"] or "", row["id"]),
+                      reverse=True)
+            if limit:
+                rows = rows[: int(limit)]
+            return rows
+
+        sql += order
         if limit:
             sql += " LIMIT ?"
             params.append(int(limit))

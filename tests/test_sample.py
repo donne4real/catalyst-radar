@@ -157,6 +157,25 @@ def test_extracting_with_a_sample_reads_only_those_headlines(settings):
     assert unwanted not in [row["title_hash"] for row in rows]
 
 
+def test_a_sample_longer_than_the_binding_limit_still_works(settings):
+    """SQLite caps how many parameters a statement may bind.
+
+    A sample of a few thousand headlines would exceed the old limit of 999,
+    so the keys are split into chunks and the results put back together.
+    """
+    with Store(settings.db_path()) as store:
+        wanted = seed(store, "Apple beats earnings", "gemini:x")
+        seed(store, "Tesla opens a plant", "gemini:x")
+
+        # More keys than the chunk size, so the filter has to split.
+        padding = [f"not-a-real-hash-{i:05d}" for i in range(1200)]
+        rows = store.pending_articles(
+            "hf-zero:y", article_keys=[wanted, *padding]
+        )
+
+    assert [row["title_hash"] for row in rows] == [wanted]
+
+
 # ------------------------------------------------------- the label score
 
 
