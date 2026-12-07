@@ -44,8 +44,12 @@ def token() -> str:
     return value
 
 
-def create(space_id: str, private: bool = False) -> None:
-    """Create the Space with ZeroGPU hardware."""
+def create(space_id: str, private: bool = True) -> None:
+    """Create the Space with ZeroGPU hardware.
+
+    It is private by default: this is an evaluation endpoint, and an open one
+    would let anyone call it.
+    """
     from huggingface_hub import HfApi
 
     api = HfApi(token=token())

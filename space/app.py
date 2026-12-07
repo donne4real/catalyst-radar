@@ -25,6 +25,13 @@ would make the client look for `//predict` and find nothing.
 long a headline takes and how often the model answers with usable JSON, and
 the sample size and the model are then chosen from that measurement rather
 than from an estimate. A Space variable changes without a rebuild.
+
+**The default is a 7B model, not a 1.5B one.** The ablation asks whether the
+judgement depends on the model. Comparing a frontier model with a very small
+one would answer a different question — "are small models worse" — and would
+confound model family with model capability. Two competent models that
+disagree is a finding about the task; a weak model that disagrees is a
+finding about the weak model.
 """
 import os
 
@@ -33,7 +40,7 @@ import spaces
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL_ID = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct")
+MODEL_ID = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-7B-Instruct")
 MAX_NEW_TOKENS = int(os.environ.get("MAX_NEW_TOKENS", "400"))
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)

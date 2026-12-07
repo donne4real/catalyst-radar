@@ -13,11 +13,18 @@ The second model in Catalyst Radar's ablation. It answers the same prompt as
 extractor A with the same JSON contract, so the two can be compared row for
 row over the same headlines.
 
-Public endpoint: `POST /predict` with `(prompt, system)` in and the model's
+Endpoint: `POST /predict` with `(prompt, system)` in and the model's
 reply as text out. It is a text generator and nothing more — the schema, the
 guards and the event vocabulary live in the Catalyst Radar repository, so the
 guards stay in one place and the two extractors are held to the same rules.
 
-Model: `Qwen/Qwen2.5-1.5B-Instruct`, a different model family from extractor
-A on purpose. The ablation asks how much the judgement depends on the model,
-which only means something if the two models are not the same model.
+Model: `Qwen/Qwen2.5-7B-Instruct` by default, set by the `MODEL_ID` Space
+variable, so it can be changed without a rebuild. A different model family from
+extractor A on purpose: the ablation asks how much the judgement depends on
+the model, which only means something if the two models are not the same model.
+The default is a competent 7B model rather than a very small one — comparing a
+frontier model with a tiny one would confound model family with model
+capability and answer a different question.
+
+The Space is created **private**. It is an evaluation endpoint; an open one
+would let anyone call it.

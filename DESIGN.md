@@ -312,9 +312,12 @@ Model: `gemini-3.8-flash` (or `gemini-3.5-flash-lite`). The deprecated `gemini-2
 `gemini-2.5-pro` are not used — they silently re-route, which would make the ablation a comparison
 of two models other than the one named.
 
-**Extractor B** (local model): a small instruction-tuned model (Qwen2.5-1.5B class) run either
-through a local `transformers` pipeline or on the existing HF ZeroGPU setup, reached with
-`gradio_client`. Both paths are written; neither has been exercised against a live endpoint yet.
+**Extractor B** (a second model): an instruction-tuned model run either through a local
+`transformers` pipeline or, as chosen on 7 Dec 2026, on a Hugging Face ZeroGPU Space
+(`space/`) reached with `gradio_client`. The Space default is `Qwen/Qwen2.5-7B-Instruct`,
+set by the `MODEL_ID` Space variable — a 7B model rather than a 1.5B one, because a
+frontier model compared with a very small one would confound model family with model
+capability. Both paths are written; neither has been exercised against a live endpoint yet.
 
 **The extractor does not depend on native structured output.** JSON is prompted for, parsed leniently
 (fenced blocks and surrounding prose are tolerated), validated with Pydantic, and then handed to the
@@ -717,9 +720,13 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
   history stops decaying. Cloudflare D1 remains the better answer once the dashboard ships — the
   account and the `bible-app` pattern already exist, and it matches the Cloudflare-only hosting
   policy. D1 is not needed for the collector to keep running, which is why it waits.
-- **Extractor B's model and endpoint** — the local and ZeroGPU providers are written, but the model
-  (Qwen2.5-1.5B-Instruct is the default), the Space and the token are still to be chosen, and
-  neither path has been exercised against a live endpoint.
+- **Extractor B's model and endpoint** — the endpoint is decided: a **HF ZeroGPU Space**
+  (`donne4real/catalyst-radar-extractor`), created private, with the model exposed as a
+  Space variable and the default `Qwen/Qwen2.5-7B-Instruct`. The Space and the runner are
+  written; the model has not run, because creating the Space needs a Hugging Face **write**
+  token and none is on this machine. The pilot (10 headlines) then measures
+  seconds-per-headline, JSON validity and quota use, and the full sample is sized against
+  the 40 GPU-min/day PRO quota from that measurement rather than from an estimate.
 - **Actual free-tier quota** for Finnhub — published limits conflict across sources; verify with a
   live key before relying on it. (Not currently needed — GDELT is the source that would have used
   it, and it is throttled.)
