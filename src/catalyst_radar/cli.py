@@ -83,6 +83,22 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Limit the ticker breakdown to one extractor.")
     status.add_argument("--json", action="store_true", help="Print the result as JSON.")
 
+    ablate = sub.add_parser(
+        "ablate", help="Compare two extractors on the sources they both read.")
+    ablate.add_argument("--extractor-a", default=None,
+                        help="Extractor A's name. Defaults to the busiest one.")
+    ablate.add_argument("--extractor-b", default=None,
+                        help="Extractor B's name. Defaults to the next busiest one.")
+    ablate.add_argument("--channel", default="news",
+                        choices=["news", "filing", "both"],
+                        help="Which channel to compare.")
+    ablate.add_argument("--labels", type=Path, default=None,
+                        help="The hand-labelled sample. JSONL, one object per line.")
+    ablate.add_argument("--out", type=Path, default=None,
+                        help="Write the report to this file instead of stdout.")
+    ablate.add_argument("--json-out", type=Path, default=None,
+                        help="Write the report as JSON to this file.")
+
     corpus = sub.add_parser("corpus", help="The durable headline corpus.")
     corpus_sub = corpus.add_subparsers(dest="corpus_command", required=True)
     corpus_export = corpus_sub.add_parser(
@@ -188,6 +204,20 @@ def build_parser() -> argparse.ArgumentParser:
     universe = sub.add_parser("universe", help="Show the watchlist.")
     universe.add_argument("--limit", type=int, default=None)
     return parser
+
+
+def _extractor_names(store: Store, channel: str) -> list[str]:
+    """The extractors that have rows in this channel, busiest first.
+
+    The ablation needs two of them, and the two busiest are the two that
+    have actually been run.
+    """
+    rows = store.conn.execute(
+        "SELECT extractor, COUNT(*) AS rows FROM extractions WHERE source_kind = ?"
+        " GROUP BY extractor ORDER BY rows DESC, extractor",
+        (channel,),
+    ).fetchall()
+    return [row["extractor"] for row in rows]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -390,6 +420,57 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\nMost flagged by {args.extractor}:")
                 for row in extraction_tickers(store, args.extractor):
                     print(f"  {row['ticker']:<8} {row['events']}")
+        return 0
+
+    if args.command == "ablate":
+        from .eval.ablation import ablation_report, load_labels, render_ablation
+
+        channels = ["news", "filing"] if args.channel == "both" else [args.channel]
+
+        with Store(settings.db_path()) as store:
+            labels = load_labels(args.labels) if args.labels else {}
+            reports = {}
+            for channel in channels:
+                names = _extractor_names(store, channel)
+                a = args.extractor_a or (names[0] if names else None)
+                b = args.extractor_b or (names[1] if len(names) > 1 else None)
+                if not a or not b:
+                    reports[channel] = {
+                        "channel": channel,
+                        "note": (
+                            "only one extractor has rows in this channel — the ablation "
+                            "needs two"
+                        ),
+                    }
+                    continue
+                reports[channel] = ablation_report(
+                    store, a, b, channel=channel, labels=labels
+                )
+
+        if args.channel == "both":
+            payload = {"channels": reports}
+            text = "\n\n".join(
+                render_ablation(report) if "note" not in report
+                else f"# Catalyst Radar — extraction ablation ({channel})\n\n"
+                     f"{report['note']}.\n"
+                for channel, report in reports.items()
+            )
+        else:
+            payload = reports[args.channel]
+            text = (
+                render_ablation(payload) if "note" not in payload
+                else f"{payload['note']}.\n"
+            )
+
+        if args.json_out:
+            write_json(args.json_out, payload)
+            print(f"wrote {args.json_out}")
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text, end="")
         return 0
 
     if args.command == "prices":

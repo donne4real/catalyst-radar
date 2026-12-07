@@ -593,11 +593,11 @@ window it was not tuned on". That measurement does not exist yet.
 | M2 | Price join + forward-return builder | 1 | ✅ **Done** — 103 tickers, 1,026,850 daily bars (1970 → 2026-12-07), keyless Yahoo chart API; the first measurement is in §9 |
 | M3 | News ingestion + dedupe + headline extraction | 2 | ◐ **Ingest done** — two sources, dedupe built and measured; the extraction half is M4 |
 | M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ✅ **Done** — schema, prompts, guards, Gemini client, runner, CLI, 119 tests |
-| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **Written, not exercised** — `hf-local` and `hf-zero` providers exist; neither has run against a live endpoint, and the A/B report is not written |
+| M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **The A/B report is written, the models are not** — `catalyst-radar ablate` measures schema-validity, guard-acceptance, agreement on company / event type / direction (with κ) and precision/recall against the hand-labelled sample; `hf-local` and `hf-zero` providers exist but neither has run against a live endpoint, so the report has nothing to compare yet |
 | M6 | Scoring + backtest over the stored window | 2 | ✅ **Done** — the fixed priority score and the fitted ranker (an L2 logistic regression), the walk-forward loop, `catalyst-radar eval`, 200 tests |
 | M7 | Baselines + metrics + train/report split | 2 | ✅ **Done** — B0–B3, the noise band, the split (filings 2004–2019 / 2020–2026; news Nov / Dec 2026), a bootstrap interval, a permutation test and a power check. **The result is a null and it is published** |
-| M8 | Dashboard + daily cron | 2 | ◐ **Cron done** — the collector runs on GitHub Actions daily and commits the corpus and the digest; the dashboard is not built |
-| M9 | README, results.md, limitations, hub card, demo | 1 | ◐ **results.md written** — the README and the results are done; the hub card waits for the dashboard |
+| M8 | Dashboard + daily cron | 2 | ✅ **Done** — the dashboard is live at `radar.leyesapps.com` (static Cloudflare Pages, no server, no build step); the daily job publishes the day's events and the counts, the weekly job writes the measurement, and a deploy workflow puts the site up |
+| M9 | README, results.md, limitations, hub card, demo | 1 | ✅ **Done** — the README, the results and the hub card are all up; the hub card carries the measured result, which is a null published as one |
 
 **What the corpus holds right now:** 35,982 8-K filings (32 years, full SEC history, every one
 carrying its item codes) and 1,336 distinct news headlines, with 35 syndicated copies flagged and
