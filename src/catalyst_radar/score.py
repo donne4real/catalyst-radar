@@ -112,6 +112,20 @@ def severity_for(event_type: str | None) -> float:
     return SEVERITY_BY_TYPE.get((event_type or "").lower(), SEVERITY_BY_TYPE["unknown"])
 
 
+def direction_sign(direction: str | None) -> int:
+    """`+1` for a bullish call, `-1` for a bearish one, `0` for no call.
+
+    A neutral or unclear direction is not a call. The priority score still
+    discounts it (see `DIRECTION_SCORES`), but nothing may be scored as a
+    prediction the extractor did not make.
+    """
+    if direction == "positive":
+        return 1
+    if direction == "negative":
+        return -1
+    return 0
+
+
 def feature_vector(features: EventFeatures) -> list[float]:
     """The numeric row the model is fitted on."""
     event_type = (features.event_type or "unknown").lower()
@@ -144,8 +158,12 @@ class FixedRanker:
         return 0.5
 
     def edge(self, features: EventFeatures) -> float:
-        """The signed conviction: the sign of the direction, scaled."""
-        return features.direction_score
+        """The directional call the fixed score makes.
+
+        It is the extractor's direction and nothing else — an unclear or
+        neutral direction is no call at all.
+        """
+        return float(direction_sign(features.direction))
 
 
 @dataclass

@@ -83,7 +83,7 @@ NEWS_SPLIT = Split(
     ),
 )
 
-SPLITS = {"filings": FILINGS_SPLIT, "news": NEWS_SPLIT}
+SPLITS = {"filings": FILINGS_SPLIT, "filing": FILINGS_SPLIT, "news": NEWS_SPLIT}
 
 
 def split_for(channel: str) -> Split:

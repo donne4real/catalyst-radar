@@ -150,6 +150,25 @@ def build_parser() -> argparse.ArgumentParser:
     returns_import.add_argument("--path", type=Path, default=None,
                                  help="Returns file. Defaults to corpus/returns.jsonl.")
 
+    evaluate = sub.add_parser(
+        "eval", help="Measure the ranking against the baselines on a held-out window.")
+    evaluate.add_argument("--channel", default="filing", choices=["news", "filing", "both"],
+                          help="news = the extractor's events; filing = the SEC's item codes.")
+    evaluate.add_argument("--horizon", default="1",
+                          help="Trading-day horizons to measure over, e.g. 1 or 1,5.")
+    evaluate.add_argument("--extractor", default=None,
+                          help="Limit the news channel to one extractor.")
+    evaluate.add_argument("--top-fraction", type=float, default=0.1,
+                          help="What share of each day's candidates is taken.")
+    evaluate.add_argument("--band", type=float, default=0.003,
+                          help="The noise band. A move inside it is not a call.")
+    evaluate.add_argument("--draws", type=int, default=200,
+                          help="How many random baskets B0 is averaged over.")
+    evaluate.add_argument("--out", type=Path, default=None,
+                          help="Write the results to this file instead of stdout.")
+    evaluate.add_argument("--json", action="store_true",
+                          help="Print the results as JSON as well.")
+
     sub.add_parser("counts", help="Show what is in the store.")
 
     universe = sub.add_parser("universe", help="Show the watchlist.")
@@ -217,6 +236,67 @@ def main(argv: list[str] | None = None) -> int:
             print(f"wrote {args.out}")
         else:
             print(text)
+        return 0
+
+    if args.command == "eval":
+        from .eval.report import render as render_evaluation, render_all
+        from .eval.runner import run_evaluation
+
+        channels = ["filing", "news"] if args.channel == "both" else [args.channel]
+        horizons = []
+        for part in str(args.horizon).split(","):
+            part = part.strip()
+            if part:
+                horizons.append(int(part))
+        if not horizons:
+            horizons = [1]
+
+        results = []
+        with Store(settings.db_path()) as store:
+            for channel in channels:
+                for horizon in horizons:
+                    results.append(
+                        run_evaluation(
+                            store,
+                            channel=channel,
+                            horizon=horizon,
+                            extractor=args.extractor,
+                            top_fraction=args.top_fraction,
+                            band=args.band,
+                            draws=args.draws,
+                        )
+                    )
+        text = render_all(results) if len(results) > 1 else render_evaluation(results[0])
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text)
+        if args.json:
+            print(json.dumps(
+                {
+                    "results": [
+                        {
+                            "channel": result.channel,
+                            "horizon": result.horizon,
+                            "split": result.split.describe(),
+                            "train_rows": result.train_rows,
+                            "report_rows": result.report_rows,
+                            "report_days": result.report_days,
+                            "l2": result.l2,
+                            "systems": {
+                                system.name: system.metrics.as_dict()
+                                for system in result.systems
+                            },
+                            "permutation": result.permutation,
+                        }
+                        for result in results
+                    ]
+                },
+                indent=2,
+                default=str,
+            ))
         return 0
 
     if args.command == "extract":

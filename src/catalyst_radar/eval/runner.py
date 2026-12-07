@@ -1,0 +1,445 @@
+"""Fitting on the train window, reporting on the report window.
+
+This is where the discipline lives. The order of operations is fixed:
+
+1. The ranker is fitted on the **train window** only.
+2. Its one hyper-parameter — the strength of the regularisation — is chosen
+   on the **train window** only, by the objective the system is judged on.
+3. The ranker is then frozen, and everything is measured on the **report
+   window**, which the fitting never saw.
+4. The baselines are measured on the same report window, over the same days,
+   with the same entry rule and the same noise band.
+
+The train score of the chosen setting is reported next to the report score,
+so the size of the gap between fitting and reporting is visible rather than
+hidden.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from ..candidates import load_aliases
+from ..config import load_settings, load_universe
+from ..mentions import build_index
+from ..score import FixedRanker, fit_ranker
+from ..sources import load_tiers
+from ..storage import Store
+from . import baselines
+from .backtest import (
+    Candidate,
+    evaluate,
+    load_candidates,
+    permutation_test,
+    select,
+    story_clusters,
+)
+from .metrics import DEFAULT_SEED, NOISE_BAND, Metrics, mean_bps
+from .prices import PriceLookup
+from .splits import Split, split_for
+
+# The grid the regularisation strength is chosen from. Three values, chosen
+# on the train window — a search this small cannot meaningfully overfit a
+# window with thousands of rows in it.
+L2_GRID = (0.1, 1.0, 10.0)
+
+# Below this many measurable events in the train window, nothing is fitted.
+#
+# A logistic regression with eighteen features fitted on thirty rows will
+# find a pattern in thirty rows. That is not a ranker, it is a memory, and
+# reporting it as the system's performance would be a false claim. The
+# threshold is deliberately conservative: the point of a train/report split
+# is that the report number is a number nobody fitted to.
+MIN_TRAIN_ROWS = 200
+
+
+@dataclass
+class SystemResult:
+    """One system, measured."""
+    name: str
+    label: str
+    kind: str
+    metrics: Metrics
+
+
+@dataclass
+class EvaluationResult:
+    """Everything the report needs."""
+    channel: str
+    horizon: int
+    split: Split
+    systems: list[SystemResult] = field(default_factory=list)
+    permutation: dict = field(default_factory=dict)
+    train_rows: int = 0
+    report_rows: int = 0
+    report_days: int = 0
+    report_last_day: str = ""
+    l2: float = float("nan")
+    l2_grid: tuple = L2_GRID
+    train_objective_bps: float = float("nan")
+    band: float = NOISE_BAND
+    top_fraction: float = 0.1
+    notes: list[str] = field(default_factory=list)
+
+    def by_name(self, name: str) -> SystemResult | None:
+        for system in self.systems:
+            if system.name == name:
+                return system
+        return None
+
+
+def soft_label(excess: float, band: float = NOISE_BAND) -> float:
+    """The training label for one outcome.
+
+    A move beyond the band up is `1.0`, a move beyond the band down is
+    `0.0`, and a move inside the band is `0.5` — neither, because the market
+    said nothing the day happened.
+    """
+    if excess > band:
+        return 1.0
+    if excess < -band:
+        return 0.0
+    return 0.5
+
+
+def _fit(candidates: list[Candidate], l2: float, band: float):
+    rows = [(candidate.features, soft_label(candidate.excess, band)) for candidate in candidates]
+    return fit_ranker(rows, l2=l2)
+
+
+def _objective(candidates: list[Candidate], ranker, top_fraction: float) -> float:
+    """The mean excess of the top decile — what the tuning optimises."""
+    if not candidates:
+        return float("nan")
+    selection = select(candidates, ranker, top_fraction=top_fraction)
+    picks = [candidate for rows in selection.values() for candidate in rows]
+    if not picks:
+        return float("nan")
+    return sum(candidate.excess for candidate in picks) / len(picks)
+
+
+def _average_metrics(name: str, runs: list[Metrics]) -> Metrics:
+    """Average a set of metric runs — used for the random baseline."""
+    if not runs:
+        return Metrics(name=name)
+
+    def mean(attr: str) -> float:
+        values = [getattr(run, attr) for run in runs]
+        values = [value for value in values if not math.isnan(value)]
+        return sum(values) / len(values) if values else float("nan")
+
+    picks = [run.picks for run in runs]
+    return Metrics(
+        name=name,
+        picks=int(round(mean("picks"))),
+        days=runs[0].days,
+        days_with_picks=int(round(mean("days_with_picks"))),
+        hit_rate=mean("hit_rate"),
+        directional_calls=runs[0].directional_calls,
+        directional_hit_rate=mean("directional_hit_rate"),
+        mean_excess_bps=mean("mean_excess_bps"),
+        ci_low_bps=mean("ci_low_bps"),
+        ci_high_bps=mean("ci_high_bps"),
+        ic=mean("ic"),
+        coverage=mean("coverage"),
+        turnover=mean("turnover"),
+        extras={"draws": len(runs), "draw_spread_bps": _spread(runs, "mean_excess_bps")},
+    )
+
+
+def _spread(runs: list[Metrics], attr: str) -> float:
+    values = [getattr(run, attr) for run in runs]
+    values = [value for value in values if not math.isnan(value)]
+    if len(values) < 2:
+        return float("nan")
+    mean_value = sum(values) / len(values)
+    return math.sqrt(sum((value - mean_value) ** 2 for value in values) / (len(values) - 1))
+
+
+def run_evaluation(
+    store: Store,
+    *,
+    channel: str,
+    horizon: int = 1,
+    extractor: str | None = None,
+    top_fraction: float = 0.1,
+    band: float = NOISE_BAND,
+    l2_grid=L2_GRID,
+    draws: int = baselines.B0_DRAWS,
+    seed: int = DEFAULT_SEED,
+    progress=None,
+) -> EvaluationResult:
+    """Run the whole harness on one channel."""
+    settings = load_settings()
+    universe = load_universe()
+    aliases = load_aliases(settings.root / "config" / "aliases.txt")
+    tiers = load_tiers(settings.root / "config" / "source_tiers.txt")
+    split = split_for(channel)
+
+    mentions = build_index(store, universe, aliases)
+    clusters = story_clusters(mentions)
+
+    candidates = load_candidates(
+        store,
+        channel=channel,
+        horizon=horizon,
+        extractor=extractor,
+        tiers=tiers,
+        clusters=clusters,
+    )
+    train_candidates = [c for c in candidates if split.in_train(c.day)]
+    report_candidates = [c for c in candidates if split.in_report(c.day)]
+
+    report_start, report_end = split.window("report")
+
+    # The price lookup doubles as the trading calendar for the window.
+    lookup_tickers = (
+        sorted({ticker for (_, ticker) in mentions.first_seen})
+        if channel == "news"
+        else []
+    )
+    lookup = PriceLookup(store, lookup_tickers, report_start, report_end)
+    days = lookup.trading_days(report_start, report_end)
+
+    result = EvaluationResult(
+        channel=channel,
+        horizon=horizon,
+        split=split,
+        train_rows=len(train_candidates),
+        report_rows=len(report_candidates),
+        report_days=len(days),
+        report_last_day=max((c.day for c in report_candidates), default=""),
+        band=band,
+        top_fraction=top_fraction,
+    )
+
+    if channel == "filing":
+        result.notes.append(
+            "The filings channel's events come from the SEC's own item codes, not from the "
+            "language model. What this table measures is a statistical model over event "
+            "types — it is **not** a measurement of the extraction."
+        )
+    else:
+        result.notes.append(
+            "The news channel is where the language model sits. Its corpus is six weeks "
+            "old, so its train window is far too small to fit anything and its report "
+            "window holds too few picks to compare anything. The window is re-cut as the "
+            "corpus grows."
+        )
+    result.notes.append(
+        "The picks are not independent — the same company files again next week and the "
+        "market moves in runs — so the bootstrap interval and the permutation p-value "
+        "are both, if anything, too confident."
+    )
+
+    # --- fit on the train window ------------------------------------------
+    best_l2 = None
+    best_objective = float("nan")
+    best_ranker = None
+    if len(train_candidates) < MIN_TRAIN_ROWS:
+        result.notes.append(
+            f"The train window holds only {len(train_candidates)} measurable events, "
+            f"below the {MIN_TRAIN_ROWS} needed to fit anything. Nothing was fitted, so "
+            "there is no learned system in this table — only the fixed score and the "
+            "baselines."
+        )
+    else:
+        for l2 in l2_grid:
+            ranker = _fit(train_candidates, l2, band)
+            objective = _objective(train_candidates, ranker, top_fraction)
+            if best_ranker is None or (
+                not math.isnan(objective) and objective > best_objective
+            ):
+                best_l2, best_objective, best_ranker = l2, objective, ranker
+            if progress:
+                progress(f"  l2={l2}: train objective {mean_bps([objective]):.1f} bps")
+
+        result.l2 = float(best_l2 if best_l2 is not None else l2_grid[0])
+        result.train_objective_bps = mean_bps([best_objective])
+
+    if best_ranker is None and len(train_candidates) >= MIN_TRAIN_ROWS:
+        result.notes.append(
+            "The train window has no measurable events, so nothing could be fitted."
+        )
+        return result
+
+    # --- report on the report window --------------------------------------
+    trading_days = set(days)
+    fixed = FixedRanker()
+    fixed_selection = select(report_candidates, fixed, top_fraction=top_fraction)
+    result.systems.append(
+        SystemResult(
+            "SYS-FIXED",
+            "Fixed priority score (nothing fitted)",
+            "system",
+            evaluate(
+                fixed_selection,
+                report_candidates,
+                days,
+                name="SYS-FIXED",
+                band=band,
+                trading_days=trading_days,
+            ),
+        )
+    )
+
+    if best_ranker is not None:
+        learned_selection = select(report_candidates, best_ranker, top_fraction=top_fraction)
+        result.systems.append(
+            SystemResult(
+                "SYS-LEARNED",
+                f"Learned ranker (L2={result.l2:g}, fitted on the train window)",
+                "system",
+                evaluate(
+                    learned_selection,
+                    report_candidates,
+                    days,
+                    name="SYS-LEARNED",
+                    band=band,
+                    trading_days=trading_days,
+                ),
+            )
+        )
+
+        result.permutation = {
+            "SYS-FIXED": permutation_test(
+                fixed_selection,
+                report_candidates,
+                observed=result.by_name("SYS-FIXED").metrics.mean_excess_bps / 10_000.0,
+                seed=seed,
+            ),
+            "SYS-LEARNED": permutation_test(
+                learned_selection,
+                report_candidates,
+                observed=result.by_name("SYS-LEARNED").metrics.mean_excess_bps / 10_000.0,
+                seed=seed,
+            ),
+        }
+    else:
+        result.permutation = {
+            "SYS-FIXED": permutation_test(
+                fixed_selection,
+                report_candidates,
+                observed=result.by_name("SYS-FIXED").metrics.mean_excess_bps / 10_000.0,
+                seed=seed,
+            )
+        }
+
+    # --- the baselines -----------------------------------------------------
+    if channel == "news":
+        sentiments = baselines.sentiment_by_day(mentions)
+        pool = baselines.build_pool(
+            mentions,
+            lookup,
+            horizon=horizon,
+            start=report_start,
+            end=report_end,
+            sentiments=sentiments,
+        )
+    else:
+        pool = baselines.filing_pool(
+            store, horizon=horizon, start=report_start, end=report_end
+        )
+
+    pool_candidates = [
+        candidate
+        for rows in pool.values()
+        for candidate in baselines.as_candidates(rows)
+    ]
+
+    b0_runs = []
+    for draw in baselines.b0_random(pool, draws=draws, seed=seed):
+        picks = [candidate for rows in draw.values() for candidate in rows]
+        b0_runs.append(
+            evaluate(
+                {day: rows for day, rows in draw.items()},
+                picks,
+                days,
+                name="B0",
+                band=band,
+                trading_days=trading_days,
+            )
+        )
+    result.systems.append(
+        SystemResult(
+            "B0",
+            f"Random name from the ones mentioned (average of {draws} draws)",
+            "baseline",
+            _average_metrics("B0", b0_runs),
+        )
+    )
+
+    b1_selection = baselines.b1_mentioned(pool)
+    b1_candidates = [
+        candidate
+        for rows in b1_selection.values()
+        for candidate in baselines.as_candidates(rows)
+    ]
+    result.systems.append(
+        SystemResult(
+            "B1",
+            "Equal-weight basket of every name mentioned",
+            "baseline",
+            evaluate(
+                b1_selection,
+                b1_candidates,
+                days,
+                name="B1",
+                band=band,
+                trading_days=trading_days,
+            ),
+        )
+    )
+
+    if channel == "news":
+        b2_selection = baselines.b2_sentiment(pool, top_fraction=top_fraction)
+        b2_candidates = [
+            candidate
+            for rows in b2_selection.values()
+            for candidate in baselines.as_candidates(rows)
+        ]
+        result.systems.append(
+            SystemResult(
+                "B2",
+                "VADER sentiment, top decile of the day's headlines",
+                "baseline",
+                evaluate(
+                b2_selection,
+                b2_candidates,
+                days,
+                name="B2",
+                band=band,
+                trading_days=trading_days,
+            ),
+            )
+        )
+
+    b3 = baselines.b3_index(lookup, days, horizon=horizon, band=band)
+    b3_rets = [pick.ret for pick in b3["picks"]]
+    b3_hits = sum(1 for value in b3_rets if value > band)
+    result.systems.append(
+        SystemResult(
+            "B3",
+            "Buy and hold the index over the same window",
+            "baseline",
+            Metrics(
+                name="B3",
+                picks=len(b3_rets),
+                days=len(days),
+                days_with_picks=len(b3_rets),
+                hit_rate=(b3_hits / len(b3_rets)) if b3_rets else float("nan"),
+                mean_excess_bps=0.0,
+                ci_low_bps=0.0,
+                ci_high_bps=0.0,
+                coverage=1.0 if b3_rets else float("nan"),
+                turnover=0.0,
+                extras={
+                    "index_mean_return_bps": mean_bps(b3_rets),
+                    "index_up_days": b3_hits,
+                    "pool_names": len(pool_candidates),
+                },
+            ),
+        )
+    )
+
+    return result

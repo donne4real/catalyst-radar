@@ -1,0 +1,277 @@
+"""The results, written down.
+
+The wording is deliberately flat. A number that beats a baseline is reported
+as a number that beats a baseline; a number that does not is reported as one
+that does not. There is no paragraph of interpretation that a reader cannot
+check against the table above it.
+"""
+from __future__ import annotations
+
+import math
+
+from .runner import EvaluationResult
+
+
+def _number(value: float, digits: int = 1, suffix: str = "") -> str:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "—"
+    return f"{value:,.{digits}f}{suffix}"
+
+
+def _percent(value: float) -> str:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "—"
+    return f"{value * 100:.1f}%"
+
+
+def _interval(low: float, high: float) -> str:
+    if math.isnan(low) or math.isnan(high):
+        return "—"
+    return f"[{low:,.1f}, {high:,.1f}]"
+
+
+def _verdict(result: EvaluationResult) -> list[str]:
+    """Factual comparisons between the systems and the baselines."""
+    lines: list[str] = []
+    learned = result.by_name("SYS-LEARNED")
+    fixed = result.by_name("SYS-FIXED")
+    primary = learned or fixed
+    if primary is None:
+        return ["Nothing was measured, so there is nothing to compare."]
+
+    def excess(name: str) -> float:
+        system = result.by_name(name)
+        if system is None:
+            return float("nan")
+        return system.metrics.mean_excess_bps
+
+    primary_excess = primary.metrics.mean_excess_bps
+    for name in ("B1", "B2", "B3"):
+        baseline = result.by_name(name)
+        if baseline is None:
+            continue
+        base = excess(name)
+        if math.isnan(base) or math.isnan(primary_excess):
+            continue
+        gap = primary_excess - base
+        verdict = "ahead of" if gap > 0 else ("behind" if gap < 0 else "level with")
+        lines.append(
+            f"{primary.name} is **{verdict}** {name} by {abs(gap):,.1f} bps "
+            f"({primary_excess:,.1f} vs {base:,.1f})."
+        )
+
+    if learned is not None and fixed is not None:
+        gap = learned.metrics.mean_excess_bps - fixed.metrics.mean_excess_bps
+        verdict = "ahead of" if gap > 0 else ("behind" if gap < 0 else "level with")
+        lines.append(
+            f"Fitting the ranker on the train window left it **{verdict}** the "
+            f"unfitted fixed score by {abs(gap):,.1f} bps."
+        )
+
+    metrics = primary.metrics
+    if not math.isnan(metrics.ci_low_bps) and not math.isnan(metrics.ci_high_bps):
+        if metrics.ci_low_bps <= 0 <= metrics.ci_high_bps:
+            lines.append(
+                f"The 95% interval on {primary.name}'s excess return is "
+                f"[{metrics.ci_low_bps:,.1f}, {metrics.ci_high_bps:,.1f}] bps and includes "
+                "zero, so the gap between the systems is not established by this window."
+            )
+        else:
+            lines.append(
+                f"The 95% interval on {primary.name}'s excess return is "
+                f"[{metrics.ci_low_bps:,.1f}, {metrics.ci_high_bps:,.1f}] bps and does not "
+                "include zero."
+            )
+
+    permutation = result.permutation.get(primary.name) or {}
+    p_value = permutation.get("p_value")
+    if p_value is not None and not math.isnan(p_value):
+        if p_value < 0.05:
+            lines.append(
+                f"The permutation test puts {primary.name}'s result at p = {p_value:.3f}, "
+                "so it is unlikely to be luck."
+            )
+        else:
+            lines.append(
+                f"The permutation test puts {primary.name}'s result at p = {p_value:.3f} — "
+                "which is what a ranking with no edge looks like."
+            )
+
+    if primary.metrics.picks < 20:
+        lines.append(
+            f"**{primary.name} made {primary.metrics.picks} picks in this window.** A "
+            "comparison at that size is not a measurement — it is a placeholder until the "
+            "corpus grows, and no conclusion should be drawn from it either way."
+        )
+    return lines
+
+
+def render(result: EvaluationResult, title_level: int = 1) -> str:
+    """The results as markdown."""
+    split = result.split
+    lines: list[str] = []
+    add = lines.append
+
+    channel_label = "news" if result.channel == "news" else "SEC filings"
+    marker = "#" * title_level
+    add(f"{marker} Catalyst Radar — evaluation: {channel_label}, {result.horizon}-day horizon")
+    add("")
+    add(
+        f"_Train window {split.train_start} → {split.train_end} · "
+        f"report window {split.report_start} → {split.report_end}_"
+    )
+    add("")
+    add(split.rationale)
+    add("")
+    add(
+        f"**{result.report_rows:,}** measurable events in the report window across "
+        f"**{result.report_days:,}** trading days"
+        + (f", up to {result.report_last_day}." if result.report_last_day else ".")
+        + f" **{result.train_rows:,}** measurable events in the train window. "
+        f"Top decile selected each day. Noise band {result.band * 100:.1f}%."
+    )
+    add("")
+
+    add("## The systems")
+    add("")
+    add(
+        "| | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | "
+        "95% interval | IC | Coverage | Turnover |"
+    )
+    add("|---|---|---|---|---|---|---|---|---|---|")
+    for system in result.systems:
+        metrics = system.metrics
+        directional = (
+            f"{_percent(metrics.directional_hit_rate)} ({metrics.directional_calls})"
+            if metrics.directional_calls
+            else "—"
+        )
+        add(
+            f"| {system.name} | {system.label} | {metrics.picks:,} | "
+            f"{_percent(metrics.hit_rate)} | {directional} | "
+            f"{_number(metrics.mean_excess_bps)} | "
+            f"{_interval(metrics.ci_low_bps, metrics.ci_high_bps)} | "
+            f"{_number(metrics.ic, 3)} | {_percent(metrics.coverage)} | "
+            f"{_percent(metrics.turnover)} |"
+        )
+    add("")
+    add(
+        "*Hit rate* is the share of picks that beat the index by more than the noise band; "
+        "a move inside the band counts as a miss. *Direction hit rate* is over the events "
+        "where the system made a direction call — the fixed score calls from the "
+        "extractor's direction, the learned one from its fitted probability — and the "
+        "figure in brackets is how many calls it made. *Excess* is against the index over "
+        "the same days. *IC* is the rank correlation between the score and the realised "
+        "excess return. *Coverage* is the share of trading days on which the system "
+        "produced a pick. *Turnover* is how much of the basket changed from one day to the "
+        "next."
+    )
+    add("")
+
+    add("## What the comparison says")
+    add("")
+    for line in _verdict(result):
+        add(f"- {line}")
+    add("")
+
+    if result.permutation:
+        add("## The permutation test")
+        add("")
+        add(
+            "The picks are fixed — they come from the scores, which do not depend on the "
+            "returns — and the returns are shuffled across every candidate in the window "
+            "and then handed back to the picks. Under the null that the ranking carries "
+            "no information, the selected names are no better than any other names, and "
+            "the observed result is drawn from the same distribution as every shuffle."
+        )
+        add("")
+        add("| System | p-value | Null mean (bps) | Draws |")
+        add("|---|---|---|---|")
+        for name, values in result.permutation.items():
+            add(
+                f"| {name} | {_number(values.get('p_value', float('nan')), 3)} | "
+                f"{_number(values.get('null_mean_bps'))} | {values.get('draws', 0):,} |"
+            )
+        add("")
+
+    add("## How the ranker was fitted")
+    add("")
+    if result.by_name("SYS-LEARNED") is None:
+        add(
+            "Nothing was fitted: the train window does not hold enough measurable events "
+            "to fit a ranker honestly. The table above therefore holds the unfitted "
+            "fixed score and the baselines only."
+        )
+    else:
+        add(
+            f"- Regularisation strength chosen on the **train window** from "
+            f"{', '.join(str(value) for value in result.l2_grid)}; L2 = {result.l2:g}."
+        )
+        add(
+            f"- The train-window objective at that setting was "
+            f"{_number(result.train_objective_bps)} bps — the gap between this and the "
+            "report-window number is the size of the fitting."
+        )
+    add(
+        "- The report window was never used to fit anything, to choose a hyper-parameter, "
+        "or to choose a system."
+    )
+    add("")
+
+    if result.notes:
+        add("## Notes")
+        add("")
+        for note in result.notes:
+            add(f"- {note}")
+        add("")
+
+    add("---")
+    add("")
+    add("_Not investment advice. These are measured event studies, not recommendations._")
+    return "\n".join(lines) + "\n"
+
+
+def render_all(results: list[EvaluationResult]) -> str:
+    """Every channel's evaluation in one document."""
+    lines: list[str] = []
+    add = lines.append
+
+    add("# Catalyst Radar — evaluation")
+    add("")
+    add(
+        "The ranking, measured against four baselines on a window it was not fitted on. "
+        "Every number below comes from the harness in `src/catalyst_radar/eval/`, and the "
+        "harness is checked against a market with a planted edge: on synthetic data where "
+        "one candidate a day genuinely is more likely to rise, the same code recovers the "
+        "edge (hit rate and a significant permutation p-value), and on synthetic data "
+        "without one it reports a null. A null here is therefore a finding, not a broken "
+        "measurement."
+    )
+    add("")
+
+    add("| Channel | Horizon | Window | Picks | Hit rate | Mean excess (bps) | 95% interval | p-value |")
+    add("|---|---|---|---|---|---|---|---|")
+    for result in results:
+        learned = result.by_name("SYS-LEARNED") or result.by_name("SYS-FIXED")
+        if learned is None:
+            continue
+        metrics = learned.metrics
+        permutation = result.permutation.get(learned.name) or {}
+        add(
+            f"| {result.channel} | {result.horizon}d | "
+            f"{result.split.report_start} → {result.split.report_end} | "
+            f"{metrics.picks:,} | {_percent(metrics.hit_rate)} | "
+            f"{_number(metrics.mean_excess_bps)} | "
+            f"{_interval(metrics.ci_low_bps, metrics.ci_high_bps)} | "
+            f"{_number(permutation.get('p_value', float('nan')), 3)} |"
+        )
+    add("")
+
+    for result in results:
+        body = render(result, title_level=2).rstrip()
+        add("---")
+        add("")
+        add(body)
+        add("")
+
+    return "\n".join(lines) + "\n"
