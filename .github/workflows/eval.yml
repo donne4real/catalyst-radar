@@ -1,0 +1,74 @@
+name: Weekly evaluation
+
+# The evaluation is re-cut as the corpus grows: the news channel's split
+# moves forward a month at a time, and the filings channel's report window
+# grows a day at a time. Running it weekly keeps `results.md` a claim about
+# the corpus as it stands rather than a frozen number from the day it was
+# written — and it means the published result can be reproduced from the
+# repository alone, by anyone, without this laptop.
+on:
+  schedule:
+    # Monday 07:23 UTC. Off the hour on purpose, and off the daily
+    # collection's slot so the two do not fight over the same repository.
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    name: Measure the ranking against the baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Restore the corpus and the records
+        run: |
+          python -m catalyst_radar corpus import
+          python -m catalyst_radar extractions import
+          python -m catalyst_radar returns import
+
+      - name: Pull the filing history
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        # The filings channel carries the evaluation because it is the one
+        # with the history, so the history has to be in the store before the
+        # harness runs. The daily job only pulls the recent shards; this one
+        # pulls all of them.
+        run: python -m catalyst_radar collect --skip-gdelt --skip-google-news
+
+      - name: Fetch the full price history
+        run: python -m catalyst_radar prices fetch --all
+
+      - name: Measure the ranking against the baselines
+        run: python -m catalyst_radar eval --channel both --horizon 1,5 --out results.md
+
+      - name: Commit the results
+        run: |
+          git config user.name "catalyst-radar-bot"
+          git config user.email "catalyst-radar-bot@users.noreply.github.com"
+          git add results.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "results: re-measure the ranking on $(date -u +%Y-%m-%d)"
+            git push
+          fi
