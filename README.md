@@ -236,7 +236,9 @@ broken measurement.
 measurable news events in the report window where the model made a call, the direction it called was
 right 40% of the time. With a sample that size the interval runs from roughly 29% to 52%, so this
 is not evidence of anything — it is a number to watch as the corpus grows, published now because
-publishing it later would look like cherry-picking.
+publishing it later would look like cherry-picking. (It is lower than the 46.6% above because this
+one measures the excess **over the index** with the noise band, which is the harder test: a stock
+can rise and still fail to beat the market.)
 
 Reproduce it yourself:
 
