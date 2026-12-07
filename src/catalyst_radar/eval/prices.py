@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from bisect import bisect_right
 
 
 def _shift(day: str, days: int) -> str:
@@ -80,12 +81,10 @@ class PriceLookup:
         if not self.calendar:
             return None
         if rule == "same":
-            candidates = [i for i, d in enumerate(self.calendar) if d <= day]
-            return candidates[-1] if candidates else None
-        for position, calendar_day in enumerate(self.calendar):
-            if calendar_day > day:
-                return position
-        return None
+            index = bisect_right(self.calendar, day) - 1
+            return index if index >= 0 else None
+        index = bisect_right(self.calendar, day)
+        return index if index < len(self.calendar) else None
 
     def forward(self, ticker: str, day: str, horizon: int, rule: str = "next") -> ForwardMove | None:
         """The move from the entry close to the close `horizon` days later."""

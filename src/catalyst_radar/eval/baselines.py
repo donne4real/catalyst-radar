@@ -18,7 +18,7 @@ number, not a baseline.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
 from ..join import CLOSE_HOUR
@@ -210,9 +210,14 @@ def b2_sentiment(
         keep = max(1, math.ceil(top_fraction * len(ranked)))
         picked = []
         for pick in ranked[:keep]:
-            pick.score = pick.sentiment
-            pick.predicted_sign = 1 if pick.sentiment > 0 else 0
-            picked.append(pick)
+            # A copy, not the pool's own object: the pool is shared with the
+            # other baselines, and this one has its own score.
+            scored = replace(
+                pick,
+                score=pick.sentiment,
+                predicted_sign=1 if pick.sentiment > 0 else 0,
+            )
+            picked.append(scored)
         selection[day] = picked
     return selection
 
