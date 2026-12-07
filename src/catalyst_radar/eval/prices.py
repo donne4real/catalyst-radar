@@ -12,8 +12,11 @@ neither side is advantaged by the rule.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from bisect import bisect_right
+from zoneinfo import ZoneInfo
+
+MARKET_TZ = ZoneInfo("America/New_York")
 
 
 def _shift(day: str, days: int) -> str:
@@ -60,6 +63,14 @@ class PriceLookup:
             bar for bar in store.price_bars(benchmark, calendar_start, calendar_end)
             if bar.close is not None
         ]
+        # Today's session is unfinished: the price source publishes the day's
+        # bar as the session runs, so measuring an exit against it would make
+        # the result depend on what time you happened to run. The event join
+        # excludes it, and the baselines have to exclude it too — otherwise a
+        # baseline could be measured on a day the system's own events cannot
+        # be measured on.
+        today = datetime.now(MARKET_TZ).strftime("%Y-%m-%d")
+        benchmark_bars = [bar for bar in benchmark_bars if bar.date < today]
         self.calendar = [bar.date for bar in benchmark_bars]
         self.closes: dict[str, dict[str, float]] = {
             benchmark: {bar.date: bar.close for bar in benchmark_bars}
@@ -71,7 +82,7 @@ class PriceLookup:
                 continue
             bars = [
                 bar for bar in store.price_bars(ticker, calendar_start, calendar_end)
-                if bar.close is not None
+                if bar.close is not None and bar.date < today
             ]
             if bars:
                 self.closes[ticker] = {bar.date: bar.close for bar in bars}

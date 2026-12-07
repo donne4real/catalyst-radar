@@ -17,17 +17,17 @@ _Train window 2004-01-01 → 2019-12-31 · report window 2020-01-01 → 2026-12-
 
 Sixteen years of tuning, seven years of reporting. The report window covers the pandemic, the 2022 drawdown and the rate shock, so the number is not read off a quiet market.
 
-**5,691** measurable events in the report window across **1,742** trading days, up to 2026-12-02. **12,147** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**5,691** measurable events in the report window across **1,741** trading days, up to 2026-12-02. **12,147** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 1,609 | 40.3% | — | -2.3 | [-12.1, 7.4] | -0.035 | 88.7% | 99.1% |
-| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 1,609 | 41.6% | 43.1% (5691) | 6.0 | [-3.0, 15.4] | 0.029 | 88.7% | 98.8% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 1,551 | 41.4% | — | 1.1 | [-8.9, 11.2] | — | 88.7% | 99.2% |
-| B1 | Equal-weight basket of every name mentioned | 5,691 | 41.3% | — | 2.1 | [-3.0, 7.5] | — | 88.7% | 98.7% |
-| B3 | Buy and hold the index over the same window | 1,740 | 39.5% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 1,609 | 40.3% | — | -2.3 | [-12.1, 7.4] | -0.035 | 88.8% | 99.1% |
+| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 1,609 | 41.6% | 43.1% (5691) | 6.0 | [-3.0, 15.4] | 0.029 | 88.8% | 98.8% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 1,551 | 41.4% | — | 1.1 | [-8.9, 11.2] | — | 88.8% | 99.2% |
+| B1 | Equal-weight basket of every name mentioned | 5,691 | 41.3% | — | 2.1 | [-3.0, 7.5] | — | 88.8% | 98.7% |
+| B3 | Buy and hold the index over the same window | 1,739 | 39.6% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
@@ -71,17 +71,17 @@ _Train window 2004-01-01 → 2019-12-31 · report window 2020-01-01 → 2026-12-
 
 Sixteen years of tuning, seven years of reporting. The report window covers the pandemic, the 2022 drawdown and the rate shock, so the number is not read off a quiet market.
 
-**5,688** measurable events in the report window across **1,742** trading days, up to 2026-11-25. **12,147** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**5,688** measurable events in the report window across **1,741** trading days, up to 2026-11-25. **12,147** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 1,607 | 43.6% | — | 9.6 | [-11.2, 30.6] | -0.015 | 88.6% | 99.1% |
-| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 1,607 | 44.9% | 46.9% (5688) | 24.3 | [2.9, 45.2] | 0.026 | 88.6% | 99.0% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 1,549 | 44.2% | — | 13.7 | [-7.9, 35.2] | — | 88.6% | 99.2% |
-| B1 | Equal-weight basket of every name mentioned | 5,688 | 44.3% | — | 14.2 | [3.2, 25.9] | — | 88.6% | 98.7% |
-| B3 | Buy and hold the index over the same window | 1,736 | 53.0% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 1,607 | 43.6% | — | 9.6 | [-11.2, 30.6] | -0.015 | 88.7% | 99.1% |
+| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 1,607 | 44.9% | 46.9% (5688) | 24.3 | [2.9, 45.2] | 0.026 | 88.7% | 99.0% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 1,549 | 44.2% | — | 13.7 | [-7.9, 35.2] | — | 88.7% | 99.2% |
+| B1 | Equal-weight basket of every name mentioned | 5,688 | 44.3% | — | 14.2 | [3.2, 25.9] | — | 88.7% | 98.7% |
+| B3 | Buy and hold the index over the same window | 1,735 | 53.0% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
@@ -125,24 +125,24 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. Six weeks of corpus is the most a month boundary can honestly carry; the window is frozen and re-cut as the corpus grows.
 
-**87** measurable events in the report window across **5** trading days, up to 2026-12-03. **32** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**87** measurable events in the report window across **4** trading days, up to 2026-12-03. **32** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 3 | 0.0% | 40.0% (70) | -213.0 | [-518.0, -36.0] | 0.106 | 60.0% | 50.0% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 6 | 53.2% | — | 6.3 | [-206.9, 200.4] | — | 80.0% | 96.4% |
-| B1 | Equal-weight basket of every name mentioned | 194 | 59.8% | — | 4.8 | [-39.7, 46.1] | — | 80.0% | 51.9% |
-| B2 | VADER sentiment, top decile of the day's headlines | 22 | 72.7% | 52.5% (158) | 32.1 | [-74.6, 113.8] | 0.039 | 80.0% | 100.0% |
-| B3 | Buy and hold the index over the same window | 3 | 0.0% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 3 | 0.0% | 40.0% (70) | -213.0 | [-518.0, -36.0] | 0.106 | 75.0% | 50.0% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 3 | 46.5% | — | 59.1 | [-198.5, 326.0] | — | 75.0% | 94.8% |
+| B1 | Equal-weight basket of every name mentioned | 39 | 48.7% | — | 76.8 | [-24.9, 181.4] | — | 75.0% | 47.5% |
+| B2 | VADER sentiment, top decile of the day's headlines | 5 | 60.0% | 53.3% (30) | 84.3 | [-55.1, 222.1] | 0.032 | 75.0% | 100.0% |
+| B3 | Buy and hold the index over the same window | 2 | 0.0% | — | 0.0 | [0.0, 0.0] | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
 ## What the comparison says
 
-- SYS-FIXED is **behind** B1 by 217.8 bps (-213.0 vs 4.8).
-- SYS-FIXED is **behind** B2 by 245.1 bps (-213.0 vs 32.1).
+- SYS-FIXED is **behind** B1 by 289.8 bps (-213.0 vs 76.8).
+- SYS-FIXED is **behind** B2 by 297.3 bps (-213.0 vs 84.3).
 - SYS-FIXED is **behind** B3 by 213.0 bps (-213.0 vs 0.0).
 - The 95% interval on SYS-FIXED's excess return is [-518.0, -36.0] bps and does not include zero.
 - The permutation test puts SYS-FIXED's result at p = 0.177 — which is what a ranking with no edge looks like.
@@ -179,7 +179,7 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. Six weeks of corpus is the most a month boundary can honestly carry; the window is frozen and re-cut as the corpus grows.
 
-**0** measurable events in the report window across **5** trading days. **22** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**0** measurable events in the report window across **4** trading days. **22** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
