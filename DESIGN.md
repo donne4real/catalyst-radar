@@ -477,6 +477,42 @@ Whatever the outcome, it goes in the README — including the case where SYS-A d
 The Aso Oke precedent (a fine-tune that failed its pre-registered gate, published as a field
 report) is the credibility pattern this project should match.
 
+### What the first measurement says (7 Dec 2026)
+
+The price join went live and the event channel was measured for the first time. **The headline
+number is a null result, and it is the right first result.**
+
+**The filings channel.** The SEC's item codes start in **2004** — earlier 8-Ks carry no items, so
+the window is 22 years, not 32. Material filings (`earnings`, `mna`, `management`, `regulatory`),
+1-day horizon, entry at the close of the next trading day after the filing:
+
+| Event type | n | Mean move | Excess over SPY | Beat SPY |
+|---|---:|---:|---:|---:|
+| earnings | 8,553 | **+2.8 bps** | −1.3 bps | 48.2% |
+| management | 6,195 | +7.2 bps | +4.6 bps | 49.7% |
+| mna | 2,823 | +5.9 bps | +0.3 bps | 49.2% |
+| regulatory | 356 | −4.3 bps | −7.0 bps | 48.0% |
+
+**No event type carries a directional edge.** A share of these filings beating the index, at
+48–50%, is a coin flip.
+
+**But the market does move.** 82% of these filings were followed by a move larger than the 0.3%
+noise band — a median absolute move of ~1%. The dispersion is enormous; the *average* is not
+predictable. And that is close to mechanical: good news and bad news of the same type cancel out,
+so an event *type* on its own cannot carry direction. This is exactly why the project's value has
+to come from the extraction — which reads the direction out of the text — and then from the
+*ranking*, measured against the baselines on a held-out window. That is M6/M7, and it is not done.
+
+**The news channel.** 359 events flagged so far, of which **121 are measurable** — the rest need
+the market to close on the days they point at. On that small sample the directional hit rate is
+**48/103 = 46.6%**, below a coin flip. That is reported rather than buried: the sample is days
+old and far too small to mean anything, but it is also not evidence of an edge.
+
+**What this does not say.** None of these numbers are the system's performance. They are the
+event channel measured on its own, with no ranking, no train/report split and no baselines. The
+project's claim is not "events move stocks" — it is "this pipeline's ranking beats B0–B3 on a
+window it was not tuned on". That measurement does not exist yet.
+
 ---
 
 ## 10. Build order — 12–14 sessions at ≤3 hrs/wk
@@ -489,7 +525,7 @@ report) is the credibility pattern this project should match.
 |---|---|---|---|
 | M0 | Repo skeleton, LICENSE, settings, versioned S&P 100 snapshot | 1 | ✅ **Done** — 101 securities, as-of 2026-12-05, snapshot archived |
 | M1 | EDGAR ingestion → SQLite. No LLM. 8-K events only. | 1 | ✅ **Done** — 35,982 filings, 100 companies, 1994-01-10 → 2026-12-04 |
-| M2 | Price join + forward-return builder | 1 | ⬜ Not started |
+| M2 | Price join + forward-return builder | 1 | ✅ **Done** — 103 tickers, 1,026,850 daily bars (1970 → 2026-12-07), keyless Yahoo chart API; the first measurement is in §9 |
 | M3 | News ingestion + dedupe + headline extraction | 2 | ◐ **Ingest done** — two sources, dedupe built and measured; the extraction half is M4 |
 | M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ✅ **Done** — schema, prompts, guards, Gemini client, runner, CLI, 119 tests |
 | M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **Written, not exercised** — `hf-local` and `hf-zero` providers exist; neither has run against a live endpoint, and the A/B report is not written |
@@ -644,3 +680,4 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | **Provider decided:** Google AI Studio free tier for extractor A (200 req/min, 10,000 req/day, no card). Extractor B's model and endpoint are still open. |
 | 5 Dec 2026 | **First live extraction run.** The Gemini key arrived (saved outside the repo, then set as the `GEMINI_API_KEY` repo secret via stdin, never in argv). 30 real headlines: 30 requests, 0 errors, 0 unparseable replies, 8 events flagged, **0 guard rejections, 0 fabricated quotations**. The live run found three real bugs, now fixed and covered by tests: `maxOutputTokens` counts the model's *thinking* tokens (397 of them on one headline) and a 500-token cap truncated the answer mid-JSON; `null` for a `str` field failed Pydantic validation because the validators ran after type checking; and the anti-echo rule wrongly rejected the model's whole-headline quotations (22 of 30 replies), which are honest — a whole-source quotation now passes and is counted instead. |
 | 5 Dec 2026 | **Incremental extraction persistence.** The extraction row is keyed by `(source key, extractor)` — `title_hash` for news, accession number for filings — because row ids differ between the local store and a fresh checkout. `corpus/extractions.jsonl` holds the record; `catalyst-radar extractions export\|import` reads and writes it; the daily job restores it before extracting, so a headline that has been read is never offered again. Verified on a store rebuilt from the two files alone: 933 headlines and 50 rows restored, **0 orphans**, **0** already-read headlines offered again, a full rerun **0 requests**, one new headline **1 request**, the next rerun **0 requests**, the file grew by exactly 1 row. Without this the daily job would ask for ~900 requests × every day of history against a 10,000-request daily ceiling. 125 tests pass. |
+| 7 Dec 2026 | **The price join (M2), and the project's first measurement.** Prices come from the Yahoo chart API — keyless, no account, one request per ticker returns the whole history (103 tickers, 1,026,850 daily bars, 1970 → 2026-12-07). The entry rule is chosen from the publication timestamp: news before 16:00 ET is tradable at that day's close, later news at the next trading day's close, filings at the next trading day's close. Today's unfinished session is excluded from every measurement. **The first result is a null one, published as such: across 17,838 material SEC filings (the item codes start in 2004, so 22 years), no event type beats the index — earnings +2.8 bps mean / −1.3 bps excess / 48.2% beat SPY, management +7.2 / +4.6 / 49.7%, mna +5.9 / +0.3 / 49.2%, regulatory −4.3 / −7.0 / 48.0%. 82% of filings were still followed by a move beyond the 0.3% noise band, so the market moves a lot; the direction just is not predictable from the event type, which is close to mechanical (good and bad news of the same type cancel) and is exactly why the ranking has to be measured against the baselines on a held-out window — M6/M7, not done. The news channel has 121 measurable events so far and a 46.6% directional hit rate, reported rather than buried. The daily job now fetches a price window that follows the corpus, measures what the flagged stocks did, and commits `corpus/returns.jsonl`. |

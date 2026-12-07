@@ -50,6 +50,7 @@ universe_file: "config/universe.txt"
 # from these two files; the files are what the daily job commits.
 corpus_file: "corpus/headlines.jsonl"
 extractions_file: "corpus/extractions.jsonl"
+returns_file: "corpus/returns.jsonl"
 
 storage:
   db_path: "data/catalyst.sqlite"

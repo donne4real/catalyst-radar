@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from .config import load_settings, load_universe, universe_as_of
@@ -99,6 +100,49 @@ def build_parser() -> argparse.ArgumentParser:
     extractions_import.add_argument(
         "--path", type=Path, default=None,
         help="Extraction file. Defaults to corpus/extractions.jsonl.")
+
+    prices = sub.add_parser("prices", help="Daily price bars and the forward-return join.")
+    prices_sub = prices.add_subparsers(dest="prices_command", required=True)
+    fetch = prices_sub.add_parser("fetch", help="Fetch and store daily bars.")
+    fetch.add_argument("--ticker", action="append", dest="tickers", default=None,
+                       help="A ticker to fetch. Repeatable.")
+    fetch.add_argument("--all", action="store_true",
+                       help="Every watchlist ticker, plus the benchmarks.")
+    fetch.add_argument("--limit", type=int, default=None,
+                       help="Only fetch the first N tickers.")
+    fetch.add_argument("--recent", action="store_true",
+                       help="Only the last --days days. The daily job's window.")
+    fetch.add_argument("--days", type=int, default=45,
+                       help="How many days back a --recent fetch reaches.")
+    fetch.add_argument("--auto", action="store_true",
+                       help="Reach back as far as the corpus does, plus a margin. "
+                            "The daily job's window: every event it might "
+                            "measure has to have prices behind it.")
+    show = prices_sub.add_parser("show", help="Show the stored bars for one ticker.")
+    show.add_argument("ticker")
+    show.add_argument("--days", type=int, default=10)
+    join = prices_sub.add_parser(
+        "join", help="Measure what each flagged stock did after its event.")
+    join.add_argument("--channel", default="news", choices=["news", "filing"],
+                      help="news = the extractor's events; filing = the SEC's item codes.")
+    join.add_argument("--extractor", default=None,
+                      help="Limit the join to one extractor.")
+    join.add_argument("--horizons", default="1,5",
+                      help="Trading-day horizons, e.g. 1,5,20.")
+    join.add_argument("--benchmark", default="SPY")
+    join.add_argument("--limit", type=int, default=None)
+    join.add_argument("--json", action="store_true")
+
+    returns = sub.add_parser("returns", help="The durable record of measured returns.")
+    returns_sub = returns.add_subparsers(dest="returns_command", required=True)
+    returns_export = returns_sub.add_parser(
+        "export", help="Append measured returns that are not in the file yet.")
+    returns_export.add_argument("--path", type=Path, default=None,
+                                 help="Returns file. Defaults to corpus/returns.jsonl.")
+    returns_import = returns_sub.add_parser(
+        "import", help="Rebuild the measured returns from the file.")
+    returns_import.add_argument("--path", type=Path, default=None,
+                                 help="Returns file. Defaults to corpus/returns.jsonl.")
 
     sub.add_parser("counts", help="Show what is in the store.")
 
@@ -229,6 +273,117 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\nMost flagged by {args.extractor}:")
                 for row in extraction_tickers(store, args.extractor):
                     print(f"  {row['ticker']:<8} {row['events']}")
+        return 0
+
+    if args.command == "prices":
+        if args.prices_command == "fetch":
+            import requests
+            from .prices import BENCHMARKS, fetch_bars
+
+            if args.all:
+                universe = load_universe(settings.universe_path())
+                tickers = [entry.ticker for entry in universe] + list(BENCHMARKS)
+            else:
+                tickers = args.tickers or []
+            if args.limit:
+                tickers = tickers[: args.limit]
+            if not tickers:
+                print("Give --ticker TICKER (repeatable) or --all.")
+                return 1
+
+            session = requests.Session()
+            written = 0
+            failures: list[str] = []
+            start_date = None
+            if args.auto:
+                from datetime import timedelta
+
+                with Store(settings.db_path()) as store:
+                    row = store.conn.execute(
+                        "SELECT MIN(published_at) FROM articles WHERE published_at IS NOT NULL"
+                    ).fetchone()
+                oldest = (row[0] or "")[:10]
+                if oldest:
+                    start_date = (
+                        datetime.strptime(oldest, "%Y-%m-%d") - timedelta(days=10)
+                    ).strftime("%Y-%m-%d")
+            elif args.recent:
+                from datetime import timedelta
+
+                start_date = (
+                    datetime.now() - timedelta(days=args.days)
+                ).strftime("%Y-%m-%d")
+            with Store(settings.db_path()) as store:
+                for ticker in tickers:
+                    try:
+                        bars = fetch_bars(
+                            ticker, session=session, cache_dir=settings.cache_dir(),
+                            start_date=start_date,
+                        )
+                    except Exception as exc:
+                        failures.append(f"{ticker}: {exc}")
+                        continue
+                    if not bars:
+                        failures.append(f"{ticker}: no bars returned")
+                        continue
+                    written += store.upsert_prices(ticker, bars)
+                    print(f"  {ticker:<8} {len(bars)} bars")
+            print(f"stored {written} bars")
+            for failure in failures:
+                print(f"  FAILED {failure}")
+            return 0 if not failures else 1
+
+        if args.prices_command == "show":
+            with Store(settings.db_path()) as store:
+                first, last = store.price_span(args.ticker)
+                bars = store.price_bars(args.ticker)[-args.days :]
+                if not bars:
+                    print(f"no bars stored for {args.ticker}")
+                    return 1
+                print(f"{args.ticker}: {first} -> {last}")
+                for bar in bars:
+                    print(f"  {bar.date}  close={bar.close}  volume={bar.volume}")
+            return 0
+
+        if args.prices_command == "join":
+            from .join import join_events, join_filings
+
+            horizons = tuple(
+                int(part) for part in args.horizons.split(",") if part.strip()
+            )
+            with Store(settings.db_path()) as store:
+                if args.channel == "filing":
+                    stats = join_filings(
+                        settings, store, horizons=horizons,
+                        benchmark=args.benchmark, limit=args.limit,
+                    )
+                else:
+                    stats = join_events(
+                        settings, store,
+                        extractor=args.extractor, horizons=horizons,
+                        benchmark=args.benchmark, limit=args.limit,
+                    )
+                if args.json:
+                    print(json.dumps(stats.as_dict(), indent=2, default=str))
+                else:
+                    print(f"channel        : {stats.channel}")
+                    print(f"events         : {stats.events}")
+                    print(f"measured       : {stats.measured}")
+                    print(f"no price       : {stats.no_price}")
+                    print(f"unmatched      : {stats.unmatched}")
+                    print(f"no publish date: {stats.missing_publish_time}")
+            return 0
+
+    if args.command == "returns":
+        from .corpus import export_returns, import_returns, returns_path
+
+        path = args.path or returns_path(settings)
+        with Store(settings.db_path()) as store:
+            if args.returns_command == "export":
+                result = export_returns(store, path)
+            else:
+                result = import_returns(store, path)
+        print(json.dumps(result, indent=2, default=str))
         return 0
 
     if args.command == "counts":

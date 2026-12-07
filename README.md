@@ -1,16 +1,16 @@
 # Catalyst Radar
 
-> **Status: the collector and the extraction stage are built and running against the live model;
-> the backtest is not.** As of 5 Dec 2026 the project holds a real corpus — 35,982 SEC filings going
-> back to 1994, and the last day's news headlines for every S&P 100 company — and it now reads those
-> headlines with a language model, checks what the model says against two deterministic rules, and
-> commits the headline record to the repository every day so the history keeps growing.
+> **Status: the collector, the extraction and the price join are built; the backtest is not.**
+> As of 7 Dec 2026 the project holds a real corpus — 35,982 SEC filings going back to 1994, and
+> the last day's news headlines for every S&P 100 company — it reads those headlines with a
+> language model, checks what the model says against two deterministic rules, and measures what
+> the stocks it flagged actually did next.
 >
-> The first live run: 30 real headlines, 30 requests, no errors, no unparseable replies, **8 events
-> flagged, 0 guard rejections, 0 fabricated quotations.**
+> The first measurement is a **null result, published as such**: across 17,838 material SEC
+> filings, no event type beats the index.
 >
-> What is *not* built yet: the price join, the scoring, the backtest harness against the
-> baselines, and the dashboard.
+> What is *not* built yet: the ranking, the backtest harness against the baselines, and the
+> dashboard.
 >
 > The design and every decision behind it are in [`DESIGN.md`](DESIGN.md).
 
@@ -43,9 +43,11 @@ The **collector** and the **extraction stage** are built. The **measurement** is
 | Durable corpus | `corpus/headlines.jsonl` and `corpus/extractions.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
 | Daily collection | GitHub Actions, 06:17 UTC: restore both files → collect → extract the new headlines → export → commit |
 | Incremental extraction | A headline that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new headline costs **1** |
-| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — 30 headlines, 8 events, 0 guard rejections, 0 fabricated quotations |
-| Tests | 120 passing |
-| Price join, scoring, backtest, dashboard | Not built |
+| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — the daily job read 1,234 headlines, flagged 351 events, with 0 guard rejections and 0 fabricated quotations |
+| Price join | 103 tickers, **1,026,850** daily bars, 1970 → 2026-12-07, from a keyless endpoint; the entry is chosen from the publication timestamp |
+| Measured | **35,818** event-returns — what each flagged stock did next, against the index over the same window |
+| Tests | 143 passing |
+| Ranking, backtest harness, dashboard | Not built |
 
 Run it yourself:
 
@@ -55,6 +57,9 @@ catalyst-radar collect        # pull filings and headlines into the store
 catalyst-radar extract        # read the headlines with a model, apply the guards
 catalyst-radar extract-status # what each extractor has produced
 catalyst-radar corpus export  # write new headlines to the durable file
+catalyst-radar prices fetch --all         # the daily price history
+catalyst-radar prices join --channel news # measure what the flagged stocks did
+catalyst-radar returns export # write the measured returns to the durable file
 catalyst-radar report         # render the daily digest
 catalyst-radar counts         # what is in the store
 ```
@@ -130,6 +135,48 @@ in its headline, and every classification is one a reader would agree with.
 
 You can run the same check yourself: `python scripts/verify_extraction.py --limit 5`.
 
+## What the first measurement says
+
+The price join went live and the event channel was measured for the first time. **The result is
+null, and it is the right first result.**
+
+**Across 17,838 material SEC filings — 22 years, because the SEC's item codes start in 2004 — no
+event type beats the index.** One day after the filing, with the entry at the close of the next
+trading day:
+
+| Filing type | How many | Average move | More than the index | Beat the index |
+|---|---:|---:|---:|---:|
+| earnings | 8,553 | +2.8 bps | −1.3 bps | 48.2% |
+| management | 6,195 | +7.2 bps | +4.6 bps | 49.7% |
+| a deal | 2,823 | +5.9 bps | +0.3 bps | 49.2% |
+| regulatory | 356 | −4.3 bps | −7.0 bps | 48.0% |
+
+A share of these filings beating the index, at 48–50%, is a coin flip.
+
+**But the market does move.** 82% of them were followed by a move larger than the 0.3% noise band.
+The moves are big; they are just not predictable *from the type of event*. And that is close to
+mechanical — good news and bad news of the same type cancel out. So the value has to come from
+reading the direction out of the text, and then from the ranking, measured against the baselines on
+a window it was never tuned on. That measurement does not exist yet.
+
+**The news channel** has 359 flagged events so far, of which 121 can be measured (the rest need
+the market to close on the days they point at). On that small sample the directional hit rate is
+**48 of 103 = 46.6%** — below a coin flip. It is reported rather than buried: the sample is days
+old and far too small to mean anything, and it is not evidence of an edge either.
+
+**None of these are the system's performance.** They are the event channel measured on its own, with
+no ranking, no train/report split and no baselines. The project's claim is not "events move
+stocks" — it is "this pipeline's ranking beats the naive baselines on a window it was not tuned
+on".
+
+Reproduce it yourself:
+
+```bash
+catalyst-radar prices fetch --all          # the price history
+catalyst-radar prices join --channel filing --horizons 1,5
+python scripts/summarise_returns.py --channel filing --horizon 1
+```
+
 ## Why the evaluation is the actual product
 
 A news-to-stocks pipeline that just produces a list of tickers is a weekend project. The same
@@ -175,6 +222,8 @@ If the system does not beat the naive baseline, that gets published too.
               │
      score: severity × direction × source weight × coverage
               │
+     prices → join: what did the flagged stock do next, and the index?
+              │
      SQLite → dashboard (Cloudflare Pages) + JSON feed
               │
      eval harness: backtest vs B0–B3, train/report split
@@ -202,6 +251,7 @@ store costs **zero** requests, and one new headline costs exactly one.
 | SEC `data.sec.gov` | Filing history, 8-K item codes, ticker mapping | Needs a `User-Agent` with a contact; under 10 req/s |
 | SEC full-text search | Full text of filings since 2001 | 2001 onward |
 | `company_tickers.json` | Company name → ticker → CIK | Updated periodically, not guaranteed complete |
+| Yahoo chart API | Daily bars: open, high, low, close, volume | **Unofficial and keyless.** One request per ticker returns the whole history; the day's bar is published as the session runs, so an unfinished bar must be excluded from a measurement |
 | yfinance | Daily price bars | Unofficial |
 
 ## What it will not do

@@ -42,6 +42,7 @@ jobs:
         run: |
           python -m catalyst_radar corpus import
           python -m catalyst_radar extractions import
+          python -m catalyst_radar returns import
 
       - name: Collect
         env:
@@ -60,10 +61,17 @@ jobs:
         # cost the day's headlines.
         continue-on-error: true
 
-      - name: Export the corpus and the extraction record
+      - name: Fetch the recent prices
+        run: python -m catalyst_radar prices fetch --all --auto
+
+      - name: Measure what the flagged stocks did
+        run: python -m catalyst_radar prices join --channel news --horizons 1,5
+
+      - name: Export the corpus and the records
         run: |
           python -m catalyst_radar corpus export
           python -m catalyst_radar extractions export
+          python -m catalyst_radar returns export
 
       - name: Commit the corpus
         run: |

@@ -23,7 +23,7 @@ import json
 from pathlib import Path
 
 from .dedupe import significant_tokens, title_hash, token_signature
-from .storage import ExtractionRecord, Store
+from .storage import EventReturn, ExtractionRecord, Store
 
 
 def corpus_path(settings) -> Path:
@@ -36,6 +36,11 @@ def extractions_path(settings) -> Path:
     return settings.root / settings.raw.get(
         "extractions_file", "corpus/extractions.jsonl"
     )
+
+
+def returns_path(settings) -> Path:
+    """Where the measured returns live."""
+    return settings.root / settings.raw.get("returns_file", "corpus/returns.jsonl")
 
 
 def _records_in(path: Path) -> list[dict]:
@@ -259,6 +264,119 @@ def import_extractions(store: Store, path: Path) -> dict:
             skipped += 1
 
     store.conn.commit()
+    return {
+        "path": str(path),
+        "imported": imported,
+        "skipped": skipped,
+        "orphans": orphans,
+    }
+
+
+# ----------------------------------------------------------------- returns
+
+
+def export_returns(store: Store, path: Path) -> dict:
+    """Append every measured return that is not in the file yet.
+
+    Keyed the same way as the extraction record — the headline's `title_hash`
+    or the filing's accession number, plus the extractor and the horizon —
+    because the row id is not stable across stores.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    known = {
+        (record.get("source_key"), record.get("extractor"), record.get("horizon"))
+        for record in _records_in(path)
+    }
+
+    rows = store.conn.execute(
+        "SELECT r.*, a.title_hash AS article_hash, f.accession_number AS accession"
+        " FROM event_returns r"
+        " LEFT JOIN articles a ON a.id = r.source_id AND r.source_kind = 'news'"
+        " LEFT JOIN filings f ON f.id = r.source_id AND r.source_kind = 'filing'"
+    ).fetchall()
+
+    written = 0
+    with path.open("a", encoding="utf-8") as handle:
+        for row in rows:
+            source_key = row["article_hash"] or row["accession"]
+            if not source_key:
+                continue
+            key = (source_key, row["extractor"], row["horizon"])
+            if key in known:
+                continue
+            record = {
+                "source_kind": row["source_kind"],
+                "source_key": source_key,
+                "extractor": row["extractor"],
+                "ticker": row["ticker"],
+                "event_date": row["event_date"],
+                "horizon": row["horizon"],
+                "entry_date": row["entry_date"],
+                "entry_close": row["entry_close"],
+                "exit_date": row["exit_date"],
+                "exit_close": row["exit_close"],
+                "ret": row["ret"],
+                "benchmark": row["benchmark"],
+                "benchmark_ret": row["benchmark_ret"],
+            }
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            known.add(key)
+            written += 1
+
+    return {"path": str(path), "written": written, "total": len(known)}
+
+
+def import_returns(store: Store, path: Path) -> dict:
+    """Rebuild the measured returns from the file."""
+    path = Path(path)
+    records = _records_in(path)
+    if not records:
+        return {"path": str(path), "imported": 0, "skipped": 0, "orphans": 0}
+
+    imported = skipped = orphans = 0
+    for record in records:
+        source_kind = record.get("source_kind") or "news"
+        source_key = record.get("source_key")
+        if not source_key:
+            skipped += 1
+            continue
+
+        if source_kind == "news":
+            source = store.conn.execute(
+                "SELECT id FROM articles WHERE title_hash = ?", (source_key,)
+            ).fetchone()
+        else:
+            source = store.conn.execute(
+                "SELECT id FROM filings WHERE accession_number = ?", (source_key,)
+            ).fetchone()
+        if source is None:
+            orphans += 1
+            continue
+
+        _, is_new = store.upsert_event_return(
+            EventReturn(
+                source_kind=source_kind,
+                source_id=source["id"],
+                extractor=record.get("extractor") or "",
+                event_date=record.get("event_date") or "",
+                horizon=int(record.get("horizon") or 1),
+                ticker=record.get("ticker"),
+                entry_date=record.get("entry_date"),
+                entry_close=record.get("entry_close"),
+                exit_date=record.get("exit_date"),
+                exit_close=record.get("exit_close"),
+                ret=record.get("ret"),
+                benchmark=record.get("benchmark"),
+                benchmark_ret=record.get("benchmark_ret"),
+            )
+        )
+        if is_new:
+            imported += 1
+        else:
+            skipped += 1
+
     return {
         "path": str(path),
         "imported": imported,

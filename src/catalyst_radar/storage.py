@@ -19,6 +19,7 @@ from .dedupe import (
     title_hash,
     token_signature,
 )
+from .prices import PriceBar
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
@@ -95,6 +96,44 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_extractions_source
     ON extractions(source_kind, source_id, extractor);
 CREATE INDEX IF NOT EXISTS idx_extractions_ticker ON extractions(ticker);
 CREATE INDEX IF NOT EXISTS idx_extractions_guard ON extractions(guard_status);
+
+-- Daily bars. One row per ticker per trading day. The table is a working
+-- copy: the bars are re-fetchable from the price source at any time.
+CREATE TABLE IF NOT EXISTS prices (
+    ticker  TEXT NOT NULL,
+    date    TEXT NOT NULL,
+    open    REAL,
+    high    REAL,
+    low     REAL,
+    close   REAL,
+    volume  REAL,
+    PRIMARY KEY (ticker, date)
+);
+CREATE INDEX IF NOT EXISTS idx_prices_date ON prices(date);
+
+-- One row per event per horizon: what the stock did next. This is the
+-- research output, small enough to commit.
+CREATE TABLE IF NOT EXISTS event_returns (
+    id           INTEGER PRIMARY KEY,
+    source_kind  TEXT NOT NULL,
+    source_id    INTEGER NOT NULL,
+    extractor    TEXT NOT NULL,
+    ticker       TEXT,
+    event_date   TEXT NOT NULL,
+    horizon      INTEGER NOT NULL,
+    entry_date   TEXT,
+    entry_close  REAL,
+    exit_date    TEXT,
+    exit_close   REAL,
+    ret          REAL,
+    benchmark    TEXT,
+    benchmark_ret REAL,
+    created_at   TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_event_returns_unique
+    ON event_returns(source_kind, source_id, extractor, horizon);
+CREATE INDEX IF NOT EXISTS idx_event_returns_ticker ON event_returns(ticker);
+CREATE INDEX IF NOT EXISTS idx_event_returns_date ON event_returns(event_date);
 """
 
 def utcnow() -> str:
@@ -150,6 +189,25 @@ class ExtractionRecord:
 # A failed attempt is not an answer. It is kept — the failure rate is worth
 # measuring — but it does not stop the item from being tried again.
 ERROR_STATUSES = ("error", "invalid_json", "invalid_schema")
+
+
+@dataclass
+class EventReturn:
+    """What one stock did after one event."""
+
+    source_kind: str          # "news" or "filing"
+    source_id: int
+    extractor: str
+    event_date: str           # the day the event was published
+    horizon: int              # trading days after the entry
+    ticker: str | None = None
+    entry_date: str | None = None
+    entry_close: float | None = None
+    exit_date: str | None = None
+    exit_close: float | None = None
+    ret: float | None = None
+    benchmark: str | None = None
+    benchmark_ret: float | None = None
 
 
 class Store:
@@ -431,6 +489,119 @@ class Store:
 
     # -------------------------------------------------------------- reads
 
+    def upsert_prices(self, ticker: str, bars) -> int:
+        """Store daily bars for one ticker. Returns the number of rows written."""
+        rows = [
+            (ticker, bar.date, bar.open, bar.high, bar.low, bar.close, bar.volume)
+            for bar in bars
+        ]
+        if not rows:
+            return 0
+        self.conn.executemany(
+            "INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume)"
+            " VALUES (?,?,?,?,?,?,?)",
+            rows,
+        )
+        self.conn.commit()
+        return len(rows)
+
+    def price_bars(self, ticker: str, start: str | None = None,
+                   end: str | None = None) -> list["PriceBar"]:
+        """The stored bars for one ticker, oldest first."""
+        sql = "SELECT date, open, high, low, close, volume FROM prices WHERE ticker = ?"
+        params: list = [ticker]
+        if start:
+            sql += " AND date >= ?"
+            params.append(start)
+        if end:
+            sql += " AND date <= ?"
+            params.append(end)
+        sql += " ORDER BY date"
+        return [
+            PriceBar(
+                date=row["date"],
+                open=row["open"],
+                high=row["high"],
+                low=row["low"],
+                close=row["close"],
+                volume=row["volume"],
+            )
+            for row in self.conn.execute(sql, params)
+        ]
+
+    def price_tickers(self) -> list[str]:
+        return [
+            row["ticker"]
+            for row in self.conn.execute(
+                "SELECT DISTINCT ticker FROM prices ORDER BY ticker"
+            )
+        ]
+
+    def price_span(self, ticker: str) -> tuple[str | None, str | None]:
+        """The first and last trading day stored for a ticker."""
+        row = self.conn.execute(
+            "SELECT MIN(date) AS first, MAX(date) AS last FROM prices WHERE ticker = ?",
+            (ticker,),
+        ).fetchone()
+        return (row["first"], row["last"]) if row else (None, None)
+
+    def upsert_event_return(self, record: "EventReturn", commit: bool = True) -> tuple[int, bool]:
+        """Store one event's measured return. Returns `(row_id, is_new)`.
+
+        `commit=False` lets a bulk join write many rows and commit once —
+        a commit per row means a disk flush per row, and the filings channel
+        measures tens of thousands of events at a time.
+        """
+        existing = self.conn.execute(
+            "SELECT id FROM event_returns WHERE source_kind=? AND source_id=?"
+            " AND extractor=? AND horizon=?",
+            (record.source_kind, record.source_id, record.extractor, record.horizon),
+        ).fetchone()
+        if existing:
+            return existing["id"], False
+        cur = self.conn.execute(
+            "INSERT INTO event_returns (source_kind, source_id, extractor, ticker, event_date,"
+            " horizon, entry_date, entry_close, exit_date, exit_close, ret, benchmark,"
+            " benchmark_ret, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                record.source_kind,
+                record.source_id,
+                record.extractor,
+                record.ticker,
+                record.event_date,
+                record.horizon,
+                record.entry_date,
+                record.entry_close,
+                record.exit_date,
+                record.exit_close,
+                record.ret,
+                record.benchmark,
+                record.benchmark_ret,
+                utcnow(),
+            ),
+        )
+        if commit:
+            self.conn.commit()
+        return int(cur.lastrowid), True
+
+    def event_returns(self, extractor: str | None = None, horizon: int | None = None,
+                      ticker: str | None = None) -> list[sqlite3.Row]:
+        sql = "SELECT * FROM event_returns WHERE 1=1"
+        params: list = []
+        if extractor:
+            sql += " AND extractor = ?"
+            params.append(extractor)
+        if horizon:
+            sql += " AND horizon = ?"
+            params.append(horizon)
+        if ticker:
+            sql += " AND ticker = ?"
+            params.append(ticker)
+        sql += " ORDER BY event_date, ticker"
+        return self.conn.execute(sql, params).fetchall()
+
+    # -------------------------------------------------------------- reads
+
     def counts(self) -> dict:
         def one(sql: str) -> int:
             return int(self.conn.execute(sql).fetchone()[0])
@@ -445,6 +616,8 @@ class Store:
             "extractions_passed": one(
                 "SELECT COUNT(*) FROM extractions WHERE guard_status = 'pass'"
             ),
+            "prices": one("SELECT COUNT(*) FROM prices"),
+            "event_returns": one("SELECT COUNT(*) FROM event_returns"),
         }
 
     def recent_filings(self, limit: int = 50) -> list[sqlite3.Row]:
