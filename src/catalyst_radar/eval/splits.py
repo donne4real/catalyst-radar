@@ -9,10 +9,14 @@ one: sixteen years of tuning and seven years of reporting, with the report
 window deliberately covering 2020 onward — the pandemic, the rate shock and
 the 2022 drawdown — so the result is not read off a calm market.
 
-The news channel is six weeks old. Its split is a month boundary, which is
-the most a corpus that size can honestly support. The window is frozen and
-re-cut as the corpus grows; the numbers in the report are labelled with the
-window they came from so a later re-cut is visible rather than silent.
+The news channel's corpus now reaches back past its own train window, because the
+frozen November train window was backfilled per company from the feed's own
+history rather than collected. Its split is still a month boundary, and the
+split has not been moved: it was frozen before any of that data existed, and
+moving it now would be the one thing that would make the numbers unfalsifiable.
+The window is frozen and re-cut as the corpus grows; the numbers in the report
+are labelled with the window they came from so a later re-cut is visible rather
+than silent.
 """
 from __future__ import annotations
 
@@ -69,7 +73,8 @@ FILINGS_SPLIT = Split(
 )
 
 # The news split. The corpus runs from the start of November 2026, so the
-# month boundary is the split.
+# month boundary is the split. The window was frozen before the corpus was
+# backfilled and it has not been moved since.
 NEWS_SPLIT = Split(
     name="news",
     train_start="2026-11-01",
@@ -77,9 +82,11 @@ NEWS_SPLIT = Split(
     report_start="2026-12-01",
     report_end="2026-12-31",
     rationale=(
-        "November is tuned on, December is reported on. Six weeks of corpus is "
-        "the most a month boundary can honestly carry; the window is frozen "
-        "and re-cut as the corpus grows."
+        "November is tuned on, December is reported on. The split was frozen "
+        "before the backfill existed and has not been moved since; the backfill "
+        "filled November under the same collection rule the report window is "
+        "measured under, and the channel is published twice — once on every "
+        "headline collected and once on the backfilled ones alone."
     ),
 )
 

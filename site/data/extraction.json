@@ -1,0 +1,23 @@
+{
+  "channel": "news",
+  "label_sample": {
+    "labelled": 50,
+    "true_events": 11
+  },
+  "extractors": [
+    {
+      "extractor": "gemini:gemini-3.8-flash",
+      "labelled": 50,
+      "scored": 50,
+      "true_positive": 10,
+      "false_positive": 1,
+      "false_negative": 1,
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "ticker_accuracy": 0.9090909090909091,
+      "ticker_hits": 10,
+      "ticker_labelled": 11
+    }
+  ],
+  "note": "Read the counts, not the percentages. The sample is small, so one headline being judged differently moves the rate by several points."
+}

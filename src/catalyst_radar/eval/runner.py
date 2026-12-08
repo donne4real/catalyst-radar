@@ -234,12 +234,13 @@ def run_evaluation(
         )
     else:
         result.notes.append(
-            "The news channel is where the language model sits. Its corpus is young — the "
-            "daily collector asks Google News for the last day, so the corpus begins on "
-            "the day the job starts — and its train window was **backfilled** from the "
-            "feed's own history rather than collected, so the train and the report window "
-            "were not gathered the same way. The window is frozen and re-cut as the "
-            "corpus grows."
+            "The news channel is where the language model sits. Its corpus now reaches back "
+            "before its own train window, because the frozen November train window was "
+            "**backfilled** per company from the feed's own history rather than collected — so "
+            "the two windows were not gathered the same way. The channel is therefore measured "
+            "twice: once on every headline collected, and once on the backfilled headlines "
+            "alone, where both windows share one collection rule. The split was frozen before "
+            "the backfill existed and has not been moved since."
         )
     result.notes.append(
         "The picks are not independent — the same company files again next week and the "

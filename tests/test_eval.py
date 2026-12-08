@@ -444,3 +444,83 @@ def test_the_harness_reports_a_null_on_a_market_with_no_edge():
     observed = metrics.mean_excess_bps / 10_000.0
     result = permutation_test(selection, candidates, observed=observed, draws=500, seed=5)
     assert result["p_value"] > 0.05
+
+# ------------------------------------------------------- what gets published
+
+def _result(channel="news", train_rows=0, report_rows=0, learned=False,
+            collection=None, horizon=1):
+    """A minimal result, for the tests that only care about the payload."""
+    from catalyst_radar.eval.metrics import Metrics
+    from catalyst_radar.eval.runner import EvaluationResult, SystemResult
+
+    systems = [SystemResult(name="SYS-FIXED", label="Fixed", kind="fixed",
+                             metrics=Metrics(name="SYS-FIXED"))]
+    if learned:
+        systems.append(SystemResult(name="SYS-LEARNED", label="Learned", kind="learned",
+                                     metrics=Metrics(name="SYS-LEARNED")))
+    return EvaluationResult(channel=channel, horizon=horizon, split=NEWS_SPLIT,
+                             collection=collection,
+                             train_rows=train_rows, report_rows=report_rows,
+                             report_days=5, systems=systems)
+
+
+def test_the_payload_publishes_the_size_of_the_train_window():
+    """A reader has to be able to see *why* nothing was fitted."""
+    from catalyst_radar.eval.report import evaluation_payload
+
+    payload = evaluation_payload([_result(train_rows=1050, report_rows=834)])
+    channel = payload["channels"][0]
+
+    assert channel["train_rows"] == 1050
+    assert channel["report_rows"] == 834
+
+
+def test_the_payload_says_whether_anything_was_fitted():
+    """The harness refuses to fit below 200 train events; the page says which."""
+    from catalyst_radar.eval.report import evaluation_payload
+
+    without = evaluation_payload([_result(train_rows=12)])["channels"][0]
+    with_fit = evaluation_payload([_result(train_rows=1050, learned=True)])["channels"][0]
+
+    assert without["fitted"] is False
+    assert with_fit["fitted"] is True
+
+
+def test_the_collection_rule_is_published_with_the_measurement():
+    """Two rules, two measurements — and a reader has to be able to tell them apart."""
+    from catalyst_radar.eval.report import evaluation_payload
+    from catalyst_radar.eval.runner import EvaluationResult
+
+    every = EvaluationResult(channel="news", horizon=1, split=NEWS_SPLIT, collection=None)
+    one_rule = EvaluationResult(channel="news", horizon=1, split=NEWS_SPLIT,
+                                 collection="backfill")
+
+    payload = evaluation_payload([every, one_rule])
+
+    assert payload["channels"][0]["collection"] == "daily+backfill"
+    assert payload["channels"][1]["collection"] == "backfill"
+
+def test_the_summary_table_says_which_collection_rule_each_row_used():
+    """Two news rows that look the same but carry different numbers are worse
+    than no table at all."""
+    from catalyst_radar.eval.report import render_all
+
+    every = _result(train_rows=1896, report_rows=834, learned=True)
+    one_rule = _result(train_rows=1864, report_rows=536, learned=True,
+                       collection="backfill")
+
+    text = render_all([every, one_rule])
+
+    assert "news (every headline collected)" in text
+    assert "news (backfilled headlines only)" in text
+
+
+def test_an_empty_report_window_says_why_it_is_empty():
+    """Zero events because the market has not got there yet is not the same
+    thing as zero events because the pipeline broke."""
+    from catalyst_radar.eval.report import render
+
+    text = render(_result(train_rows=1883, report_rows=0, horizon=5))
+
+    assert "Nothing in the report window has a 5-day exit yet" in text
+    assert "1,883" in text

@@ -151,6 +151,16 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
         f"Top decile selected each day. Noise band {result.band * 100:.1f}%."
     )
     add("")
+    if result.report_rows == 0 and result.train_rows > 0:
+        add(
+            f"**Nothing in the report window has a {result.horizon}-day exit yet.** The "
+            f"window is {result.report_days:,} trading days old, and a {result.horizon}-day "
+            f"return needs {result.horizon} trading days after the event to exist. The train "
+            f"window holds {result.train_rows:,} measurable events, so this horizon becomes a "
+            "measurement as the report window grows — it is empty because the market has not "
+            "got there yet, not because the pipeline produced nothing."
+        )
+        add("")
 
     add("## The systems")
     add("")
@@ -337,6 +347,12 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
                 "collection": result.collection or "daily+backfill",
                 "horizon": result.horizon,
                 "role": _role(result),
+                # The train window's size is what decides whether anything was
+                # fitted at all — the harness refuses to fit below 200
+                # measurable train events — so it is published beside the
+                # report-window numbers rather than left to be inferred.
+                "train_rows": result.train_rows,
+                "fitted": any(system.name == "SYS-LEARNED" for system in result.systems),
                 "window": {
                     "train_start": result.split.train_start,
                     "train_end": result.split.train_end,
@@ -376,13 +392,17 @@ def render_all(results: list[EvaluationResult]) -> str:
     headlines = [result for result in results if _role(result) == "headline"]
     previews = [result for result in results if _role(result) != "headline"]
     if headlines and previews:
-        headline = headlines[0]
-        label = "news" if headline.channel == "news" else "SEC filings"
+        carried = []
+        for result in headlines:
+            label = "news" if result.channel == "news" else "SEC filings"
+            tag = "%s, %d-day" % (label, result.horizon)
+            if result.collection == "backfill":
+                tag += " (backfilled headlines only)"
+            carried.append(tag)
         add(
-            f"**The headline result is the {label} channel** — the one with enough "
-            "history for a real train/report split. The other channel is shown as a preview: "
-            "its corpus is too young to carry a measurement yet, and its window is re-cut as "
-            "the corpus grows."
+            "**These carry enough picks to compare anything:** " + "; ".join(carried) + ". "
+            "The rest are shown as previews. The label comes from the size of the "
+            "window, not from the channel's name, so it moves when the data moves."
         )
         add("")
 
@@ -394,8 +414,18 @@ def render_all(results: list[EvaluationResult]) -> str:
             continue
         metrics = learned.metrics
         permutation = result.permutation.get(learned.name) or {}
+        # The collection rule is in the table, not only in the section heading:
+        # the news channel is measured twice, and two rows that look the same
+        # but carry different numbers are worse than no table.
+        channel = result.channel
+        if result.channel == "news":
+            channel += (
+                " (backfilled headlines only)"
+                if result.collection == "backfill"
+                else " (every headline collected)"
+            )
         add(
-            f"| {result.channel} | {result.horizon}d | {_role(result)} | "
+            f"| {channel} | {result.horizon}d | {_role(result)} | "
             f"{result.split.report_start} → {result.split.report_end} | "
             f"{metrics.picks:,} | {_percent(metrics.hit_rate)} | "
             f"{_number(metrics.mean_excess_bps)} | "

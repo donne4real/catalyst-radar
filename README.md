@@ -51,17 +51,17 @@ The **collector**, the **extraction stage**, the **price join**, the **evaluatio
 | Durable corpus | `corpus/headlines.jsonl` and `corpus/extractions.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
 | Daily collection | GitHub Actions, 06:17 UTC: restore both files → collect → extract the new headlines → measure → export → commit |
 | Incremental extraction | A headline that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new headline costs **1** |
-| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — the daily job read 1,234 headlines, flagged 351 events, with 0 guard rejections and 0 fabricated quotations |
+| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — the whole corpus has now been read: **10,536 unique headlines, 0 errors, 0 guard rejections**; the last run read 5,274 of them and flagged 2,264 events |
 | Price join | 103 tickers, **1,026,850** daily bars, 1970 → 2026-12-07, from a keyless endpoint; the entry is chosen from the publication timestamp |
-| Measured | **35,820** event-returns — what each flagged stock did next, against the index over the same window |
+| Measured | **41,014** event-returns — what each flagged stock did next, against the index over the same window |
 | Ranking | A fixed priority score (the design's formula) **and** a fitted ranker — an L2-regularised logistic regression over the same features, fitted on the train window only |
-| Evaluation harness | B0–B3 baselines, a walk-forward loop, a bootstrap interval, a permutation test, and **a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
+| Evaluation harness | B0–B3 baselines, a walk-forward loop, a bootstrap interval, a permutation test, **and two dependence-aware versions of both** — a clustered bootstrap that resamples whole companies, and a block permutation that shuffles returns inside a trading week so the market's runs stay intact. Both are harder to beat than the plain versions, and both are published beside them. **Plus a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
 | Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — a static Cloudflare Pages site with no server, no database and no build step. It reads three JSON files the pipeline writes and **computes nothing itself**: the events and the counts come from the daily job, the measurement from the weekly one. The verdict it shows is read off the interval and the p-value, so the page cannot claim a result the numbers do not support. **The published counts never go down**: only the headlines, the extractions and the returns are in the durable corpus, so a runner that restores it holds a fraction of the filing history and the price history — the published summary is the floor, and the difference between the runner's own view and the project's is recorded in the file rather than hidden |
 | Deploy | The daily job and the weekly evaluation **each deploy the site themselves**, at the end of the job that produced the data. A push made with `GITHUB_TOKEN` does not start a workflow run, so the commits these jobs make never reached the deploy workflow — the page was only ever refreshed when someone pushed from a laptop. The separate deploy workflow is manual, for a change made by hand |
 | Ablation report | `catalyst-radar ablate` — two extractors on the sources they both read: schema-validity rate, guard-acceptance rate, agreement on company / event type / direction (with κ, the agreement beyond chance), and precision and recall against the hand-labelled sample. **Written, not yet exercised** — extractor B has no rows yet, so the report correctly says there is nothing to compare |
 | Hand-labelled sample | **50 headlines, hand-labelled** against a stated protocol — a discrete event about exactly one watchlist company, specific enough to plausibly move that stock. 11 are events. The draw was seeded and taken from headline text alone, so the labelling could not be anchored on what any model had said |
 | Label score | `catalyst-radar score-labels` — one extractor against those 50 labels: precision, recall and whether it named the right company, with the count behind every rate. **Needs no second model**, so extractor A's own accuracy is measurable now: precision **90.9%** (10/11), recall **90.9%** (10/11), right company **90.9%** (10/11). Eleven true events is a small sample — one headline moves the rate by several points |
-| Tests | **289 passing** |
+| Tests | **295 passing** |
 | Extractor B | **The Space is written** (`space/`) — a Gradio app on Hugging Face ZeroGPU that answers the same prompt as extractor A with the same JSON contract, with the model placed on CUDA at module level, which is where ZeroGPU wants it. **Not yet run against the live endpoint**: creating the Space needs a Hugging Face write token, and no token is on this machine |
 | Pilot | `python scripts/run_extractor_b.py --dry-run` shows exactly which headlines a run would read, with no call and no quota spent. Measured on the real store: the 300-headline sample resolves to **300 real headlines**, all **50** of the hand labels are inside it, so the ablation's precision and recall are computable on the same 50. The pilot itself is sized from a measurement — seconds per headline, JSON-validity rate and quota use — never from an estimate |
 | Space contract | The two halves are checked against each other in the test suite, by reading the Space's own source: the endpoint name the Space declares is the one the client asks for, the components are wired in the order the client sends them, the model is loaded at module level and never inside the GPU call, and the model default in the code is the one the docs name. `python scripts/mutation_check.py` breaks the Space four ways on purpose and confirms the suite notices each one |
@@ -182,10 +182,11 @@ mechanical — good news and bad news of the same type cancel out. So the value 
 reading the direction out of the text, and then from the ranking, measured against the baselines on
 a window it was never tuned on. That measurement is the next section.
 
-**The news channel** has 359 flagged events so far, of which 121 can be measured (the rest need
-the market to close on the days they point at). On that small sample the directional hit rate is
-**48 of 103 = 46.6%** — below a coin flip. It is reported rather than buried: the sample is days
-old and far too small to mean anything, and it is not evidence of an edge either.
+**The news channel** now holds **3,881** flagged events, of which **5,341** (event, horizon) pairs
+are measurable — the rest need the market to close on the days they point at. On the held-out
+December window the extractor's own direction calls were right **49.1%** of the time (660 calls) on
+the whole corpus. It is reported rather than buried: 33 picks over five trading days is far too
+small to mean anything, and it is not evidence of an edge either.
 
 **None of these are the system's performance.** They are the event channel measured on its own, with
 no ranking, no train/report split and no baselines. The project's claim is not "events move
@@ -205,10 +206,10 @@ python scripts/summarise_returns.py --channel filing --horizon 1
 The harness is built and it has run. The full numbers are in [`results.md`](results.md); the short
 version is this.
 
-**The filings channel is the published headline; the news channel is a preview.** The filings have
-twenty-two years of history, so they can carry a real train/report split. The news corpus is six
-weeks old and cannot yet, so its numbers are shown as a placeholder — a preview of what the
-pipeline produces, not a measurement of it.
+**Both channels now carry a measurement.** The filings channel is the headline: twenty-two years of
+history give it a real train/report split. The news channel — the one the language model actually
+sits in — was unmeasurable until the frozen November train window was backfilled; it now carries its
+own one-day measurement, and **that measurement is a null**.
 
 **The filings channel carries the evaluation, because it has the history.** The SEC's item codes
 start in 2004, so there are sixteen years to tune on (2004–2019) and seven years to report on
@@ -234,11 +235,41 @@ selection better than a random selection of the same size?** The answer here is 
 
 **What the null is about, precisely.** The filings channel's events come from the SEC's own item
 codes, so the ranking that was measured is a statistical model over event types. **The language
-model is not in that loop.** The model sits in the news channel, and the news channel is six weeks
-old: its train window holds 32 measurable events — below the 200 the harness requires before it
-will fit anything, because a regression with eighteen features fitted on thirty rows is a memory,
-not a ranker — and its report window produced **3 top-decile picks**, which is a placeholder, not a
-measurement. The report says so in the numbers rather than in a footnote.
+model is not in that loop.** The model sits in the news channel, and the news channel now has a
+measurement of its own — the first one, made on 8 December 2026, after the frozen November train
+window was backfilled per company from the feed's own history.
+
+**The news channel's first measurement is a null, and it is published as one.** With the backfill,
+the train window holds **1,896** measurable events — above the 200 the harness needs before it will
+fit anything — so a ranker is fitted for the first time on the channel where the model actually
+sits. On the held-out December window, one day after the event:
+
+| | System | Picks | Hit rate | Mean excess | 95% interval | p-value |
+|---|---|---:|---:|---:|---|---:|
+| | **Learned ranker** (fitted on November) | 33 | 42.4% | **−39.3 bps** | [−120.5, +42.7] | 0.515 |
+| | Fixed priority score (nothing fitted) | 33 | 51.5% | −39.6 bps | [−161.2, +73.7] | 0.520 |
+| B1 | Every name mentioned, equally weighted | 546 | 55.3% | +24.1 bps | [2.2, 45.9] | — |
+| B2 | VADER sentiment, top decile | 57 | 52.6% | +3.9 bps | [−61.5, +62.7] | — |
+
+The learned ranking is **behind** the mentioned-basket by 63.4 bps, its interval includes zero, and
+the permutation test puts it at p = 0.515. On 33 picks over five trading days that is a placeholder
+for a measurement rather than a measurement — and it is the first number published for this channel,
+so it is published rather than withheld.
+
+**The two collection rules disagree, and that disagreement is the finding.** The channel is
+measured twice: once on every headline collected, and once on the backfilled headlines alone, so
+that the train window and the report window were gathered the same way. On the whole corpus the
+ranking returns −39.3 bps; on the backfilled headlines alone it returns **+52.0 bps** (26 picks,
+interval [−27.8, +123.9], p = 0.346). **The sign flips.** Neither version is established — both
+intervals include zero, and the dependence-aware versions (clustering whole companies, permuting
+returns inside a trading week) are wider still — so the honest reading is not that either number
+is the answer, but that **a five-day window is too short to tell a ranking from a coin flip**, and
+that the collection rule is not a detail. The report window is re-cut as the corpus grows.
+
+**The 5-day news horizon has nothing in it yet, for a reason worth stating.** The December report
+window is five trading days old, and a five-day return needs five trading days after the event to
+exist. The train window holds 1,883 measurable events, so this is the market not having got there
+yet, not the pipeline producing nothing.
 
 **The harness can see an edge when there is one.** That check is part of the test suite, not a
 promise: on synthetic data where one candidate a day genuinely is more likely to rise, the same
@@ -246,13 +277,14 @@ select → evaluate → permute code recovers it (hit rate above 55%, p below 0.
 data without one it reports a null. A null in this report is therefore a finding rather than a
 broken measurement.
 
-**The extractor's own direction calls are, so far, slightly worse than a coin flip.** On the 70
-measurable news events in the report window where the model made a call, the direction it called was
-right 40% of the time. With a sample that size the interval runs from roughly 29% to 52%, so this
-is not evidence of anything — it is a number to watch as the corpus grows, published now because
-publishing it later would look like cherry-picking. (It is lower than the 46.6% above because this
-one measures the excess **over the index** with the noise band, which is the harder test: a stock
-can rise and still fail to beat the market.)
+**The extractor's own direction calls, measured on the held-out window, are close to a coin flip.** On
+the news events in the December report window where the model made a call, the direction it called
+was right **49.1%** of the time (660 calls) on the whole corpus and **55.3%** (418 calls) on the
+backfilled headlines alone. The second figure is the one under the single collection rule, and it
+is the one to watch. With a sample that size neither interval excludes 50%, so this is not evidence
+of anything — it is a number to watch as the corpus grows, published now because publishing it
+later would look like cherry-picking. (It is measured against the index with the noise band, which
+is the harder test: a stock can rise and still fail to beat the market.)
 
 Reproduce it yourself:
 

@@ -338,18 +338,44 @@
     });
 
     if (previews.length) {
+      /* A preview is a window that produced too few picks — and there are two
+       * reasons for that, and they are not the same thing. If nothing was
+       * fitted, the train window was too small. If something was fitted, the
+       * report window is simply too young: the market has not got to the end
+       * of the horizon yet. The page says which, because the two call for
+       * different things to be true. */
       var rows = 0;
+      var fitted = false;
+      var trainRows = 0;
+      var days = 0;
+      var horizon = 1;
       previews.forEach(function (channel) {
         if (channel.report_rows && channel.report_rows > rows) rows = channel.report_rows;
+        if (channel.fitted) fitted = true;
+        if (channel.train_rows && channel.train_rows > trainRows) trainRows = channel.train_rows;
+        if (channel.report_days && channel.report_days > days) days = channel.report_days;
+        horizon = channel.horizon;
       });
       host.appendChild(el("hr", "rule"));
-      host.appendChild(el("h3", "sub", "The news channel — a preview, not a measurement"));
-      host.appendChild(el("p", "measure",
-        "The news channel is younger than the filings channel: " + num(rows) +
-        " candidate rows in its report window so far. The harness will not fit a ranking " +
-        "until it has 200 measured events to train on, so there is nothing to measure here " +
-        "yet. Its window is re-cut as the corpus grows, and this line becomes a measurement " +
-        "in its own right once the corpus can carry one."));
+      if (fitted) {
+        host.appendChild(el("h3", "sub", "A horizon the market has not reached yet"));
+        host.appendChild(el("p", "measure",
+          "The news channel's " + horizon + "-day horizon holds " + num(rows) +
+          " measurable events in a report window that is " + num(days) +
+          " trading days old. A " + horizon + "-day return needs " + horizon +
+          " trading days after the event to exist, so nothing in that window has been " +
+          "measured yet. The train window holds " + num(trainRows) + " measurable events, so " +
+          "this horizon becomes a measurement as the report window grows — it is empty because " +
+          "the market has not got there yet, not because the pipeline produced nothing."));
+      } else {
+        host.appendChild(el("h3", "sub", "The news channel — a preview, not a measurement"));
+        host.appendChild(el("p", "measure",
+          "The news channel is younger than the filings channel: " + num(rows) +
+          " candidate rows in its report window so far. The harness will not fit a ranking " +
+          "until it has 200 measured events to train on, so there is nothing to measure here " +
+          "yet. Its window is re-cut as the corpus grows, and this line becomes a measurement " +
+          "in its own right once the corpus can carry one."));
+      }
     }
 
     host.appendChild(el("p", "note-small",
