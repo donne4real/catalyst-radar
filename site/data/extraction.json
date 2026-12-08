@@ -17,6 +17,19 @@
       "ticker_accuracy": 0.9090909090909091,
       "ticker_hits": 10,
       "ticker_labelled": 11
+    },
+    {
+      "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+      "labelled": 50,
+      "scored": 50,
+      "true_positive": 4,
+      "false_positive": 5,
+      "false_negative": 7,
+      "precision": 0.4444444444444444,
+      "recall": 0.36363636363636365,
+      "ticker_accuracy": 0.36363636363636365,
+      "ticker_hits": 4,
+      "ticker_labelled": 11
     }
   ],
   "note": "Read the counts, not the percentages. The sample is small, so one headline being judged differently moves the rate by several points."

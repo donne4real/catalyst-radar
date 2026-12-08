@@ -1,0 +1,33 @@
+{
+  "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+  "space": "donne4real/catalyst-radar-extractor",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "mode": "full",
+  "sample_size": 300,
+  "attempted": 288,
+  "relevant": 65,
+  "usable": 62,
+  "errors": 0,
+  "invalid": 1,
+  "elapsed_seconds": 873.13,
+  "seconds_per_headline": 3.03,
+  "stats": {
+    "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+    "channel": "news",
+    "attempted": 288,
+    "relevant": 65,
+    "usable": 62,
+    "guard_rejected": 3,
+    "invalid": 1,
+    "errors": 0,
+    "requests": 288,
+    "prompt_tokens": 0,
+    "output_tokens": 0,
+    "thought_tokens": 0,
+    "echo_whole": 255,
+    "guard_breakdown": {
+      "ticker_rejected": 1,
+      "quote_rejected": 2
+    }
+  }
+}

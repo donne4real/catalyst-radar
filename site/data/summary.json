@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-08T21:44:29+00:00",
+  "generated_at": "2026-12-08T23:55:17+00:00",
   "counts": {
     "filings": 35982,
-    "runs": 14,
-    "extractions": 10536,
-    "extractions_passed": 3912,
+    "runs": 16,
+    "extractions": 10836,
+    "extractions_passed": 3976,
     "prices": 1026850,
     "event_returns": 41014,
     "articles": 11726,
@@ -14,8 +14,8 @@
   "news": {
     "headlines": 10536,
     "syndicated_copies": 1190,
-    "headlines_read": 10536,
-    "events_flagged": 3912
+    "headlines_read": 10836,
+    "events_flagged": 3976
   },
   "filings": {
     "filings": 35982,

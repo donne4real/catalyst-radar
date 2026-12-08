@@ -66,6 +66,12 @@ def space_model(space_id: str | None) -> str | None:
     except Exception:
         return SPACE_DEFAULT_MODEL
     value = variables.get("MODEL_ID")
+    if value is None:
+        return SPACE_DEFAULT_MODEL
+    # The Hub returns a variable object, not a string, so its value has to be
+    # taken off it. A measurement that recorded the object would record
+    # nothing a reader could use.
+    value = getattr(value, "value", value)
     return value or SPACE_DEFAULT_MODEL
 
 

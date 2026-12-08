@@ -1,7 +1,7 @@
 {
   "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
   "space": "donne4real/catalyst-radar-extractor",
-  "model": null,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
   "mode": "pilot",
   "sample_size": 12,
   "attempted": 12,

@@ -1,0 +1,92 @@
+{
+  "channel": "news",
+  "extractors": {
+    "gemini:gemini-3.8-flash": {
+      "extractor": "gemini:gemini-3.8-flash",
+      "channel": "news",
+      "attempted": 10536,
+      "answered": 10518,
+      "usable": 3912,
+      "relevant": 3912,
+      "not_relevant": 6606,
+      "ticker_rejected": 0,
+      "quote_rejected": 0,
+      "errors": 18,
+      "unclear_direction": 2476,
+      "guard_breakdown": {
+        "not_relevant": 6606,
+        "error:invalid_json": 18
+      },
+      "schema_validity_rate": 0.9982915717539863,
+      "guard_acceptance_rate": 0.3719338277239019,
+      "relevant_rate": 0.3719338277239019
+    },
+    "hf-zero:donne4real/catalyst-radar-extractor": {
+      "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+      "channel": "news",
+      "attempted": 300,
+      "answered": 299,
+      "usable": 64,
+      "relevant": 67,
+      "not_relevant": 232,
+      "ticker_rejected": 1,
+      "quote_rejected": 2,
+      "errors": 1,
+      "unclear_direction": 34,
+      "guard_breakdown": {
+        "not_relevant": 232,
+        "quote_rejected": 2,
+        "error:invalid_json": 1,
+        "ticker_rejected": 1
+      },
+      "schema_validity_rate": 0.9966666666666667,
+      "guard_acceptance_rate": 0.2140468227424749,
+      "relevant_rate": 0.22408026755852842
+    }
+  },
+  "agreement": {
+    "pairs": 299,
+    "relevance_agree": 219,
+    "ticker_both": 49,
+    "ticker_agree": 46,
+    "ticker_one_only": 165,
+    "event_type_both": 299,
+    "event_type_agree": 212,
+    "direction_both": 41,
+    "direction_agree": 40,
+    "direction_kappa": 0.9493201483312731,
+    "full_agree": 15,
+    "full_comparable": 26,
+    "relevance_rate": 0.7324414715719063,
+    "ticker_rate": 0.9387755102040817,
+    "event_type_rate": 0.7090301003344481,
+    "direction_rate": 0.975609756097561,
+    "full_rate": 0.5769230769230769
+  },
+  "labelled": {
+    "gemini:gemini-3.8-flash": {
+      "labelled": 50,
+      "scored": 50,
+      "true_positive": 10,
+      "false_positive": 1,
+      "false_negative": 1,
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "ticker_accuracy": 0.9090909090909091,
+      "ticker_hits": 10,
+      "ticker_labelled": 11
+    },
+    "hf-zero:donne4real/catalyst-radar-extractor": {
+      "labelled": 50,
+      "scored": 50,
+      "true_positive": 4,
+      "false_positive": 5,
+      "false_negative": 7,
+      "precision": 0.4444444444444444,
+      "recall": 0.36363636363636365,
+      "ticker_accuracy": 0.36363636363636365,
+      "ticker_hits": 4,
+      "ticker_labelled": 11
+    }
+  }
+}
