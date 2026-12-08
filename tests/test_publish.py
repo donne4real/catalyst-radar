@@ -310,3 +310,94 @@ def test_the_committed_dashboard_files_are_readable_by_a_browser():
         assert "NaN" not in text, f"{path.name} holds a NaN, which a browser refuses"
         assert "Infinity" not in text, f"{path.name} holds an Infinity"
         strict_loads(text)
+
+
+# ------------------------------------------- the extraction's own accuracy
+
+def _labels_file(tmp_path, records):
+    path = tmp_path / "labelled.jsonl"
+    path.write_text(
+        "\n".join(json.dumps(record) for record in records) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _article_key(store):
+    return store.conn.execute(
+        "SELECT title_hash FROM articles ORDER BY id DESC LIMIT 1"
+    ).fetchone()["title_hash"]
+
+
+def test_the_extraction_accuracy_is_published(settings, tmp_path):
+    """The measurement on the dashboard is about the SEC's event codes.
+
+    The language model is not in that loop, so the one measurement that *is*
+    about the model — how accurately it reads a headline — has to be published
+    too, or the page shows a null about a model that never ran.
+    """
+    out = tmp_path / "site" / "data"
+    with Store(settings.db_path()) as store:
+        seed(store)
+        key = _article_key(store)
+        labels = _labels_file(tmp_path, [
+            {"source_key": key, "relevant": True, "ticker": "AAPL",
+             "event_type": "earnings", "direction": "positive"},
+        ])
+        result = publish(store, out, since_days=3, labels_path=labels)
+
+    assert result["extraction_present"] is True
+    payload = strict_loads((out / "extraction.json").read_text(encoding="utf-8"))
+    assert payload["label_sample"] == {"labelled": 1, "true_events": 1}
+    row = payload["extractors"][0]
+    assert row["extractor"] == "gemini:test"
+    assert row["precision"] == 1.0
+    assert row["recall"] == 1.0
+    assert row["ticker_accuracy"] == 1.0
+    assert row["true_positive"] == 1
+
+
+def test_a_missed_event_is_visible_as_a_miss(settings, tmp_path):
+    """A rate with no counts behind it is a number nobody can check."""
+    out = tmp_path / "site" / "data"
+    with Store(settings.db_path()) as store:
+        seed(store)
+        key = _article_key(store)
+        labels = _labels_file(tmp_path, [
+            {"source_key": key, "relevant": True, "ticker": "AAPL",
+             "event_type": "earnings", "direction": "positive"},
+        ])
+        publish(store, out, since_days=3, labels_path=labels)
+
+    payload = strict_loads((out / "extraction.json").read_text(encoding="utf-8"))
+    row = payload["extractors"][0]
+    assert row["true_positive"] == 1
+    assert row["false_positive"] == 0
+    assert row["false_negative"] == 0
+    assert row["scored"] == 1
+
+
+def test_without_a_hand_labelled_sample_no_extraction_file_is_written(settings, tmp_path):
+    """No labels means nothing to score against, so nothing is claimed."""
+    out = tmp_path / "site" / "data"
+    with Store(settings.db_path()) as store:
+        seed(store)
+        result = publish(store, out, since_days=3)
+
+    assert result["extraction_present"] is False
+    assert not (out / "extraction.json").exists()
+
+
+def test_a_labelled_sample_with_no_matching_extraction_is_not_published(settings, tmp_path):
+    """The labels have to match something the extractor actually read."""
+    out = tmp_path / "site" / "data"
+    with Store(settings.db_path()) as store:
+        seed(store)
+        labels = _labels_file(tmp_path, [
+            {"source_key": "not-in-the-store", "relevant": True, "ticker": "AAPL",
+             "event_type": "earnings", "direction": "positive"},
+        ])
+        result = publish(store, out, since_days=3, labels_path=labels)
+
+    assert result["extraction_present"] is False
+    assert not (out / "extraction.json").exists()

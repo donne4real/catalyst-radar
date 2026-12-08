@@ -1,6 +1,6 @@
 /* Catalyst Radar — the dashboard's script.
  *
- * No framework, no build step. It reads three JSON files the pipeline writes
+ * No framework, no build step. It reads four JSON files the pipeline writes
  * and renders them.
  *
  * Everything is built with DOM nodes rather than innerHTML: the headlines
@@ -121,7 +121,13 @@
 
   function horizonLabel(channel) {
     var horizon = Number(channel.horizon) === 5 ? "5 days" : "1 day";
-    return "What the ranking did " + horizon + " after the event";
+    var label = "What the ranking did " + horizon + " after the event";
+    if (channel.collection === "backfill") {
+      label += " — one collection rule";
+    } else if (channel.collection === "daily+backfill") {
+      label += " — every headline collected";
+    }
+    return label;
   }
 
   /* Is the result established? Read from the numbers, not assumed.
@@ -239,6 +245,8 @@
 
     systemsTable(host, systems);
 
+    dependenceTable(host, systems);
+
     var ahead = aheadOfBaselines(systems);
     if (ahead !== null) {
       host.appendChild(el("p", "note-small",
@@ -250,6 +258,50 @@
           : " The gap is not established — " + verdict.reason +
             " — and it is published rather than buried.")));
     }
+  }
+
+  /* The same picks, measured so the dependence between them is respected.
+   *
+   * The table above treats every pick as an unrelated observation. It is not:
+   * the same company files again next week, and the market moves in runs. So
+   * the interval below resamples whole companies and the p-value below
+   * permutes returns inside a trading week, keeping the market's runs intact.
+   * Both are harder to beat than the plain versions, and both are shown. */
+  function dependenceTable(host, systems) {
+    var rows = Object.keys(systems).filter(function (name) {
+      var system = systems[name];
+      return system.ci_low_bps_clustered !== undefined &&
+             system.ci_low_bps_clustered !== null;
+    });
+    if (!rows.length) return;
+
+    host.appendChild(el("h3", "sub", "The same picks, measured so the dependence between them is respected"));
+    var table = el("table");
+    var head = el("tr");
+    ["System", "95% interval, resampling whole companies", "p-value, shuffling inside a trading week"]
+      .forEach(function (label, index) {
+        head.appendChild(el("th", index === 0 ? null : "num", label));
+      });
+    table.appendChild(head);
+
+    rows.forEach(function (name) {
+      var system = systems[name];
+      var tr = el("tr", name.indexOf("SYS") === 0 ? "system" : null);
+      tr.appendChild(el("td", null, system.label || name));
+      tr.appendChild(el("td", "num",
+        bps(system.ci_low_bps_clustered) + " to " + bps(system.ci_high_bps_clustered)));
+      tr.appendChild(el("td", "num",
+        system.p_value_block === null || system.p_value_block === undefined
+          ? "—" : Number(system.p_value_block).toFixed(2)));
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+    host.appendChild(el("p", "note-small",
+      "The table above resamples each pick on its own, which treats a thousand picks as a " +
+      "thousand unrelated observations. These are the same picks measured so the dependence " +
+      "between them is kept: the interval resamples whole companies, and the shuffling test " +
+      "permutes returns inside a trading week, so the market's runs stay intact. Both are " +
+      "harder to beat than the plain versions."));
   }
 
   function renderEvaluation(payload) {
@@ -307,6 +359,54 @@
       "every one of them, and the answer is published whatever it is."));
   }
 
+  /* ------------------------------------------------------------ extraction */
+
+  function renderExtraction(payload) {
+    var host = document.getElementById("extraction");
+    host.textContent = "";
+
+    if (!payload) {
+      host.appendChild(el("p", "empty",
+        "The hand-labelled sample is being scored. The full numbers are in the repository."));
+      return;
+    }
+
+    var sample = payload.label_sample || {};
+    var rows = payload.extractors || [];
+    if (!rows.length) {
+      host.appendChild(el("p", "empty",
+        "No extraction has been scored against the hand-labelled sample yet."));
+      return;
+    }
+
+    rows.forEach(function (row, index) {
+      if (index > 0) host.appendChild(el("hr", "rule"));
+      host.appendChild(el("h3", "sub", row.extractor));
+
+      var called = (row.true_positive || 0) + (row.false_positive || 0);
+      var real = (row.true_positive || 0) + (row.false_negative || 0);
+
+      var list = el("dl", "counts");
+      [
+        ["Precision — of the headlines it called events, how many were",
+         pct(row.precision) + " (" + num(row.true_positive) + " of " + num(called) + ")"],
+        ["Recall — of the real events, how many it caught",
+         pct(row.recall) + " (" + num(row.true_positive) + " of " + num(real) + ")"],
+        ["Right company, when it was an event",
+         pct(row.ticker_accuracy) + " (" + num(row.ticker_hits) + " of " + num(row.ticker_labelled) + ")"]
+      ].forEach(function (entry) {
+        list.appendChild(el("dt", null, entry[0]));
+        list.appendChild(el("dd", null, entry[1]));
+      });
+      host.appendChild(list);
+    });
+
+    host.appendChild(el("p", "note-small",
+      "Scored against " + num(sample.labelled) + " headlines a person labelled by hand, " +
+      num(sample.true_events) + " of them real events. Read the counts, not the percentages: " +
+      "one headline being judged differently moves the rate by several points."));
+  }
+
   /* ----------------------------------------------------------------- counts */
 
   function renderCounts(payload) {
@@ -355,6 +455,10 @@
 
     get("evaluation.json").then(renderEvaluation).catch(function () {
       renderEvaluation(null);
+    });
+
+    get("extraction.json").then(renderExtraction).catch(function () {
+      renderExtraction(null);
     });
 
     get("events.json").then(function (payload) {

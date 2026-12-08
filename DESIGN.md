@@ -178,6 +178,37 @@ Three consequences for the design:
    moves, rates, macro shocks. They get their own prompt, which can only answer "macro event" or
    "not an event" — and the guard requires `ticker: null` for a macro answer.
 
+### What the backfill changed (8 Dec 2026)
+
+The corpus was **not** six weeks old. It was eight dense days: 3,336 of its 3,405 headlines were
+December, 65 were November and 4 were earlier. The daily collector asks Google News for `when:1d`,
+so the corpus begins on the day the job starts — and the job started in December.
+
+That mattered because the evaluation's news split is frozen at **November 2026 (train) and
+December 2026 (report)**, and the harness refuses to fit a ranker below 200 measurable train
+events. The November train window held 32. It could never have reached 200, because the window is
+in the past and nothing collects history. So the channel where the language model actually does
+the work was not measurable, and the published result was the filings channel alone — a
+statistical model over the SEC's own item codes, with no model in the loop.
+
+**What the feed can actually reach.** The `when:` operator takes `7d`, `14d`, `30d`, `45d`, `60d`,
+`1y` — but **not `1m`**, which returns an empty feed. And the RSS feed caps each query at 100
+items, so the collector's batching is the real limit: ~25 company names OR'd into one query share
+one 100-item cap. Asking **per company** gives each company its own 100 items across the window.
+Measured on ten companies: `when:30d` returned ~49 November headlines each, `when:45d` ~44 each
+and reached back past 1 November, which is the window the split actually needs.
+
+**The backfill.** `scripts/backfill_news.py --when 45d` asks one query per company and stores what
+comes back with `collection = 'backfill'`, so the corpus records which rule each headline came
+under and the CI's rebuild from the file keeps that record. The November train window went from
+**65 headlines to 5,191**. The split was not moved, and nothing was tuned: the window was
+pre-registered before any of this data existed.
+
+**What a backfill is not.** It is a *sample*, not a complete history — Google returns its most
+relevant 100 items per company per window. So the news measurement is reported twice: once on the
+backfilled corpus alone, where the train and report windows share one collection rule, and once on
+the whole corpus. If the two disagree, the disagreement is the finding.
+
 ---
 
 ## 5. Module layout
@@ -224,7 +255,7 @@ catalyst-radar/
 │   │   ├── splits.py            train / report windows, and why they are there
 │   │   ├── metrics.py           hit rate, excess return, IC, coverage, turnover
 │   │   ├── baselines.py         B0 random, B1 mentioned-basket, B2 VADER, B3 index
-│   │   ├── backtest.py          the walk-forward loop + the permutation test
+│   │   ├── backtest.py          the walk-forward loop + the permutation tests
 │   │   ├── prices.py            price lookups for the baseline baskets
 │   │   ├── runner.py            fit on train, report on report
 │   │   └── report.py            render results.md
@@ -235,15 +266,21 @@ catalyst-radar/
 │   ├── catalyst.sqlite          the store: articles, filings, extractions, runs
 │   ├── cache/                   cached API responses and filing text
 │   └── labeled/                 hand-labeled extraction sample (~200 articles, committed)
-├── tests/                       200 tests
+├── labels/                      ← the hand-labelled sample and the shared A/B sample
+│   ├── labelled.jsonl           50 headlines labelled by hand against a stated protocol
+│   ├── sample.txt               the shared sample both extractors read
+│   └── ab_sample.txt            the 300-headline sample the ablation runs on
+├── tests/                       289 tests
 ├── scripts/
 │   ├── snapshot_universe.py     refresh the S&P 100 watchlist
 │   ├── measure_candidates.py    how many headlines name a watched company
+│   ├── backfill_news.py         per-company news history, for the frozen train window
+│   ├── run_extractor_b.py       extractor B's pilot and full run
 │   ├── run_daily.py             collect, without installing
 │   └── cr.py                    any command, without installing
 └── .github/workflows/
-    ├── daily-collect.yml        cron 06:17 UTC — collect, export, commit
-    └── eval.yml                 on demand + weekly
+    ├── daily-collect.yml        three slots a day — collect, extract, publish, deploy
+    └── eval.yml                 on demand + twice a week
 ```
 
 ### Hosting — Cloudflare only
@@ -514,17 +551,32 @@ never used to fit anything, to choose a hyper-parameter, or to choose a system.
 | Channel | Train | Report | Why |
 |---|---|---|---|
 | Filings | 2004-01-01 → 2019-12-31 | 2020-01-01 → 2026-12-31 | Sixteen years to tune, seven to report. The report window covers the pandemic, the 2022 drawdown and the rate shock, so the number is not read off a quiet market. |
-| News | 2026-11-01 → 2026-11-30 | 2026-12-01 → 2026-12-31 | The corpus is six weeks old. A month boundary is the most it can honestly carry. The window is frozen and re-cut as the corpus grows. |
+| News | 2026-11-01 → 2026-11-30 | 2026-12-01 → 2026-12-31 | The split was frozen before the corpus existed. The daily collector asks Google News for `when:1d`, so the corpus starts on the day the job starts — it began in December, and the November train window held **65 headlines and 32 measurable events**, which could never reach the 200 the harness needs because nothing collects history. November was therefore **backfilled** on 8 Dec — the same per-company queries with a wider `when:` window, which took it to 5,191 headlines. The window itself was not moved. |
 
 **The filings channel carries the evaluation, because it is the one with the history.** The news
-channel's train window holds 32 measurable events; the harness refuses to fit anything below 200
-(a regression with eighteen features fitted on thirty rows is a memory, not a ranker) and says so
-in the report rather than publishing a number that would move every time the corpus grew. So the
-published result has one headline — the filings channel — and the news channel is published as a
-**preview**: what the pipeline currently produces, labelled as not yet a measurement. The label is
-derived from the size of the window rather than from the channel's name, so it changes by itself
-when the corpus grows: a window that produced fewer than twenty picks is a preview, whatever
-channel it is.
+channel's train window held 32 measurable events before the backfill; the harness refuses to fit
+anything below 200 (a regression with eighteen features fitted on thirty rows is a memory, not a
+ranker) and says so in the report rather than publishing a number that would move every time the
+corpus grew. The label is derived from the size of the window rather than from the channel's
+name, so it changes by itself when the corpus grows: a window that produced fewer than twenty
+picks is a preview, whatever channel it is.
+
+**The two news windows are not collected the same way, and the report says so.** November was
+backfilled — one `when:45d` query per company, which returns Google's most relevant 100 items for
+that company over the window, so it is a *sample* of November rather than the complete flow. The
+report window (December) was collected the way the system actually collects: `when:1d`, every
+day, committed. So the corpus now records which rule each headline came under
+(`collection = 'daily'` or `'backfill'`), and the news measurement is reported twice: once on the
+backfilled corpus alone, where both windows share one collection rule, and once on the whole
+corpus. If the two disagree, the disagreement is the finding.
+
+**The picks are not independent, and the statistics now admit it.** The same company files again
+next week and the market moves in runs, so a bootstrap that resamples picks one at a time and a
+permutation that shuffles returns across the whole window both treat a thousand picks as a
+thousand unrelated observations. Two dependence-aware statistics are published next to the plain
+ones, and both can only be harder to beat: a **clustered bootstrap** that resamples whole
+companies, and a **block permutation** that permutes returns *within* a trading week, so the
+market's runs stay intact.
 
 ### The entry rule is the same for the system and the baselines
 
@@ -541,9 +593,21 @@ The Aso Oke precedent (a fine-tune that failed its pre-registered gate, publishe
 report) is the credibility pattern this project should match.
 
 **What the harness does not do.** It does not chart anything (`eval/report.py` writes markdown,
-not images). It does not measure extraction precision or recall — the hand-labelled sample is not
-built yet, so the "extraction quality" row of the metrics table is still empty. And it does not
-abstain: there is no score floor below which the system declines to publish a pick.
+not images). And it does not abstain: there is no score floor below which the system declines to
+publish a pick.
+
+**What the harness measures about the model itself.** The "extraction quality" row of the metrics
+table is filled in. `catalyst-radar score-labels` scores one extractor against the 50 hand-labelled
+headlines, and `catalyst-radar publish` writes the result to `site/data/extraction.json`, so the
+dashboard carries the model's own accuracy and not only the ranking's. Extractor A measures
+precision **90.9%** (10/11), recall **90.9%** (10/11) and the right company **90.9%** (10/11).
+Eleven true events is a small sample — one headline being judged differently moves the rate by
+several points — so the counts are published next to the rates.
+
+**Why that matters for reading the headline result.** The filings channel's events come from the
+SEC's own item codes, so the published null is a statistical model over event types and **the
+language model is not in that loop**. Without the extraction-quality number the page would show a
+null about a model that never ran.
 
 ### What the first measurement says (7 Dec 2026)
 
@@ -714,7 +778,7 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 ## 14. Open items — not yet decided
 
 - **Repo name**: `catalyst-radar` vs `news-signal` (working title is Catalyst Radar).
-- **Local model for extractor B**: Qwen3-8B vs Llama-3.1-8B — decided by the M5 ablation, not now.
+- **Local model for extractor B** — *decided 8 Dec 2026: the Space's default is `Qwen/Qwen2.5-7B-Instruct`.*
 - **API provider for extractor A** — *decided 5 Dec 2026: **Google AI Studio free tier**.* The desktop
   app's `minimax` provider cannot be used from a standalone script: its configured `apiKey` is a
   6-character placeholder and the real credential is injected at runtime by the
@@ -739,7 +803,8 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
   (`donne4real/catalyst-radar-extractor`), created private, with the model exposed as a
   Space variable and the default `Qwen/Qwen2.5-7B-Instruct`. The Space and the runner are
   written; the model has not run, because creating the Space needs a Hugging Face **write**
-  token and none is on this machine. The pilot (10 headlines) then measures
+  token and none is on this machine. The pilot (12 labelled headlines, so the run measures
+  on real events) then measures
   seconds-per-headline, JSON validity and quota use, and the full sample is sized against
   the 40 GPU-min/day PRO quota from that measurement rather than from an estimate.
 - **Actual free-tier quota** for Finnhub — published limits conflict across sources; verify with a
@@ -767,5 +832,7 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 5 Dec 2026 | **Incremental extraction persistence.** The extraction row is keyed by `(source key, extractor)` — `title_hash` for news, accession number for filings — because row ids differ between the local store and a fresh checkout. `corpus/extractions.jsonl` holds the record; `catalyst-radar extractions export\|import` reads and writes it; the daily job restores it before extracting, so a headline that has been read is never offered again. Verified on a store rebuilt from the two files alone: 933 headlines and 50 rows restored, **0 orphans**, **0** already-read headlines offered again, a full rerun **0 requests**, one new headline **1 request**, the next rerun **0 requests**, the file grew by exactly 1 row. Without this the daily job would ask for ~900 requests × every day of history against a 10,000-request daily ceiling. 125 tests pass. |
 | 7 Dec 2026 | **The price join (M2), and the project's first measurement.** Prices come from the Yahoo chart API — keyless, no account, one request per ticker returns the whole history (103 tickers, 1,026,850 daily bars, 1970 → 2026-12-07). The entry rule is chosen from the publication timestamp: news before 16:00 ET is tradable at that day's close, later news at the next trading day's close, filings at the next trading day's close. Today's unfinished session is excluded from every measurement. **The first result is a null one, published as such: across 17,838 material SEC filings (the item codes start in 2004, so 22 years), no event type beats the index — earnings +2.8 bps mean / −1.3 bps excess / 48.2% beat SPY, management +7.2 / +4.6 / 49.7%, mna +5.9 / +0.3 / 49.2%, regulatory −4.3 / −7.0 / 48.0%. 82% of filings were still followed by a move beyond the 0.3% noise band, so the market moves a lot; the direction just is not predictable from the event type, which is close to mechanical (good and bad news of the same type cancel) and is exactly why the ranking has to be measured against the baselines on a held-out window — M6/M7, not done. The news channel has 121 measurable events so far and a 46.6% directional hit rate, reported rather than buried. The daily job now fetches a price window that follows the corpus, measures what the flagged stocks did, and commits `corpus/returns.jsonl`. |
 | 7 Dec 2026 | **M5: the second extractor, written and checked but not yet run.** Extractor B is a Hugging Face **ZeroGPU Space** (`space/`) — a Gradio app that answers the same prompt as extractor A with the same JSON contract, reached with `gradio_client`. Three decisions are recorded in the code: the **model is a Space variable**, so the pilot can change it without a rebuild; the **default is `Qwen/Qwen2.5-7B-Instruct`**, because a frontier model compared with a very small one would confound model family with model capability — two competent models that disagree is a finding about the task, a weak model that disagrees is a finding about the weak model; and the **Space is private**, because an evaluation endpoint should not be open to callers. The **system prompt is its own argument**, so the small model gets a real system role exactly as extractor A gets — otherwise the ablation would be measuring the nudge rather than the model. The **sample is shared**: 300 headlines drawn with a fixed seed from extractor A's *read set*, so both models answer the same sources and the draw cannot favour either. Two live-call bugs were found by reading the client library rather than by running it: `gradio_client` renamed `hf_token` to `token` in 2.x (the old call would have raised `TypeError` on the first paid request), and Gradio stores `api_name` verbatim while the client asks for `"/" + name`, so the Space must declare the bare name `predict` or the client looks for `//predict` and finds nothing. Both are now covered by **a contract test that reads the Space's own source with `ast`** — the endpoint name the Space declares is the one the client asks for, the components are wired in the order the client sends them, the model is loaded at module level and never inside the `@spaces.GPU` call, and the model default in the code is the one the docs name. The contract test is itself **mutation-checked**: `scripts/mutation_check.py` breaks the Space four ways on purpose and confirms the suite notices each one (it caught one test that could not fail, which was fixed). The Space **has never run**: creating it needs a Hugging Face **write** token, and none is on this machine. **266 tests pass.** |
-| 7 Dec 2026 | **M6 and M7: the ranking and the evaluation harness.** The fixed priority score from §8 and a fitted ranker — an L2-regularised logistic regression over the same features — sit side by side, and the harness measures both against B0 (a random name mentioned that day, averaged over 200 draws), B1 (every name mentioned, equally weighted), B2 (VADER sentiment, top decile) and B3 (the index over the same window). The split is 2004–2019 to tune on and 2020–2026 to report on for filings — the report window deliberately covers the pandemic, the 2022 drawdown and the rate shock — and November to December 2026 for news. Two decisions were forced by the data and are now policy: **the harness refuses to fit anything below 200 measurable events in the train window** (the news channel has 32, and a regression with eighteen features fitted on thirty rows is a memory, not a ranker), and **the permutation test shuffles the returns across the whole window rather than among the picks** — the first version shuffled among the picks, which cannot change their mean, and returned p = 0.998 on a 6.0 bps result whose null mean was also 6.0. A **power check** is part of the test suite: on synthetic data with a planted edge the same code recovers it (hit rate > 55%, p < 0.05), and on synthetic data without one it reports a null. **The result is a null, published as such:** on seven held-out years the learned ranking returned +6.0 bps against the index over one day (95% interval [−3.0, +15.4], permutation p = 0.21) while the mentioned-basket returned +2.1 bps and a random pick +1.1 bps; over five days +24.3 bps against the basket's +14.2 bps (interval [2.9, 45.2], permutation p = 0.13). The ranking is ahead of every baseline and none of it is established. **What the null is about matters:** the filings channel's events come from the SEC's item codes, so the model that was measured is a statistical model over event types — the language model sits in the news channel, whose corpus is six weeks old and whose report window produced 3 top-decile picks, a placeholder rather than a measurement. The extractor's own direction calls were right 40% of the time on 70 measurable news events — below a coin flip on a sample too small to mean anything, published now rather than later. 200 tests pass. |
+| 7 Dec 2026 | **M6 and M7: the ranking and the evaluation harness.** The fixed priority score from §8 and a fitted ranker — an L2-regularised logistic regression over the same features — sit side by side, and the harness measures both against B0 (a random name mentioned that day, averaged over 200 draws), B1 (every name mentioned, equally weighted), B2 (VADER sentiment, top decile) and B3 (the index over the same window). The split is 2004–2019 to tune on and 2020–2026 to report on for filings — the report window deliberately covers the pandemic, the 2022 drawdown and the rate shock — and November to December 2026 for news. Two decisions were forced by the data and are now policy: **the harness refuses to fit anything below 200 measurable events in the train window** (the news channel has 32, and a regression with eighteen features fitted on thirty rows is a memory, not a ranker), and **the permutation test shuffles the returns across the whole window rather than among the picks** — the first version shuffled among the picks, which cannot change their mean, and returned p = 0.998 on a 6.0 bps result whose null mean was also 6.0. A **power check** is part of the test suite: on synthetic data with a planted edge the same code recovers it (hit rate > 55%, p < 0.05), and on synthetic data without one it reports a null. **The result is a null, published as such:** on seven held-out years the learned ranking returned +6.0 bps against the index over one day (95% interval [−3.0, +15.4], permutation p = 0.21) while the mentioned-basket returned +2.1 bps and a random pick +1.1 bps; over five days +24.3 bps against the basket's +14.2 bps (interval [2.9, 45.2], permutation p = 0.13). The ranking is ahead of every baseline and none of it is established. **What the null is about matters:** the filings channel's events come from the SEC's item codes, so the model that was measured is a statistical model over event types — the language model sits in the news channel, whose corpus was **[corrected 8 Dec 2026: not six weeks old — it was eight dense days, 3,336 of its 3,405 headlines from December; the figure was wrong when written]** and whose report window produced 3 top-decile picks, a placeholder rather than a measurement. The extractor's own direction calls were right 40% of the time on 70 measurable news events — below a coin flip on a sample too small to mean anything, published now rather than later. 200 tests pass. |
 | 7 Dec 2026 | **The dashboard: two structural bugs found and fixed.** The page at `radar.leyesapps.com` was live and looked right, and that was luck rather than design. **First, the automated jobs never deployed it.** The daily collection commits the day's events and pushes with `GITHUB_TOKEN`, and GitHub does not start a workflow run for a push made with `GITHUB_TOKEN` — so the deploy workflow was never triggered by the commit that carried the data. The page had only ever been refreshed when someone pushed from a laptop: the live data was a snapshot from 16:56 UTC while the pipeline had already moved on, and the commit the daily job made at 19:55 UTC would have published a *worse* view of the project had a deploy ever fired. The fix is structural rather than a workaround: **the job that produces the data deploys it**, at the end of the same run, and the separate deploy workflow is now manual only, for a change made by hand. **Second, the counts a runner published were the runner's counts, not the project's.** Only the headlines, the extractions and the returns are in the durable corpus; the filing history and the full price history are pulled locally and are not in the repository. A runner that restores the corpus therefore holds **9,613 filings, 6,283 price bars and 147 measured outcomes** against the project's **35,982 / 1,026,850 / 35,820** — and the store-behind-corpus guard watched only the headline count, so it never saw it. The published summary is now the **floor**: each count is published as the larger of the runner's and the one already published, which is true either way because these counts only grow; the headline triple is taken whole from one side so `unique + syndicated == articles` still holds; and the runner's own view is recorded in the file beside the difference rather than hidden. Verified on the real store: the published summary reads 35,982 filings, 1,026,850 price bars, 35,820 measured outcomes and 2,515 headlines, with the five news-side counts carried over from the runner that had the fuller view. **275 tests pass** |
+
+| 8 Dec 2026 | **The news corpus was eight days old, not six weeks — and the frozen train window could never have been filled by waiting.** Measured on the real store: 3,336 of the corpus's 3,405 headlines were December 2026, 65 were November and 4 were earlier, because the daily collector asks Google News for `when:1d` and so the corpus begins on the day the job starts. The evaluation's news split is frozen at November (train) and December (report) and the harness refuses to fit below 200 measurable train events, so the train window held 32 and **could never reach 200** — the window is in the past and nothing collects history. The channel where the language model actually does the work was therefore unmeasurable, and the published result was the filings channel alone: a statistical model over the SEC's own item codes, with no model in the loop. **Three measured findings about the feed:** `when:1m` is not a valid value and returns an empty feed (the earlier reading that the feed could not reach past a week was wrong); the RSS caps each query at 100 items, so the collector's batching of ~25 company names into one OR-query is the real limit; and **asking per company** gives each company its own 100 items across the window. `scripts/backfill_news.py --when 45d` did exactly that — 101 queries, 9,820 headlines seen, **November went from 65 headlines to 5,191**, and the corpus is now 11,726 (3,405 daily + 8,321 backfilled). **The split was not moved and nothing was tuned**: the window was pre-registered before any of this data existed. Each headline now records the collection rule it came under (`collection = 'daily'` or `'backfill'`) in the corpus file itself, so the rule survives the CI's rebuild from the file and the news measurement can be reported twice — once on the backfilled corpus alone, where both windows share one rule, and once on the whole corpus. **The statistics now admit their own dependence:** the published notes said the picks are not independent ("the same company files again next week and the market moves in runs") while the bootstrap resampled picks one at a time and the permutation shuffled returns across the whole window — so two dependence-aware statistics were added, both of which can only be harder to beat: a **clustered bootstrap** that resamples whole companies, and a **block permutation** that permutes returns *within* a trading week so the market's runs stay intact. **And the extraction's own accuracy is now published** (`site/data/extraction.json`): precision 90.9% (10/11), recall 90.9% (10/11), right company 90.9% (10/11) against the 50 hand-labelled headlines — the one measurement that *is* about the model, which the dashboard was not showing. The extraction runner now **batches its commits**: the store lives in a OneDrive-synced folder, so committing once per headline made the run disk-bound rather than model-bound (measured at 74 headlines a minute with six workers — about twelve seconds of overhead for a two-second request); batching is safe because the run is resumable. **289 tests pass** |

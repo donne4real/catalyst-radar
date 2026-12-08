@@ -1,7 +1,7 @@
 """Publishing the dashboard's data.
 
 The dashboard is a static site: no server, no database, no build step. It
-reads three JSON files the pipeline writes, and it is deployed to Cloudflare
+reads four JSON files the pipeline writes, and it is deployed to Cloudflare
 Pages the same way the portfolio hub is.
 
 | File | What it holds | How often it changes |
@@ -9,6 +9,7 @@ Pages the same way the portfolio hub is.
 | `events.json` | the events the extractor flagged, newest first | every day |
 | `summary.json` | what is in the corpus, and when it was published | every day |
 | `evaluation.json` | the measurement, with the baselines | once a week |
+| `extraction.json` | how accurate the extraction is on the hand-labelled sample | every day |
 
 They are separate on purpose. The events change every day and the
 measurement changes once a week, so a failed weekly job cannot leave the
@@ -25,6 +26,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .eval.ablation import load_labels, precision_recall
 from .jsonio import write_json
 from .report import report_events
 from .storage import Store
@@ -32,6 +34,7 @@ from .storage import Store
 EVENTS_FILE = "events.json"
 SUMMARY_FILE = "summary.json"
 EVALUATION_FILE = "evaluation.json"
+EXTRACTION_FILE = "extraction.json"
 
 # Counts that only ever go up. A published count is a fact about the project,
 # so a publish from a runner whose store holds a fraction of the real corpus
@@ -114,6 +117,69 @@ def _merge_counts(published: dict | None, runner: dict) -> tuple[dict, dict]:
     return merged, carried
 
 
+def _news_extractors(store: Store, channel: str = "news") -> list[str]:
+    """The extractors that have read this channel."""
+    rows = store.conn.execute(
+        "SELECT DISTINCT extractor FROM extractions WHERE source_kind = ? "
+        "ORDER BY extractor",
+        (channel,),
+    ).fetchall()
+    return [row["extractor"] for row in rows]
+
+
+def extraction_quality(
+    store: Store,
+    labels_path: Path | str | None,
+    *,
+    channel: str = "news",
+    extractors: list[str] | None = None,
+) -> dict:
+    """How accurate the extraction is, on the hand-labelled sample.
+
+    **Why this is published at all.** The headline measurement is the filings
+    channel, and its events come from the SEC's own item codes — the language
+    model is not in that loop, and the published notes say so. So the one
+    measurement that *is* about the model is the one that scores the extractor
+    against human labels. Without it the dashboard shows a null about a
+    statistical model over event types, and the accuracy of the thing that
+    actually reads the headlines is invisible.
+
+    **Why the counts are published next to the rates.** The sample is small:
+    50 headlines, 11 of them real events. One headline being judged
+    differently moves the rate by several points, so the rate is a statement
+    about the extractor being roughly right, not about it being right to the
+    decimal place. The counts are what make that visible.
+    """
+    if labels_path is None:
+        return {}
+    labels = load_labels(labels_path)
+    if not labels:
+        return {}
+
+    true_events = sum(1 for label in labels.values() if label.get("relevant"))
+    names = extractors if extractors is not None else _news_extractors(store, channel)
+    scored: list[dict] = []
+    for name in names:
+        result = precision_recall(store, name, labels, channel=channel)
+        if not result.get("scored"):
+            continue
+        scored.append({"extractor": name, **result})
+
+    return {
+        "channel": channel,
+        "label_sample": {
+            "labelled": len(labels),
+            "true_events": true_events,
+        },
+        "extractors": scored,
+        "note": (
+            "Read the counts, not the percentages. The sample is small, so one "
+            "headline being judged differently moves the rate by several "
+            "points."
+        ),
+    }
+
+
 def publish(
     store: Store,
     out_dir: Path | str,
@@ -122,6 +188,8 @@ def publish(
     limit: int = 60,
     horizon: int = 1,
     corpus_path: Path | str | None = None,
+    labels_path: Path | str | None = None,
+    channel: str = "news",
 ) -> dict:
     """Write the dashboard's data files.
 
@@ -191,12 +259,21 @@ def publish(
         summary_bytes = write_json(out / SUMMARY_FILE, summary)
 
     evaluation_path = out / EVALUATION_FILE
+
+    extraction_bytes = None
+    quality = extraction_quality(store, labels_path, channel=channel)
+    # Only publish a measurement. A file with no scored extractor in it is an
+    # empty promise, and the page already has an honest empty state for it.
+    if quality and quality["extractors"]:
+        extraction_bytes = write_json(out / EXTRACTION_FILE, quality)
+
     return {
         "generated_at": now,
         "events": len(events),
         "events_bytes": events_bytes,
         "summary_bytes": summary_bytes,
         "evaluation_present": evaluation_path.exists(),
+        "extraction_present": extraction_bytes is not None,
         "store_behind_corpus": behind,
         "counts_carried_over": carried,
         "out_dir": str(out),
