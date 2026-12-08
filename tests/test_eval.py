@@ -7,11 +7,19 @@ import random
 
 import pytest
 
-from catalyst_radar.eval.backtest import Candidate, evaluate, permutation_test, select
+from catalyst_radar.eval.backtest import (
+    Candidate,
+    block_permutation_test,
+    evaluate,
+    permutation_test,
+    select,
+    week_block,
+)
 from catalyst_radar.eval.metrics import (
     NOISE_BAND,
     bootstrap_ci,
     classify,
+    cluster_bootstrap_ci,
     coverage,
     directional_hit_rate,
     hit_rate,
@@ -218,6 +226,126 @@ def test_the_permutation_test_finds_a_planted_selection():
     observed = sum(c.excess for c in selection["2026-12-01"]) / len(selection["2026-12-01"])
     result = permutation_test(selection, candidates, observed=observed, draws=500, seed=11)
     assert result["p_value"] < 0.05
+
+
+# --------------------------------------------------- the dependence-aware tests
+
+def _clustered_picks(companies=20, per_company=20, seed=3):
+    """Picks that are correlated inside a company and spread across companies.
+
+    Each company has one return, repeated for all its picks — the same
+    company files again next week and moves the same way. Treating those picks
+    as independent observations is exactly the mistake the published notes
+    warn about.
+    """
+    rng = random.Random(seed)
+    candidates = []
+    for company in range(companies):
+        excess = rng.uniform(-0.02, 0.02)
+        for index in range(per_company):
+            candidates.append(
+                _candidate("2026-12-01", f"T{company:03d}", excess)
+            )
+    return candidates
+
+
+def test_the_clustered_interval_is_never_narrower_than_the_plain_one():
+    """Resampling whole companies can only make the interval wider."""
+    candidates = _clustered_picks()
+    values = [candidate.excess for candidate in candidates]
+    clusters: dict[str, list[float]] = {}
+    for candidate in candidates:
+        clusters.setdefault(candidate.ticker, []).append(candidate.excess)
+
+    plain_low, plain_high = bootstrap_ci(values, draws=800, seed=5)
+    cluster_low, cluster_high = cluster_bootstrap_ci(clusters, draws=800, seed=5)
+
+    assert cluster_low <= plain_low
+    assert cluster_high >= plain_high
+
+
+def test_the_clustered_interval_widens_materially_on_correlated_picks():
+    """The gap has to be big enough to matter, not just numerically bigger."""
+    candidates = _clustered_picks()
+    values = [candidate.excess for candidate in candidates]
+    clusters: dict[str, list[float]] = {}
+    for candidate in candidates:
+        clusters.setdefault(candidate.ticker, []).append(candidate.excess)
+
+    plain_low, plain_high = bootstrap_ci(values, draws=800, seed=5)
+    cluster_low, cluster_high = cluster_bootstrap_ci(clusters, draws=800, seed=5)
+
+    plain_width = plain_high - plain_low
+    cluster_width = cluster_high - cluster_low
+    assert cluster_width > plain_width * 1.5
+
+
+def test_the_clustered_interval_needs_more_than_one_cluster():
+    """One cluster is not a sample. There is no interval to give."""
+    single_low, single_high = cluster_bootstrap_ci({"A": [0.1, 0.2]})
+    empty_low, empty_high = cluster_bootstrap_ci({})
+
+    assert math.isnan(single_low) and math.isnan(single_high)
+    assert math.isnan(empty_low) and math.isnan(empty_high)
+
+
+def test_the_block_permutation_still_finds_a_planted_edge():
+    """A stricter null must still see a real edge, or it is just noise."""
+    candidates = []
+    for week in range(8):
+        # Mondays, so each week is its own ISO week and its own block.
+        day = f"2026-10-{26 + week * 7:02d}" if week < 2 else f"2026-11-{2 + (week - 2) * 7:02d}"
+        for index in range(6):
+            excess = 0.05 if index == 0 else -0.005
+            candidates.append(_candidate(day, f"W{week}T{index}", excess))
+    selection: dict[str, list] = {}
+    for candidate in candidates:
+        if candidate.excess > 0:
+            selection.setdefault(candidate.day, []).append(candidate)
+    observed = sum(c.excess for rows in selection.values() for c in rows) / sum(
+        len(rows) for rows in selection.values()
+    )
+    result = block_permutation_test(
+        selection, candidates, observed=observed, block_of=week_block, draws=500, seed=11
+    )
+    assert result["p_value"] < 0.05
+
+
+def test_the_block_permutation_is_never_more_significant_than_the_whole_window_one():
+    """Keeping the market's runs intact can only make the null harder to beat."""
+    candidates = []
+    for week in range(30):
+        day = f"2026-11-{week % 28 + 1:02d}"
+        # A week that moves together: the first half is up, the second is down.
+        for index in range(4):
+            excess = 0.04 if index < 2 else -0.04
+            candidates.append(_candidate(day, f"W{week}T{index}", excess))
+    picks = [c for c in candidates if c.excess > 0]
+    selection: dict[str, list] = {}
+    for candidate in picks:
+        selection.setdefault(candidate.day, []).append(candidate)
+    observed = sum(c.excess for c in picks) / len(picks)
+
+    whole = permutation_test(selection, candidates, observed=observed, draws=500, seed=13)
+    blocked = block_permutation_test(
+        selection, candidates, observed=observed, block_of=week_block, draws=500, seed=13
+    )
+    assert blocked["p_value"] >= whole["p_value"]
+
+
+def test_a_week_is_the_block():
+    """Two events in the same week share a block; a month later does not."""
+    first = _candidate("2026-11-04", "A", 0.01)
+    second = _candidate("2026-11-06", "B", 0.01)
+    later = _candidate("2026-12-08", "C", 0.01)
+    assert week_block(first) == week_block(second)
+    assert week_block(first) != week_block(later)
+
+
+def test_a_day_the_harness_cannot_parse_still_forms_a_block():
+    """A malformed date must not crash the permutation."""
+    odd = _candidate("not-a-date", "A", 0.01)
+    assert isinstance(week_block(odd), str)
 
 
 # ------------------------------------------------------------------ power

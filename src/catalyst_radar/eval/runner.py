@@ -28,11 +28,13 @@ from ..storage import Store
 from . import baselines
 from .backtest import (
     Candidate,
+    block_permutation_test,
     evaluate,
     load_candidates,
     permutation_test,
     select,
     story_clusters,
+    week_block,
 )
 from .metrics import DEFAULT_SEED, NOISE_BAND, Metrics, mean_bps
 from .prices import PriceLookup
@@ -68,8 +70,10 @@ class EvaluationResult:
     channel: str
     horizon: int
     split: Split
+    collection: str | None = None
     systems: list[SystemResult] = field(default_factory=list)
     permutation: dict = field(default_factory=dict)
+    permutation_block: dict = field(default_factory=dict)
     train_rows: int = 0
     report_rows: int = 0
     report_days: int = 0
@@ -167,9 +171,16 @@ def run_evaluation(
     l2_grid=L2_GRID,
     draws: int = baselines.B0_DRAWS,
     seed: int = DEFAULT_SEED,
+    collection: str | None = None,
     progress=None,
 ) -> EvaluationResult:
-    """Run the whole harness on one channel."""
+    """Run the whole harness on one channel.
+
+    `collection` restricts the news channel to one collection rule — the
+    headlines the daily collector gathered, or the ones the backfill gathered.
+    Measuring the train and the report window under **one** rule is the honest
+    version, because the two windows were not gathered the same way.
+    """
     settings = load_settings()
     universe = load_universe()
     aliases = load_aliases(settings.root / "config" / "aliases.txt")
@@ -186,6 +197,7 @@ def run_evaluation(
         extractor=extractor,
         tiers=tiers,
         clusters=clusters,
+        collection=collection,
     )
     train_candidates = [c for c in candidates if split.in_train(c.day)]
     report_candidates = [c for c in candidates if split.in_report(c.day)]
@@ -205,6 +217,7 @@ def run_evaluation(
         channel=channel,
         horizon=horizon,
         split=split,
+        collection=collection,
         train_rows=len(train_candidates),
         report_rows=len(report_candidates),
         report_days=len(days),
@@ -221,15 +234,20 @@ def run_evaluation(
         )
     else:
         result.notes.append(
-            "The news channel is where the language model sits. Its corpus is six weeks "
-            "old, so its train window is far too small to fit anything and its report "
-            "window holds too few picks to compare anything. The window is re-cut as the "
+            "The news channel is where the language model sits. Its corpus is young — the "
+            "daily collector asks Google News for the last day, so the corpus begins on "
+            "the day the job starts — and its train window was **backfilled** from the "
+            "feed's own history rather than collected, so the train and the report window "
+            "were not gathered the same way. The window is frozen and re-cut as the "
             "corpus grows."
         )
     result.notes.append(
         "The picks are not independent — the same company files again next week and the "
-        "market moves in runs — so the bootstrap interval and the permutation p-value "
-        "are both, if anything, too confident."
+        "market moves in runs — so the plain bootstrap interval and the whole-window "
+        "permutation p-value are both, if anything, too confident. The clustered "
+        "interval (resampling whole companies) and the block p-value (permuting within "
+        "a trading week, so the market's runs stay intact) are the honest ones, and "
+        "they can only be harder to beat."
     )
 
     # --- fit on the train window ------------------------------------------
@@ -315,12 +333,40 @@ def run_evaluation(
                 seed=seed,
             ),
         }
+        # The same question asked of a null that keeps the market's runs
+        # intact. It can only be harder to beat, and it is the one that
+        # agrees with the note about the picks not being independent.
+        result.permutation_block = {
+            "SYS-FIXED": block_permutation_test(
+                fixed_selection,
+                report_candidates,
+                observed=result.by_name("SYS-FIXED").metrics.mean_excess_bps / 10_000.0,
+                block_of=week_block,
+                seed=seed,
+            ),
+            "SYS-LEARNED": block_permutation_test(
+                learned_selection,
+                report_candidates,
+                observed=result.by_name("SYS-LEARNED").metrics.mean_excess_bps / 10_000.0,
+                block_of=week_block,
+                seed=seed,
+            ),
+        }
     else:
         result.permutation = {
             "SYS-FIXED": permutation_test(
                 fixed_selection,
                 report_candidates,
                 observed=result.by_name("SYS-FIXED").metrics.mean_excess_bps / 10_000.0,
+                seed=seed,
+            )
+        }
+        result.permutation_block = {
+            "SYS-FIXED": block_permutation_test(
+                fixed_selection,
+                report_candidates,
+                observed=result.by_name("SYS-FIXED").metrics.mean_excess_bps / 10_000.0,
+                block_of=week_block,
                 seed=seed,
             )
         }

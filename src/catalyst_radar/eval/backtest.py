@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import date
 
 from ..coverage import cluster_stories
 from ..score import EventFeatures, severity_for
@@ -27,6 +28,7 @@ from .metrics import (
     NOISE_BAND,
     Metrics,
     bootstrap_ci,
+    cluster_bootstrap_ci,
     coverage as coverage_metric,
     directional_hit_rate,
     hit_rate,
@@ -42,6 +44,21 @@ FILINGS_EXTRACTOR = "sec:item-codes"
 # The filing event types worth measuring. "other" is a catch-all and is left
 # out, for the same reason the price join leaves it out.
 MATERIAL_EVENT_TYPES = ("earnings", "mna", "management", "regulatory")
+
+
+def week_block(candidate: "Candidate") -> str:
+    """The trading week a candidate falls in.
+
+    **The market moves in runs**, so a week's returns belong together. The
+    block is the week, and the permutation keeps a week whole rather than
+    letting a pick be paired with a return from a different regime.
+    """
+    day = (candidate.day or "")[:10]
+    try:
+        year, week, _ = date.fromisoformat(day).isocalendar()
+    except ValueError:
+        return day
+    return f"{year}-W{week:02d}"
 
 
 @dataclass
@@ -65,7 +82,7 @@ class Candidate:
         return self.ret - self.bench_ret
 
 
-def _news_rows(store, horizon: int, extractor: str | None):
+def _news_rows(store, horizon: int, extractor: str | None, collection: str | None = None):
     sql = (
         "SELECT e.source_id AS article_id, e.extractor, e.ticker, e.event_type,"
         " e.direction, e.confidence, a.domain,"
@@ -81,6 +98,11 @@ def _news_rows(store, horizon: int, extractor: str | None):
     if extractor:
         sql += " AND e.extractor = ?"
         params.append(extractor)
+    if collection:
+        # Which collection rule the headline came under. The train and the
+        # report window can then be measured under one rule instead of two.
+        sql += " AND COALESCE(a.collection, 'daily') = ?"
+        params.append(collection)
     return store.conn.execute(sql, params).fetchall()
 
 
@@ -110,12 +132,13 @@ def load_candidates(
     end: str | None = None,
     tiers: dict | None = None,
     clusters: dict | None = None,
+    collection: str | None = None,
 ) -> list[Candidate]:
     """The measurable events of a channel, with their ranking features."""
     candidates: list[Candidate] = []
 
     if channel == "news":
-        for row in _news_rows(store, horizon, extractor):
+        for row in _news_rows(store, horizon, extractor, collection):
             day = row["event_date"]
             if start and day < start:
                 continue
@@ -242,6 +265,15 @@ def evaluate(
     directional, call_count = directional_hit_rate(calls, band)
     mean, (low, high) = mean_bps(excesses), bootstrap_ci(excesses)
 
+    # The plain interval resamples picks one at a time; the clustered one
+    # resamples whole companies, because the same company files again next
+    # week and the picks are not independent. The clustered interval can only
+    # be wider, and it is the one to quote.
+    by_company: dict[str, list[float]] = {}
+    for candidate in picks:
+        by_company.setdefault(candidate.ticker or "", []).append(candidate.excess)
+    cluster_low, cluster_high = cluster_bootstrap_ci(by_company)
+
     ic = spearman(
         [candidate.score for candidate in candidates],
         [candidate.excess for candidate in candidates],
@@ -280,8 +312,83 @@ def evaluate(
         extras={
             "daily_mean_excess_bps": mean_bps(daily_means),
             "mean_return_bps": mean_bps([candidate.ret for candidate in picks]),
+            "ci_low_bps_clustered": cluster_low,
+            "ci_high_bps_clustered": cluster_high,
+            "clusters": len(by_company),
         },
     )
+
+
+def block_permutation_test(
+    selection: dict[str, list[Candidate]],
+    candidates: list[Candidate],
+    *,
+    observed: float,
+    block_of,
+    draws: int = 2000,
+    seed: int = 20261207,
+) -> dict:
+    """The permutation test that keeps the market's runs intact.
+
+    The whole-window shuffle lets a pick be paired with a return from a
+    completely different regime — the pandemic, the 2022 drawdown, a calm
+    quarter — which is what makes that null distribution too wide and the
+    p-value too small. **The market moves in runs**, and the published notes
+    already say so; the test has to agree with them.
+
+    Permuting *within* blocks keeps a block's moves together. A block is one
+    week of trading, so the null is the honest one: the ranking did no better
+    than picking at random inside the same weeks. The block sizes are
+    preserved exactly, so the null is computed on the same number of picks as
+    the observation, and it can only be harder to beat than the whole-window
+    shuffle.
+    """
+    import numpy as np
+
+    picks = [candidate for day in sorted(selection) for candidate in selection[day]]
+    if len(picks) < 2 or len(candidates) < 2:
+        return {"p_value": float("nan"), "draws": 0, "null_mean_bps": float("nan")}
+
+    position = {id(candidate): index for index, candidate in enumerate(candidates)}
+    pick_positions = [position[id(candidate)] for candidate in picks if id(candidate) in position]
+    if len(pick_positions) < 2:
+        return {"p_value": float("nan"), "draws": 0, "null_mean_bps": float("nan")}
+
+    values = np.array([candidate.excess for candidate in candidates], dtype=float)
+
+    # The candidate slots in each block, and the pick slots in each block.
+    block_slots: dict[str, list[int]] = {}
+    for index, candidate in enumerate(candidates):
+        block_slots.setdefault(block_of(candidate), []).append(index)
+    pick_slots: dict[str, list[int]] = {}
+    for slot in pick_positions:
+        pick_slots.setdefault(block_of(candidates[slot]), []).append(slot)
+
+    # Where in the pick list each slot sits, so the null mean is assembled in
+    # the same order every draw.
+    where = {slot: index for index, slot in enumerate(pick_positions)}
+
+    rng = np.random.default_rng(seed)
+    null = np.empty(int(draws), dtype=float)
+    for index in range(int(draws)):
+        assigned = np.empty(len(pick_positions), dtype=float)
+        for block, slots in pick_slots.items():
+            # This block's own returns, shuffled among the block's own slots.
+            permuted = rng.permutation(values[block_slots[block]])
+            for offset, slot in enumerate(slots):
+                assigned[where[slot]] = permuted[offset]
+        null[index] = assigned.mean()
+
+    observed_bps = observed * 10_000.0
+    null_bps = null * 10_000.0
+    at_least_as_extreme = int(np.sum(np.abs(null_bps) >= abs(observed_bps)))
+    return {
+        "p_value": (1 + at_least_as_extreme) / (int(draws) + 1),
+        "draws": int(draws),
+        "null_mean_bps": float(null_bps.mean()),
+        "null_std_bps": float(null_bps.std()),
+        "blocks": len(pick_slots),
+    }
 
 
 def permutation_test(

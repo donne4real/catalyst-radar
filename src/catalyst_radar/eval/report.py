@@ -130,6 +130,10 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
     marker = "#" * title_level
     role = _role(result)
     suffix = " — preview" if role == "preview" else ""
+    if result.collection == "backfill":
+        suffix += " — one collection rule (backfilled headlines only)"
+    elif result.collection is None and result.channel == "news":
+        suffix += " — every headline collected"
     add(f"{marker} Catalyst Radar — evaluation: {channel_label}, {result.horizon}-day horizon{suffix}")
     add("")
     add(
@@ -152,9 +156,9 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
     add("")
     add(
         "| | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | "
-        "95% interval | IC | Coverage | Turnover |"
+        "95% interval | 95% interval, clustered by company | IC | Coverage | Turnover |"
     )
-    add("|---|---|---|---|---|---|---|---|---|---|")
+    add("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for system in result.systems:
         metrics = system.metrics
         directional = (
@@ -162,11 +166,19 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
             if metrics.directional_calls
             else "—"
         )
+        clustered = metrics.extras.get("ci_low_bps_clustered")
+        clustered_high = metrics.extras.get("ci_high_bps_clustered")
+        clustered_cell = (
+            _interval(clustered, clustered_high)
+            if clustered is not None and clustered_high is not None
+            else "—"
+        )
         add(
             f"| {system.name} | {system.label} | {metrics.picks:,} | "
             f"{_percent(metrics.hit_rate)} | {directional} | "
             f"{_number(metrics.mean_excess_bps)} | "
             f"{_interval(metrics.ci_low_bps, metrics.ci_high_bps)} | "
+            f"{clustered_cell} | "
             f"{_number(metrics.ic, 3)} | {_percent(metrics.coverage)} | "
             f"{_percent(metrics.turnover)} |"
         )
@@ -208,6 +220,43 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
                 f"| {name} | {_number(values.get('p_value', float('nan')), 3)} | "
                 f"{_number(values.get('null_mean_bps'))} | {values.get('draws', 0):,} |"
             )
+        add("")
+
+    if result.permutation_block:
+        add("## The permutation test, with the market's runs kept intact")
+        add("")
+        add(
+            "**The picks are not independent.** The same company files again next week, "
+            "and the market moves in runs, so shuffling returns across the *whole* window "
+            "lets a pick be paired with a return from a completely different regime — the "
+            "pandemic, the 2022 drawdown, a calm quarter. That makes the null above too "
+            "wide and the p-value too small."
+        )
+        add("")
+        add(
+            "So the same test is run again, permuting returns *within* a trading week, "
+            "which keeps a week's moves together. The null is then the honest one: the "
+            "ranking did no better than picking at random inside the same weeks. It can "
+            "only be harder to beat, and the block sizes are preserved exactly, so the "
+            "null is computed on the same number of picks as the observation."
+        )
+        add("")
+        add("| System | p-value (block permutation) | Null mean (bps) | Weeks | Draws |")
+        add("|---|---|---|---|---|")
+        for name, values in result.permutation_block.items():
+            add(
+                f"| {name} | {_number(values.get('p_value', float('nan')), 3)} | "
+                f"{_number(values.get('null_mean_bps'))} | {values.get('blocks', 0):,} | "
+                f"{values.get('draws', 0):,} |"
+            )
+        add("")
+        add(
+            "The confidence intervals above have the same problem, and the same answer: "
+            "the plain bootstrap resamples picks one at a time as if they were unrelated "
+            "observations. The clustered interval resamples whole **companies**, so the "
+            "dependence inside a company is kept. It can only be wider, and it is in the "
+            "table above as `95% interval, clustered by company`."
+        )
         add("")
 
     add("## How the ranker was fitted")
@@ -271,16 +320,21 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
                 "mean_excess_bps": metrics.mean_excess_bps,
                 "ci_low_bps": metrics.ci_low_bps,
                 "ci_high_bps": metrics.ci_high_bps,
+                "ci_low_bps_clustered": metrics.extras.get("ci_low_bps_clustered"),
+                "ci_high_bps_clustered": metrics.extras.get("ci_high_bps_clustered"),
+                "clusters": metrics.extras.get("clusters"),
                 "ic": metrics.ic,
                 "coverage": metrics.coverage,
                 "turnover": metrics.turnover,
                 "directional_hit_rate": metrics.directional_hit_rate,
                 "p_value": permutation.get("p_value"),
+                "p_value_block": (result.permutation_block.get(system.name) or {}).get("p_value"),
             }
         channels.append(
             {
                 "channel": result.channel,
                 "channel_label": "news" if result.channel == "news" else "SEC filings",
+                "collection": result.collection or "daily+backfill",
                 "horizon": result.horizon,
                 "role": _role(result),
                 "window": {

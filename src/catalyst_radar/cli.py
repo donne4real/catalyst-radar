@@ -209,6 +209,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="How many days of events to publish.")
     publish.add_argument("--horizon", type=int, default=1,
                          help="Which measured horizon to publish: 1 day, 5 days.")
+    publish.add_argument("--labels", type=Path, default=None,
+                         help="The hand-labelled sample to score the extraction "
+                              "against. No labels, no extraction-quality file.")
 
     evaluate.add_argument("--horizon", default="1",
                           help="Trading-day horizons to measure over, e.g. 1 or 1,5.")
@@ -224,6 +227,11 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Write the results to this file instead of stdout.")
     evaluate.add_argument("--json-out", type=Path, default=None,
                           help="Write the results as JSON to this file, for the dashboard.")
+    evaluate.add_argument("--collection", default=None,
+                          choices=["daily", "backfill"],
+                          help="Restrict the news channel to one collection rule. "
+                               "'backfill' measures the train and report windows "
+                               "under the same rule, which is the honest version.")
     evaluate.add_argument("--json", action="store_true",
                           help="Print the results as JSON as well.")
 
@@ -336,8 +344,27 @@ def main(argv: list[str] | None = None) -> int:
                             top_fraction=args.top_fraction,
                             band=args.band,
                             draws=args.draws,
+                            collection=args.collection,
                         )
                     )
+                    # The news channel's train window was backfilled and its
+                    # report window was not, so it is measured a second time
+                    # under one collection rule. Both are published: the
+                    # one-rule measurement is the honest one, the wider one
+                    # has more in it.
+                    if channel == "news" and args.collection is None:
+                        results.append(
+                            run_evaluation(
+                                store,
+                                channel=channel,
+                                horizon=horizon,
+                                extractor=args.extractor,
+                                top_fraction=args.top_fraction,
+                                band=args.band,
+                                draws=args.draws,
+                                collection="backfill",
+                            )
+                        )
         text = render_all(results) if len(results) > 1 else render_evaluation(results[0])
 
         if args.json or args.json_out:
@@ -361,6 +388,11 @@ def main(argv: list[str] | None = None) -> int:
         from .corpus import corpus_path
         from .publish import publish as publish_data
 
+        labels = args.labels
+        if labels is None:
+            candidate = settings.root / "labels" / "labelled.jsonl"
+            labels = candidate if candidate.exists() else None
+
         with Store(settings.db_path()) as store:
             result = publish_data(
                 store,
@@ -369,6 +401,7 @@ def main(argv: list[str] | None = None) -> int:
                 limit=args.limit,
                 horizon=args.horizon,
                 corpus_path=corpus_path(settings),
+                labels_path=labels,
             )
         print(dump_json(result), end="")
         behind = result.get("store_behind_corpus") or 0

@@ -102,6 +102,42 @@ def bootstrap_ci(
     return low, high
 
 
+def cluster_bootstrap_ci(
+    clusters: dict[str, list[float]],
+    *,
+    draws: int = 2000,
+    seed: int = DEFAULT_SEED,
+    alpha: float = 0.05,
+) -> tuple[float, float]:
+    """A percentile bootstrap interval that resamples whole clusters.
+
+    The plain bootstrap resamples individual picks, and the picks are **not**
+    independent: the same company files again next week, and the market moves
+    in runs. Treating a thousand picks as a thousand unrelated observations
+    answers "what would this number look like if these picks had nothing to
+    do with each other", which is not the question — and it makes the interval
+    too narrow.
+
+    Resampling whole clusters keeps the dependence inside a cluster, so the
+    interval can only get wider. That is the honest direction: a wider
+    interval never turns a null into a result.
+
+    `clusters` maps a cluster name to the values in it.
+    """
+    groups = [values for values in clusters.values() if values]
+    if len(groups) < 2:
+        return float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    means = np.empty(int(draws), dtype=float)
+    for index in range(int(draws)):
+        picks = rng.integers(0, len(groups), size=len(groups))
+        sample = [value for pick in picks for value in groups[pick]]
+        means[index] = float(np.mean(sample))
+    low = float(np.percentile(means, 100 * alpha / 2)) * 10_000.0
+    high = float(np.percentile(means, 100 * (1 - alpha / 2))) * 10_000.0
+    return low, high
+
+
 def rankdata(values) -> list[float]:
     """Ranks with ties averaged."""
     array = np.asarray(values, dtype=float)
