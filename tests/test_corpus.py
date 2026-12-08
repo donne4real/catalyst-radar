@@ -81,6 +81,106 @@ def test_exporting_twice_does_not_duplicate(settings):
     assert len(lines) == 1
 
 
+def test_a_headline_defaults_to_the_daily_collection_rule(settings):
+    """The daily collector is the default, so nothing has to opt in to it."""
+    with Store(settings.db_path()) as store:
+        run_id = store.start_run()
+        row_id, status = store.insert_article(
+            Article(title=HEADLINE, url="https://x", source="google_news"), run_id
+        )
+        assert status == "new"
+        row = store.conn.execute(
+            "SELECT collection FROM articles WHERE id = ?", (row_id,)
+        ).fetchone()
+
+    assert row["collection"] == "daily"
+
+
+def test_the_collection_rule_survives_a_rebuild_from_the_file(settings):
+    """The CI job rebuilds the store from the corpus file every run.
+
+    A backfilled headline and a daily-collected one are not the same kind of
+    evidence, and the evaluation has to be able to tell them apart afterwards.
+    So the rule has to live in the file, not only in the working store.
+    """
+    path = settings.root / "corpus" / "headlines.jsonl"
+
+    with Store(settings.db_path()) as store:
+        run_id = store.start_run()
+        store.insert_article(
+            Article(
+                title=HEADLINE,
+                url="https://x",
+                source="google_news",
+                published_at="2026-11-04T10:00:00+00:00",
+                collection="backfill",
+            ),
+            run_id,
+        )
+        store.insert_article(
+            Article(
+                title="Microsoft beats cloud forecasts as Azure grows",
+                url="https://y",
+                source="google_news",
+                published_at="2026-12-05T10:00:00+00:00",
+            ),
+            run_id,
+        )
+        export_corpus(store, path)
+
+    # The file says which rule each headline came under.
+    records = [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    by_title = {record["title"]: record for record in records}
+    assert by_title[HEADLINE]["collection"] == "backfill"
+    assert by_title["Microsoft beats cloud forecasts as Azure grows"]["collection"] == "daily"
+
+    # And a fresh store rebuilt from that file knows the same thing.
+    with Store(settings.db_path()) as store:
+        store.conn.execute("DELETE FROM articles")
+        store.conn.commit()
+        import_corpus(store, path)
+        rows = {
+            row["title"]: row["collection"]
+            for row in store.conn.execute("SELECT title, collection FROM articles")
+        }
+
+    assert rows[HEADLINE] == "backfill"
+    assert rows["Microsoft beats cloud forecasts as Azure grows"] == "daily"
+
+
+def test_a_corpus_written_before_the_rule_existed_still_imports(settings):
+    """An older corpus file has no `collection` key. It must still import."""
+    path = settings.root / "corpus" / "headlines.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "title_hash": "abc123",
+                "title": HEADLINE,
+                "url": "https://x",
+                "publisher": "Reuters",
+                "source": "google_news",
+                "published_at": "2026-12-05T10:00:00+00:00",
+                "first_seen_at": "2026-12-06T02:00:00+00:00",
+                "duplicate_of": None,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    with Store(settings.db_path()) as store:
+        result = import_corpus(store, path)
+        row = store.conn.execute("SELECT collection FROM articles").fetchone()
+
+    assert result["imported"] == 1
+    assert row["collection"] == "daily"
+
+
 def test_a_syndicated_copy_keeps_its_link_to_the_original(settings):
     path = settings.root / "corpus" / "headlines.jsonl"
 

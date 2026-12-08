@@ -19,6 +19,18 @@ venv/
 *.sqlite
 *.sqlite3
 *.db
+# SQLite's own sidecar files. `*.sqlite` does not match them — the journal is
+# `catalyst.sqlite-journal` — and one of them appearing in a commit is a
+# transient file that means nothing to anyone reading the repository.
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+*.db-wal
+*.db-shm
 data/cache/
 
 # Model artefacts (extractor B weights are pulled at runtime, not vendored)

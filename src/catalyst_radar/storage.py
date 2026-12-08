@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS articles (
     published_at    TEXT,
     first_seen_at   TEXT NOT NULL,
     duplicate_of    INTEGER REFERENCES articles(id),
-    run_id          TEXT
+    run_id          TEXT,
+    collection      TEXT DEFAULT 'daily'
 );
 CREATE INDEX IF NOT EXISTS idx_articles_seen ON articles(first_seen_at);
 CREATE INDEX IF NOT EXISTS idx_articles_sig  ON articles(token_signature);
@@ -161,6 +162,7 @@ class Article:
     language: str | None = None
     source_country: str | None = None
     published_at: str | None = None
+    collection: str = "daily"
 
 
 @dataclass
@@ -240,6 +242,9 @@ class Store:
         wanted = {
             "runs": {
                 "articles_filtered": "INTEGER DEFAULT 0",
+            },
+            "articles": {
+                "collection": "TEXT DEFAULT 'daily'",
             },
         }
         for table, columns in wanted.items():
@@ -329,8 +334,8 @@ class Store:
 
         cur = self.conn.execute(
             "INSERT INTO articles (title_hash, token_signature, tokens, title, url, domain, source,"
-            " language, source_country, published_at, first_seen_at, duplicate_of, run_id)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " language, source_country, published_at, first_seen_at, duplicate_of, run_id,"
+            " collection) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 th,
                 token_signature(article.title),
@@ -345,6 +350,7 @@ class Store:
                 utcnow(),
                 duplicate_of,
                 run_id,
+                article.collection or "daily",
             ),
         )
         row_id = int(cur.lastrowid)

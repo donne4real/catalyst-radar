@@ -126,6 +126,7 @@ def ingest_google_news(
     session: requests.Session | None = None,
     limit: int | None = None,
     when: str | None = None,
+    collection: str = "daily",
     progress=None,
 ) -> dict:
     """Collect headlines for every watched company from Google News."""
@@ -171,6 +172,7 @@ def ingest_google_news(
                 source="google_news",
                 language="english",
                 published_at=raw.get("published_at"),
+                collection=collection,
             )
             _, status = store.insert_article(article, run_id)
             if status == "new":

@@ -85,6 +85,7 @@ def export_corpus(store: Store, path: Path) -> dict:
                 "published_at": row["published_at"],
                 "first_seen_at": row["first_seen_at"],
                 "duplicate_of": row["canonical_hash"],
+                "collection": row["collection"] or "daily",
             }
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             known.add(row["title_hash"])
@@ -119,7 +120,7 @@ def import_corpus(store: Store, path: Path) -> dict:
         cur = store.conn.execute(
             "INSERT OR IGNORE INTO articles (title_hash, token_signature, tokens, title, url,"
             " domain, source, language, source_country, published_at, first_seen_at,"
-            " duplicate_of, run_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " duplicate_of, run_id, collection) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 digest,
                 token_signature(title),
@@ -134,6 +135,7 @@ def import_corpus(store: Store, path: Path) -> dict:
                 record.get("first_seen_at"),
                 duplicate_of,
                 record.get("run_id"),
+                record.get("collection") or "daily",
             ),
         )
         if cur.lastrowid:
