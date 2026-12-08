@@ -29,13 +29,25 @@ GUARD_REJECTIONS = ("ticker_rejected", "quote_rejected")
 
 # How many rows are written before the store is committed.
 #
-# The store lives in a OneDrive-synced folder, so a commit is an fsync *and* a
-# sync round-trip. Committing once per headline made the run disk-bound
-# rather than model-bound: measured at 74 headlines a minute with six
-# workers, which is about twelve seconds of overhead for a request that
-# takes two. Batching the commits is safe because the run is resumable — a
-# headline with no extraction row is simply read again — so a crash loses
-# the rows of the last batch and nothing else.
+# The store lives in a OneDrive-synced folder, so a commit is an fsync as well
+# as a write. It is *not* what limits the run: measured on this machine, a
+# commit costs about 6 ms and the whole backfill wrote 200 rows in 1.1 s that
+# way, which is under one per cent of the wall clock at the rate the run
+# actually goes. (An earlier note in this file said the opposite — that the
+# run was disk-bound and that a commit cost twelve seconds. That was wrong,
+# and the measurement that contradicts it is recorded in DESIGN.md.)
+#
+# What limits the run is the model's latency per headline. Measured on the
+# real corpus: 72 headlines a minute with six workers, 102 a minute with
+# twelve — the free tier's own 0.35 s spacing would allow 171, so the run is
+# waiting on the model, not on the quota and not on the disk.
+#
+# Batching the commits is still right, for two reasons: it keeps the write
+# off the critical path, and it makes progress visible, because a reader
+# watching the store saw the row count move every 200 headlines instead of
+# every headline and read it as a stall. It is safe because the run is
+# resumable — a headline with no extraction row is simply read again — so a
+# crash loses the rows of the last batch and nothing else.
 COMMIT_EVERY = 200
 
 
