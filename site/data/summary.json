@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-07T21:29:02+00:00",
+  "generated_at": "2026-12-08T18:50:31+00:00",
   "counts": {
     "filings": 35982,
     "runs": 9,
-    "extractions": 2487,
-    "extractions_passed": 695,
+    "extractions": 3173,
+    "extractions_passed": 902,
     "prices": 1026850,
     "event_returns": 35820,
-    "articles": 2648,
-    "articles_unique": 2487,
-    "articles_syndicated": 161
+    "articles": 3405,
+    "articles_unique": 3173,
+    "articles_syndicated": 232
   },
   "news": {
-    "headlines": 2487,
-    "syndicated_copies": 161,
-    "headlines_read": 2487,
-    "events_flagged": 695
+    "headlines": 3173,
+    "syndicated_copies": 232,
+    "headlines_read": 3173,
+    "events_flagged": 902
   },
   "filings": {
     "filings": 35982,
@@ -29,14 +29,14 @@
     "event_returns": 35820
   },
   "runner_counts": {
-    "articles": 2648,
-    "articles_unique": 2487,
-    "articles_syndicated": 161,
-    "filings": 9616,
+    "articles": 3405,
+    "articles_unique": 3173,
+    "articles_syndicated": 232,
+    "filings": 9612,
     "runs": 2,
-    "extractions": 2487,
-    "extractions_passed": 695,
-    "prices": 6283,
-    "event_returns": 147
+    "extractions": 3173,
+    "extractions_passed": 902,
+    "prices": 6386,
+    "event_returns": 355
   }
 }
