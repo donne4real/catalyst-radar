@@ -1,0 +1,30 @@
+{
+  "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+  "space": "donne4real/catalyst-radar-extractor",
+  "model": null,
+  "mode": "pilot",
+  "sample_size": 12,
+  "attempted": 12,
+  "relevant": 2,
+  "usable": 2,
+  "errors": 0,
+  "invalid": 0,
+  "elapsed_seconds": 34.9,
+  "seconds_per_headline": 2.91,
+  "stats": {
+    "extractor": "hf-zero:donne4real/catalyst-radar-extractor",
+    "channel": "news",
+    "attempted": 12,
+    "relevant": 2,
+    "usable": 2,
+    "guard_rejected": 0,
+    "invalid": 0,
+    "errors": 0,
+    "requests": 12,
+    "prompt_tokens": 0,
+    "output_tokens": 0,
+    "thought_tokens": 0,
+    "echo_whole": 12,
+    "guard_breakdown": {}
+  }
+}

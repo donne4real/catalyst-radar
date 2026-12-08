@@ -45,6 +45,29 @@ from catalyst_radar.storage import Store  # noqa: E402
 SAMPLE = PROJECT / "labels" / "ab_sample.txt"
 LABELS = PROJECT / "labels" / "labelled.jsonl"
 
+# The model the Space's own code loads when nothing is set. The measurement
+# names the model, so this has to agree with `space/app.py`.
+SPACE_DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+
+
+def space_model(space_id: str | None) -> str | None:
+    """The model the Space is actually running.
+
+    A measurement that does not name the model is a measurement about
+    nothing. The Space's own `MODEL_ID` variable wins; the Space's code
+    default is the fallback. It is read from the Hub rather than typed in, so
+    the record cannot claim a model the Space was not running.
+    """
+    if not space_id:
+        return None
+    try:
+        from huggingface_hub import HfApi
+        variables = HfApi().get_space_variables(space_id) or {}
+    except Exception:
+        return SPACE_DEFAULT_MODEL
+    value = variables.get("MODEL_ID")
+    return value or SPACE_DEFAULT_MODEL
+
 
 def preview(settings, keys: list[str], limit: int | None, space_id: str | None) -> int:
     """Show what a run would read, without reading anything.
@@ -167,7 +190,7 @@ def main() -> int:
     measurement = {
         "extractor": extractor.name,
         "space": args.space,
-        "model": args.model,
+        "model": args.model or space_model(args.space),
         "mode": "pilot" if args.pilot else "full",
         "sample_size": len(keys),
         "attempted": attempted,

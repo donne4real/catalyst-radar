@@ -48,7 +48,9 @@ def create(space_id: str, private: bool = True) -> None:
     """Create the Space with ZeroGPU hardware.
 
     It is private by default: this is an evaluation endpoint, and an open one
-    would let anyone call it.
+    would let anyone call it. The privacy is **checked afterwards** rather than
+    assumed, because a Space that is public for even a few minutes is a Space
+    that was open.
     """
     from huggingface_hub import HfApi
 
@@ -62,6 +64,24 @@ def create(space_id: str, private: bool = True) -> None:
         exist_ok=True,
     )
     print(f"space ready: {space_id}")
+
+    # The hardware is asked for again here. `create_repo` takes it, but a Space
+    # that already existed is not re-created, so its hardware would be left
+    # alone — and a 7B model on CPU hardware is not a pilot, it is a wait.
+    try:
+        api.request_space_hardware(space_id, hardware="zero-a10g")
+        print("hardware: zero-a10g requested")
+    except Exception as exc:
+        print(f"hardware request failed: {exc}")
+
+    info = api.space_info(space_id)
+    if info.private is not private:
+        raise SystemExit(
+            f"the Space is {'public' if not info.private else 'private'}, "
+            f"and it was created as {'private' if private else 'public'}. "
+            "Fix the privacy before using it."
+        )
+    print(f"privacy: {'private' if info.private else 'public'} (verified)")
 
 
 def push(space_id: str) -> None:
@@ -88,7 +108,9 @@ def main() -> int:
     parser.add_argument("--space", default=os.environ.get("HF_SPACE", DEFAULT_SPACE))
     parser.add_argument("--create", action="store_true", help="Create the Space.")
     parser.add_argument("--push", action="store_true", help="Upload the files.")
-    parser.add_argument("--private", action="store_true", help="Make it private.")
+    parser.add_argument("--public", action="store_true",
+                        help="Make the Space public. It is private unless this is given: "
+                             "an evaluation endpoint should not be callable by anyone.")
     args = parser.parse_args()
 
     if not args.create and not args.push:
@@ -96,7 +118,7 @@ def main() -> int:
         return 1
 
     if args.create:
-        create(args.space, private=args.private)
+        create(args.space, private=not args.public)
     if args.push:
         push(args.space)
     return 0
