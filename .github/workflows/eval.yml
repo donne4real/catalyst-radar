@@ -8,9 +8,17 @@ name: Weekly evaluation
 # repository alone, by anyone, without this laptop.
 on:
   schedule:
-    # Monday 07:23 UTC. Off the hour on purpose, and off the daily
-    # collection's slot so the two do not fight over the same repository.
+    # **Two days, not one.** The Monday slot has never fired on this
+    # repository: a weekly cron that is missed waits a week, and the
+    # scheduler here has been delivering events hours late. Thursday is a
+    # fallback, so a missed Monday is caught within days rather than a week.
+    # The measurement is re-cut as the corpus grows, so cutting it twice a
+    # week makes it fresher, not wrong.
+    #
+    # 07:23 UTC on Mondays and Thursdays — off the hour, and off the daily
+    # collection's slots so the two do not fight over the same repository.
     - cron: "23 7 * * 1"
+    - cron: "23 7 * * 4"
   workflow_dispatch:
 
 permissions:
