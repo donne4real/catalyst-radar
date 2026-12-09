@@ -303,6 +303,54 @@ def report_events(store: Store, limit: int = 25, since_days: int | None = 1,
     return events
 
 
+def report_follow_through(
+    store: Store,
+    limit: int = 25,
+    since_days: int | None = FOLLOW_THROUGH_DAYS,
+) -> list[dict]:
+    """The flagged events the market has already answered, as JSON.
+
+    The same numbers the digest prints, in the shape the dashboard renders:
+    the move itself and the difference between it and the index's, at both
+    horizons. A move inside the noise band is reported as too small to call,
+    which is the same rule the evaluation harness uses.
+    """
+    events = []
+    for row in _measured_events(store, limit, since_days):
+        move1 = row["ret1"]
+        move5 = row["ret5"]
+        excess1 = (
+            move1 - row["bench1"]
+            if move1 is not None and row["bench1"] is not None
+            else None
+        )
+        excess5 = (
+            move5 - row["bench5"]
+            if move5 is not None and row["bench5"] is not None
+            else None
+        )
+        events.append(
+            {
+                "published_at": row["published_at"],
+                "ticker": row["ticker"],
+                "company": row["company"],
+                "event_plain": _plain_event(row["event_type"]),
+                "summary": row["summary"],
+                "headline": row["title"],
+                "url": row["url"],
+                "ret_1d": move1,
+                "excess_1d": excess1,
+                "ret_5d": move5,
+                "excess_5d": excess5,
+                "outcome_1d_plain": _plain_money(move1, None),
+                "outcome_5d_plain": _plain_money(move5, None),
+                "against_index_1d_plain": _against_index(excess1),
+                "against_index_5d_plain": _against_index(excess5),
+            }
+        )
+    return events
+
+
 def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
                   horizon: int = 1) -> str:
     """The daily digest, in plain English."""

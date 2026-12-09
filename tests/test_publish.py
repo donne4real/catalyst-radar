@@ -156,6 +156,42 @@ def test_the_published_events_are_the_ones_that_were_flagged(settings, tmp_path)
     assert payload["events"][0]["headline"] == HEADLINE
 
 
+def test_the_published_page_carries_the_follow_through(settings, tmp_path):
+    """The cards cover two days and cannot be scored; the page has to close the loop."""
+    from catalyst_radar.storage import EventReturn
+
+    with Store(settings.db_path()) as store:
+        seed(store)
+        store.upsert_event_return(
+            EventReturn(
+                source_kind="news",
+                source_id=1,
+                extractor="gemini:test",
+                event_date="2026-12-06",
+                horizon=1,
+                ticker="AAPL",
+                entry_date="2026-12-07",
+                entry_close=100.0,
+                exit_date="2026-12-08",
+                exit_close=102.0,
+                ret=0.02,
+                benchmark="SPY",
+                benchmark_ret=0.005,
+            )
+        )
+        publish(store, tmp_path / "site" / "data", since_days=3)
+
+    payload = strict_loads(
+        (tmp_path / "site" / "data" / "events.json").read_text(encoding="utf-8")
+    )
+    rows = payload["follow_through"]
+    assert len(rows) == 1
+    assert rows[0]["ticker"] == "AAPL"
+    assert rows[0]["ret_1d"] == pytest.approx(0.02)
+    assert rows[0]["excess_1d"] == pytest.approx(0.015)
+    assert "ahead of the index" in rows[0]["against_index_1d_plain"]
+
+
 def test_a_store_behind_the_corpus_is_reported_not_published_silently(settings, tmp_path):
     """The store is a working copy; the corpus file is the record."""
     corpus = tmp_path / "headlines.jsonl"

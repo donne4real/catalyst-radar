@@ -28,7 +28,7 @@ from pathlib import Path
 
 from .eval.ablation import load_labels, precision_recall
 from .jsonio import write_json
-from .report import report_events
+from .report import report_events, report_follow_through
 from .storage import Store
 
 EVENTS_FILE = "events.json"
@@ -214,6 +214,11 @@ def publish(
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     events = report_events(store, limit=limit, since_days=since_days, horizon=horizon)
+    # The follow-through: the flagged events the market has already answered.
+    # The window the cards above cover is a day or two old, so nothing in it
+    # can be scored yet — without this the page shows a list of events and no
+    # idea whether any of them were right.
+    follow_through = report_follow_through(store, limit=limit)
     events_bytes = write_json(
         out / EVENTS_FILE,
         {
@@ -221,6 +226,7 @@ def publish(
             "since_days": since_days,
             "count": len(events),
             "events": events,
+            "follow_through": follow_through,
         },
     )
 

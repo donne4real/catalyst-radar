@@ -117,6 +117,66 @@
     });
   }
 
+  /* What the stocks did — the events the market has already answered.
+   *
+   * The cards above are the last day or two, and the market has not closed on
+   * the days they point at yet, so they all read "waiting for the close".
+   * This is the other half: the flagged events the market *has* answered,
+   * with the move and the difference from the index. */
+  function renderFollowThrough(payload) {
+    var host = document.getElementById("follow-through");
+    host.textContent = "";
+
+    var rows = (payload && payload.follow_through) || [];
+    if (!rows.length) {
+      host.appendChild(el("p", "empty",
+        "Nothing the system flagged has a measured move yet. The market has not had the " +
+        "days it needs, and a move that has not happened is not a result."));
+      return;
+    }
+
+    var beats = 0;
+    var behind = 0;
+    rows.forEach(function (row) {
+      if (row.excess_1d === null || row.excess_1d === undefined) return;
+      if (row.excess_1d > 0.003) beats += 1;
+      else if (row.excess_1d < -0.003) behind += 1;
+    });
+
+    host.appendChild(el("p", "measure",
+      "The last " + rows.length + " flagged event(s) the market has had time to answer. " +
+      "Over one day, " + beats + " of them beat the index by more than the 0.3% band and " +
+      behind + " fell behind it. Every flagged event counts separately, so a story several " +
+      "headlines carried is counted several times."));
+
+    var table = el("table");
+    var head = el("tr");
+    ["When", "Company", "What happened", "1 day", "Against the index", "5 days",
+     "Against the index"]
+      .forEach(function (label, index) {
+        head.appendChild(el("th", index === 0 ? null : "num", label));
+      });
+    table.appendChild(head);
+
+    rows.forEach(function (row) {
+      var tr = el("tr");
+      var when = (row.published_at || "").slice(0, 10) || "—";
+      tr.appendChild(el("td", null, when));
+      tr.appendChild(el("td", null, row.ticker + (row.company ? " — " + row.company : "")));
+      tr.appendChild(el("td", null, row.summary || row.event_plain || "—"));
+      tr.appendChild(el("td", "num", row.outcome_1d_plain || "—"));
+      tr.appendChild(el("td", "num", row.against_index_1d_plain || "—"));
+      tr.appendChild(el("td", "num", row.outcome_5d_plain || "—"));
+      tr.appendChild(el("td", "num", row.against_index_5d_plain || "—"));
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+    host.appendChild(el("p", "note-small",
+      "Against the index is the difference between the stock's move and the index's over the " +
+      "same days. A move inside the 0.3% band is not a call in either direction — the same " +
+      "band the evaluation harness uses."));
+  }
+
   /* --------------------------------------------------------- the measurement */
 
   function horizonLabel(channel) {
@@ -538,6 +598,10 @@
       host.textContent = "";
       host.appendChild(el("p", "empty",
         "The events could not be loaded (" + error.message + "). The data is in the repository."));
+    });
+
+    get("events.json").then(renderFollowThrough).catch(function () {
+      renderFollowThrough(null);
     });
 
     get("summary.json").then(renderCounts).catch(function () {
