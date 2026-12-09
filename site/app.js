@@ -469,6 +469,67 @@
       "Published " + when(payload.generated_at) + "."));
   }
 
+  /* ------------------------------------------------------------- features */
+
+  /* What each feature of the learned ranker is worth to it.
+   *
+   * Measured by leaving the feature out and refitting, on the train window
+   * only — so this is a picture of the model, not a measurement of it. The
+   * measurement lives in the evaluation panel above, on the held-out window. */
+  function renderFeatures(payload) {
+    var host = document.getElementById("features");
+    host.textContent = "";
+    if (!payload) return;
+
+    var channels = payload.channels || [];
+    var fitted = channels.filter(function (channel) { return channel.fitted; });
+    if (!fitted.length) {
+      host.appendChild(el("p", "empty",
+        "The decomposition is being run. It is written in the repository."));
+      return;
+    }
+
+    fitted.forEach(function (channel) {
+      var label = channel.channel === "news" ? "news" : "SEC filings";
+      var heading = label + ", " + channel.horizon + "-day";
+      if (channel.collection === "backfill") heading += " (backfilled headlines only)";
+      host.appendChild(el("h3", "sub", "What each feature is worth — " + heading));
+
+      var table = el("table");
+      var head = el("tr");
+      ["Feature", "Contribution (bps)", "95% interval", "Established?"]
+        .forEach(function (name, index) {
+          head.appendChild(el("th", index === 0 ? null : "num", name));
+        });
+      table.appendChild(head);
+
+      channel.features.forEach(function (row) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, row.feature));
+        tr.appendChild(el("td", "num", bps(row.contribution_bps)));
+        tr.appendChild(el("td", "num",
+          bps(row.ci_low_bps) + " to " + bps(row.ci_high_bps)));
+        tr.appendChild(el("td", "num", row.established ? "yes" : "no"));
+        table.appendChild(tr);
+      });
+      host.appendChild(table);
+      host.appendChild(el("p", "note-small",
+        "Measured on the train window (" + num(channel.rows) + " measurable events, " +
+        "full model " + bps(channel.base_objective_bps) + " bps). The contribution is the " +
+        "fall in the train window's top-decile excess return when the feature is left out " +
+        "and the whole model is refitted; the interval resamples whole days, because picks " +
+        "within a day are not independent. **Established** means the interval sits on one " +
+        "side of zero."));
+    });
+
+    host.appendChild(el("p", "note-small",
+      "This is a description of the model on the window it was fitted on, not a " +
+      "measurement of whether it works. A negative contribution means the model does " +
+      "better without the feature on its own training data, which usually means the " +
+      "feature was helping it memorise rather than generalise. Whether the ranker works is " +
+      "answered in the measurement above, on the window it was never fitted on."));
+  }
+
   /* ------------------------------------------------------------------- boot */
 
   function boot() {
@@ -491,6 +552,10 @@
 
     get("extraction.json").then(renderExtraction).catch(function () {
       renderExtraction(null);
+    });
+
+    get("features.json").then(renderFeatures).catch(function () {
+      renderFeatures(null);
     });
 
     get("events.json").then(function (payload) {

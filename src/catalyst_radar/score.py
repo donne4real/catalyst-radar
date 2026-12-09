@@ -177,11 +177,24 @@ class LearnedRanker:
     iterations: int = 0
     train_loss: float = float("nan")
     name: str = "learned"
+    # Which features this model was fitted on. It is a tuple rather than a
+    # single number so that a model fitted *without* one feature still reads
+    # its own row the way it was trained to.
+    feature_names: tuple[str, ...] = FEATURE_NAMES
+
+    @property
+    def body_indices(self) -> tuple[int, ...]:
+        """Where this model's features sit in the full feature vector."""
+        return tuple(
+            FEATURE_NAMES.index(name)
+            for name in self.feature_names
+            if name != "bias"
+        )
 
     def _standardise(self, row: list[float]) -> list[float]:
         out = [1.0]
-        for value, mean, scale in zip(row[1:], self.means, self.scales):
-            out.append((value - mean) / scale if scale else 0.0)
+        for index, mean, scale in zip(self.body_indices, self.means, self.scales):
+            out.append((row[index] - mean) / scale if scale else 0.0)
         return out
 
     def probability(self, features: EventFeatures) -> float:
@@ -213,6 +226,7 @@ def fit_ranker(
     l2: float = 1.0,
     iterations: int = 4000,
     learning_rate: float = 0.15,
+    drop: tuple[str, ...] | list[str] | set[str] = (),
 ) -> LearnedRanker:
     """Fit the logistic regression on the train window.
 
@@ -220,11 +234,29 @@ def fit_ranker(
     a move up beyond the noise band, 0.0 for a move down beyond it, and 0.5
     for a move inside the band — which carries no directional information and
     is therefore treated as neither.
+
+    **`drop` removes features from the fit.** It exists so a model can be
+    refitted without one feature and the difference measured — the
+    decomposition. The dropped column is removed from the design matrix
+    entirely rather than set to zero, so the model cannot read the feature
+    back out of the scaling.
     """
     if not rows:
         raise ValueError("cannot fit a ranker on no rows")
 
-    raw = np.array([feature_vector(features) for features, _ in rows], dtype=float)
+    dropped = set(drop)
+    unknown = dropped - set(FEATURE_NAMES)
+    if unknown:
+        raise KeyError(f"unknown feature(s): {sorted(unknown)}")
+    kept = tuple(name for name in FEATURE_NAMES if name not in dropped)
+
+    raw = np.array(
+        [
+            [value for name, value in zip(FEATURE_NAMES, feature_vector(features)) if name in kept]
+            for features, _ in rows
+        ],
+        dtype=float,
+    )
     labels = np.array([float(label) for _, label in rows], dtype=float)
 
     body = raw[:, 1:]
@@ -253,6 +285,7 @@ def fit_ranker(
         l2=float(l2),
         iterations=int(iterations),
         train_loss=float(loss),
+        feature_names=kept,
     )
 
 

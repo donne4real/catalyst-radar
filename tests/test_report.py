@@ -130,3 +130,86 @@ def _return(source_kind, source_id, ticker, ret):
         benchmark="SPY",
         benchmark_ret=0.0,
     )
+
+
+def _return_with_benchmark(source_kind, source_id, ticker, ret, benchmark_ret):
+    from catalyst_radar.storage import EventReturn
+
+    return EventReturn(
+        source_kind=source_kind,
+        source_id=source_id,
+        extractor="gemini:test",
+        event_date="2026-12-06",
+        horizon=1,
+        ticker=ticker,
+        entry_date="2026-12-07",
+        entry_close=100.0,
+        exit_date="2026-12-08",
+        exit_close=100.0 * (1 + ret),
+        ret=ret,
+        benchmark="SPY",
+        benchmark_ret=benchmark_ret,
+    )
+
+
+# ------------------------------------------------- the follow-through section
+
+
+def test_the_digest_reports_what_the_stocks_did(settings):
+    """The loop has to close: an event with a measured move has to say so."""
+    with Store(settings.db_path()) as store:
+        article_id = seed(store, HEADLINE, "AAPL", True, "Apple beat expectations.")
+        store.upsert_event_return(
+            _return_with_benchmark("news", article_id, "AAPL", 0.02, 0.005)
+        )
+        text = render_digest(store, since_days=3)
+
+    assert "## What the stocks did" in text
+    assert "ahead of the index" in text
+    assert "up 2.0%" in text
+
+
+def test_the_follow_through_is_measured_against_the_index_not_the_stock(settings):
+    """A stock that fell while the index fell further is ahead of it."""
+    with Store(settings.db_path()) as store:
+        article_id = seed(store, HEADLINE, "AAPL", True, "Apple beat expectations.")
+        store.upsert_event_return(
+            _return_with_benchmark("news", article_id, "AAPL", -0.01, -0.03)
+        )
+        text = render_digest(store, since_days=3)
+
+    assert "ahead of the index by 2.0%" in text
+    assert "behind the index" not in text.split("## Filings worth reading")[0]
+
+
+def test_the_scorecard_counts_the_events_behind_the_index(settings):
+    """The track record is published with the count behind it."""
+    with Store(settings.db_path()) as store:
+        article_id = seed(store, HEADLINE, "AAPL", True, "Apple beat expectations.")
+        store.upsert_event_return(
+            _return_with_benchmark("news", article_id, "AAPL", -0.02, 0.0)
+        )
+        text = render_digest(store, since_days=3)
+
+    assert "The scorecard" in text
+    assert "fell behind it" in text
+
+
+def test_the_digest_shows_the_systems_own_priority(settings):
+    """The reader has to be able to see which event the system rated highest."""
+    with Store(settings.db_path()) as store:
+        seed(store, HEADLINE, "AAPL", True, "Apple beat expectations.")
+        text = render_digest(store, since_days=3)
+
+    assert "Priority" in text
+    assert "severity × direction" in text
+
+
+def test_a_digest_with_nothing_measured_says_so(settings):
+    """An empty measurement is a valid answer and is stated as one."""
+    with Store(settings.db_path()) as store:
+        seed(store, HEADLINE, "AAPL", True, "Apple beat expectations.")
+        text = render_digest(store, since_days=3)
+
+    assert "## What the stocks did" in text
+    assert "has not had the days it needs" in text

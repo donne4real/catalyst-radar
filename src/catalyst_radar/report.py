@@ -22,8 +22,18 @@ still 1.2%, whether it is called "up 1.2%" or "a 1.2% gain".
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from .config import load_settings
+from .score import EventFeatures, severity_for
+from .sources import load_tiers, source_weight
 from .storage import Store
+
+# How many days back the digest looks for events whose follow-through now
+# exists. The window the digest itself covers is a day or two — too fresh for
+# the market to have answered — so the follow-through is reported separately,
+# over a fortnight.
+FOLLOW_THROUGH_DAYS = 14
 
 # The vocabulary, in plain English. The technical values stay in the repo and
 # in the results document.
@@ -86,7 +96,8 @@ def _flagged_events(store: Store, limit: int, since_days: int | None,
                     horizon: int = 1) -> list:
     """The events the system flagged and the guards accepted."""
     sql = (
-        "SELECT e.ticker, e.company, e.event_type, e.direction, e.confidence,"
+        "SELECT e.source_id AS source_id, e.ticker, e.company, e.event_type, e.direction,"
+        " e.confidence,"
         " e.quoted_sentence, e.summary, e.extractor, a.title, a.url, a.domain,"
         " a.published_at, r.ret AS ret, r.benchmark_ret AS benchmark_ret"
         " FROM extractions e"
@@ -104,6 +115,130 @@ def _flagged_events(store: Store, limit: int, since_days: int | None,
     sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC LIMIT ?"
     params.append(int(limit))
     return store.conn.execute(sql, params).fetchall()
+
+
+def _outlet_counts(store: Store) -> dict[int, int]:
+    """How many copies of each story the store holds.
+
+    The store links a syndicated copy to the article it copies, so the count
+    of copies is the cheapest honest measure of how many outlets carried the
+    story. It is not the full story-cluster count the evaluation harness
+    computes — that one clusters by headline wording across every article in
+    the corpus — but it is the same idea, and it costs one query instead of a
+    pass over the whole corpus.
+    """
+    counts: dict[int, int] = {}
+    rows = store.conn.execute(
+        "SELECT duplicate_of, COUNT(*) AS copies FROM articles"
+        " WHERE duplicate_of IS NOT NULL GROUP BY duplicate_of"
+    ).fetchall()
+    for row in rows:
+        counts[int(row["duplicate_of"])] = int(row["copies"])
+    return counts
+
+
+def _priority(row, tiers, outlets: int) -> float:
+    """The system's own priority score for one event.
+
+    It is the design document's formula, unfitted: severity × direction ×
+    source weight × log(1 + outlets). The sign matters — a negative event
+    scores negative — so the digest orders by how *material* an event is
+    rather than by which way it points, and shows the sign in the column.
+    """
+    features = EventFeatures(
+        event_type=row["event_type"] or "unknown",
+        direction=row["direction"] or "unclear",
+        confidence=float(row["confidence"] or 0.0),
+        severity=severity_for(row["event_type"]),
+        source_weight=source_weight(row["domain"], tiers),
+        outlets=max(1, outlets),
+    )
+    return features.priority
+
+
+def _measured_events(store: Store, limit: int, since_days: int | None) -> list:
+    """The flagged events whose follow-through the market has already given.
+
+    This is the part of the digest that closes the loop. The window the
+    digest covers is a day or two old, so nothing in it can be scored yet;
+    these are the events from the last fortnight whose one-day and five-day
+    moves now exist.
+    """
+    sql = (
+        "SELECT e.source_id AS source_id, e.ticker, e.company, e.event_type, e.direction,"
+        " e.confidence,"
+        " e.summary, e.quoted_sentence, a.title, a.url, a.domain, a.published_at,"
+        " r1.ret AS ret1, r1.benchmark_ret AS bench1,"
+        " r5.ret AS ret5, r5.benchmark_ret AS bench5"
+        " FROM extractions e"
+        " JOIN articles a ON a.id = e.source_id AND e.source_kind = 'news'"
+        " LEFT JOIN event_returns r1 ON r1.source_kind = 'news'"
+        "   AND r1.source_id = e.source_id AND r1.extractor = e.extractor AND r1.horizon = 1"
+        " LEFT JOIN event_returns r5 ON r5.source_kind = 'news'"
+        "   AND r5.source_id = e.source_id AND r5.extractor = e.extractor AND r5.horizon = 5"
+        " WHERE e.relevant = 1 AND e.guard_status = 'pass'"
+        "   AND (r1.ret IS NOT NULL OR r5.ret IS NOT NULL)"
+    )
+    params: list = []
+    if since_days:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+        sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
+        params.append(cutoff)
+    sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC LIMIT ?"
+    params.append(int(limit))
+    return store.conn.execute(sql, params).fetchall()
+
+
+def _against_index(excess: float | None) -> str:
+    """One phrase about how the stock did against the index."""
+    if excess is None:
+        return "—"
+    if abs(excess) <= NOISE_BAND:
+        return "level with the index"
+    if excess > 0:
+        return f"ahead of the index by {excess * 100:.1f}%"
+    return f"behind the index by {abs(excess) * 100:.1f}%"
+
+
+def _follow_through_scorecard(one_day: list[float], five_days: list[float]) -> list[str]:
+    """What the system's own calls have actually done so far.
+
+    The number is published whatever it is, and the count is published with it
+    — a rate over a handful of events is not a track record, and the sentence
+    says how many events it is over.
+    """
+    def describe(excesses: list[float], label: str) -> str:
+        if not excesses:
+            return ""
+        beats = sum(1 for value in excesses if value > NOISE_BAND)
+        behind = sum(1 for value in excesses if value < -NOISE_BAND)
+        inside = len(excesses) - beats - behind
+        mean = sum(excesses) / len(excesses) * 10_000
+        return (
+            f"- Over {label}: **{beats}** of {len(excesses)} beat the index by more than the "
+            f"noise band, **{behind}** fell behind it, and **{inside}** moved less than the band "
+            f"can call. The average excess against the index was **{mean:+,.1f} bps**."
+        )
+
+    lines = ["**The scorecard, on what the market has already answered.**", ""]
+    for text in (
+        describe(one_day, "one day"),
+        describe(five_days, "five days"),
+    ):
+        if text:
+            lines.append(text)
+    if not one_day and not five_days:
+        lines.append("Nothing can be scored yet.")
+    lines.append("")
+    lines.append(
+        "This is the system's own track record on the events it flagged — not a backtest, and not "
+        "the same measurement as the evaluation harness, which scores the *ranking* on a held-out "
+        "window. It is the number that tells a reader whether the pipeline is worth reading. Two "
+        "things about how to read it: every **flagged event** counts separately, so a story that "
+        "several headlines carried is counted several times; and it covers every event the "
+        "system flagged, not the ones it would have ranked at the top."
+    )
+    return lines
 
 
 def _rejected_examples(store: Store, limit: int = 4) -> list:
@@ -189,6 +324,10 @@ def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
 
     window = f"the last {since_days} day(s)" if since_days else "everything"
 
+    tiers = load_tiers(load_settings().root / "config" / "source_tiers.txt")
+    copies = _outlet_counts(store)
+    measured = _measured_events(store, limit, FOLLOW_THROUGH_DAYS)
+
     lines = [
         "# Catalyst Radar — daily digest",
         "",
@@ -211,10 +350,14 @@ def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
             f"**{len(events)}** event(s) in this window — **{scored}** of them can be scored"
             " already; the rest are waiting for the market to close on the days they point at.",
             "",
-            "| When | Company | What happened | Which way | Confidence | The stock |",
-            "|---|---|---|---|---|---|",
+            "| When | Company | What happened | Which way | Confidence | Priority | The stock |",
+            "|---|---|---|---|---|---|---|",
         ]
-        for row in events:
+        ranked = sorted(
+            events,
+            key=lambda row: -abs(_priority(row, tiers, copies.get(row["source_id"], 0) + 1)),
+        )
+        for row in ranked:
             when = (row["published_at"] or "")[:10] or "—"
             company = row["company"] or row["ticker"] or "—"
             summary = (row["summary"] or _plain_event(row["event_type"])).replace("|", "/")
@@ -225,15 +368,82 @@ def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
             direction = DIRECTION_PLAIN_ENGLISH.get(row["direction"] or "unclear", "")
             confidence = row["confidence"]
             confidence_text = f"{confidence:.2f}" if confidence is not None else "—"
+            priority = _priority(row, tiers, copies.get(row["source_id"], 0) + 1)
             lines.append(
                 f"| {when} | **{row['ticker']}** — {company} | {summary} | {direction} "
-                f"| {confidence_text} | {_plain_money(row['ret'], row['benchmark_ret'])} |"
+                f"| {confidence_text} | {priority:+.2f} | "
+                f"{_plain_money(row['ret'], row['benchmark_ret'])} |"
             )
         lines.append("")
         lines += [
             "Every row links to the headline it came from, and every row was checked twice before",
             "it was allowed in: the ticker has to be on the S&P 100 list the system holds, and the",
             "sentence the model quoted has to appear word for word in the headline.",
+            "",
+            "**Priority** is the system's own score — severity × direction × the publisher's weight",
+            "× how many outlets carried the story. It is signed, so a negative score means bad news;",
+            "the rows are ordered by how *material* each event is, so bad news is not buried at the",
+            "bottom. It is the design document's formula, unfitted.",
+            "",
+        ]
+
+    # ------------------------------------------------- what the stocks did
+    lines += ["## What the stocks did", ""]
+    if not measured:
+        lines += [
+            "Nothing the system flagged in the last fortnight has a measured move yet. The market",
+            "has not had the days it needs, and a move that has not happened is not a result.",
+            "",
+        ]
+    else:
+        lines += [
+            f"The last **{len(measured)}** flagged event(s) the market has had time to answer, with",
+            "the move measured from the close the event was tradable at:",
+            "",
+            "| When | Company | What happened | 1 day | vs index (1 day) | 5 days | vs index (5 days) |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        one_day = []
+        five_days = []
+        rows: list[tuple[float, str]] = []
+        for row in measured:
+            when = (row["published_at"] or "")[:10] or "—"
+            company = row["company"] or row["ticker"] or "—"
+            summary = (row["summary"] or _plain_event(row["event_type"])).replace("|", "/")
+            if len(summary) > 90:
+                summary = summary[:87] + "..."
+            if row["url"]:
+                summary = f"[{summary}]({row['url']})"
+            move1 = row["ret1"]
+            move5 = row["ret5"]
+            excess1 = None
+            excess5 = None
+            if move1 is not None and row["bench1"] is not None:
+                excess1 = move1 - row["bench1"]
+                one_day.append(excess1)
+            if move5 is not None and row["bench5"] is not None:
+                excess5 = move5 - row["bench5"]
+                five_days.append(excess5)
+            line = (
+                f"| {when} | **{row['ticker']}** — {company} | {summary} | "
+                f"{_plain_money(move1, None) if move1 is not None else '—'} | "
+                f"{_against_index(excess1)} | "
+                f"{_plain_money(move5, None) if move5 is not None else '—'} | "
+                f"{_against_index(excess5)} |"
+            )
+            rows.append((abs(_priority(row, tiers, copies.get(row["source_id"], 0) + 1)), line))
+        # The most material outcome comes first, so the reader does not have to
+        # hunt for it.
+        rows.sort(key=lambda item: -item[0])
+        lines.extend(line for _, line in rows)
+        lines.append("")
+        lines += _follow_through_scorecard(one_day, five_days)
+        lines.append("")
+        lines += [
+            "**Against the index** is the difference between the stock's move and the index's over",
+            "the same days. A move inside the 0.3% band is not a call, in either direction — the",
+            "band is the same one the evaluation harness uses, so the digest and the measurement",
+            "cannot disagree about what counts as a move.",
             "",
         ]
 

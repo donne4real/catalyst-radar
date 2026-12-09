@@ -1,0 +1,676 @@
+{
+  "channels": [
+    {
+      "channel": "filing",
+      "horizon": 1,
+      "collection": null,
+      "window": {
+        "train_start": "2004-01-01",
+        "train_end": "2019-12-31"
+      },
+      "rows": 12147,
+      "fitted": true,
+      "l2": 0.1,
+      "base_objective_bps": 2.088071294746935,
+      "features": [
+        {
+          "feature": "type_earnings",
+          "coefficient": -0.008722996260599618,
+          "objective_without_bps": 1.7410513286877485,
+          "contribution_bps": 0.3470199660591866,
+          "ci_low_bps": -0.43639976565514194,
+          "ci_high_bps": 1.2287230690762645,
+          "established": false
+        },
+        {
+          "feature": "type_regulatory",
+          "coefficient": 0.002061838007622754,
+          "objective_without_bps": 1.7410513286877485,
+          "contribution_bps": 0.3470199660591866,
+          "ci_low_bps": -0.43639976565514194,
+          "ci_high_bps": 1.2287230690762645,
+          "established": false
+        },
+        {
+          "feature": "confidence",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "direction_negative",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "direction_positive",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "log_outlets",
+          "coefficient": -2.4653589134104307e-29,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "severity",
+          "coefficient": -0.004094975556248056,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "source_weight",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_financing",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_guidance",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_litigation",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_macro",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_management",
+          "coefficient": 0.004094975556248075,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_mna",
+          "coefficient": 0.005589387099670177,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_other",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_product",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_unknown",
+          "coefficient": 0.0,
+          "objective_without_bps": 2.088071294746935,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        }
+      ]
+    },
+    {
+      "channel": "filing",
+      "horizon": 5,
+      "collection": null,
+      "window": {
+        "train_start": "2004-01-01",
+        "train_end": "2019-12-31"
+      },
+      "rows": 12147,
+      "fitted": true,
+      "l2": 0.1,
+      "base_objective_bps": 1.0759371075697088,
+      "features": [
+        {
+          "feature": "type_regulatory",
+          "coefficient": 0.007245130163272821,
+          "objective_without_bps": -1.0741165199222977,
+          "contribution_bps": 2.1500536274920066,
+          "ci_low_bps": -0.6221847394330006,
+          "ci_high_bps": 4.978080323893653,
+          "established": false
+        },
+        {
+          "feature": "confidence",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "direction_negative",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "direction_positive",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "log_outlets",
+          "coefficient": 1.7800316357350757e-29,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "severity",
+          "coefficient": -0.005379727985176856,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "source_weight",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_earnings",
+          "coefficient": -0.008192577804083587,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_financing",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_guidance",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_litigation",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_macro",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_management",
+          "coefficient": 0.005379727985176864,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_mna",
+          "coefficient": 0.0014458338354857733,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_other",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_product",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_unknown",
+          "coefficient": 0.0,
+          "objective_without_bps": 1.0759371075697088,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        }
+      ]
+    },
+    {
+      "channel": "news",
+      "horizon": 1,
+      "collection": null,
+      "window": {
+        "train_start": "2026-11-01",
+        "train_end": "2026-11-30"
+      },
+      "rows": 1896,
+      "fitted": true,
+      "l2": 10.0,
+      "base_objective_bps": 19.915828071158476,
+      "features": [
+        {
+          "feature": "type_earnings",
+          "coefficient": 0.0014203157808681548,
+          "objective_without_bps": 4.321839233266229,
+          "contribution_bps": 15.593988837892248,
+          "ci_low_bps": -28.11793222022834,
+          "ci_high_bps": 59.30698696114653,
+          "established": false
+        },
+        {
+          "feature": "direction_positive",
+          "coefficient": -0.000676213034920003,
+          "objective_without_bps": 7.609729343618846,
+          "contribution_bps": 12.30609872753963,
+          "ci_low_bps": 1.5823047256785407,
+          "ci_high_bps": 28.39274740648784,
+          "established": true
+        },
+        {
+          "feature": "direction_negative",
+          "coefficient": 0.0011733034710410095,
+          "objective_without_bps": 8.264918171649839,
+          "contribution_bps": 11.650909899508637,
+          "ci_low_bps": -14.092720491391674,
+          "ci_high_bps": 36.86468680777639,
+          "established": false
+        },
+        {
+          "feature": "type_macro",
+          "coefficient": 0.0019409014373720323,
+          "objective_without_bps": 9.143651809105998,
+          "contribution_bps": 10.772176262052477,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 25.912405635471664,
+          "established": false
+        },
+        {
+          "feature": "severity",
+          "coefficient": 0.0006029181151820528,
+          "objective_without_bps": 15.295119517432543,
+          "contribution_bps": 4.620708553725933,
+          "ci_low_bps": -11.42302066283236,
+          "ci_high_bps": 21.97365455481021,
+          "established": false
+        },
+        {
+          "feature": "type_management",
+          "coefficient": -0.0016801223312879437,
+          "objective_without_bps": 19.37609806722923,
+          "contribution_bps": 0.5397300039292467,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 1.8111991499317244,
+          "established": false
+        },
+        {
+          "feature": "type_product",
+          "coefficient": -0.0004186109841963264,
+          "objective_without_bps": 19.629473304518434,
+          "contribution_bps": 0.28635476664004145,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.9118950373210681,
+          "established": false
+        },
+        {
+          "feature": "type_financing",
+          "coefficient": 9.633436198048105e-05,
+          "objective_without_bps": 19.915828071158476,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_guidance",
+          "coefficient": -0.001085864742546862,
+          "objective_without_bps": 19.915828071158476,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_mna",
+          "coefficient": -4.4605092029343514e-05,
+          "objective_without_bps": 19.915828071158476,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_unknown",
+          "coefficient": 0.0,
+          "objective_without_bps": 19.915828071158476,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "confidence",
+          "coefficient": 0.00045196726704162975,
+          "objective_without_bps": 20.532974754104202,
+          "contribution_bps": -0.6171466829457266,
+          "ci_low_bps": -15.687161340157939,
+          "ci_high_bps": 15.957605801529514,
+          "established": false
+        },
+        {
+          "feature": "log_outlets",
+          "coefficient": 0.0015247857540932129,
+          "objective_without_bps": 20.978204724121106,
+          "contribution_bps": -1.0623766529626302,
+          "ci_low_bps": -72.36401196413762,
+          "ci_high_bps": 47.365162075333124,
+          "established": false
+        },
+        {
+          "feature": "type_regulatory",
+          "coefficient": -0.0003876620988752176,
+          "objective_without_bps": 43.219380613376835,
+          "contribution_bps": -23.30355254221836,
+          "ci_low_bps": -88.18200421726397,
+          "ci_high_bps": 13.82913550046765,
+          "established": false
+        },
+        {
+          "feature": "type_other",
+          "coefficient": 0.0004482172544071376,
+          "objective_without_bps": 48.99478212163928,
+          "contribution_bps": -29.078954050480807,
+          "ci_low_bps": -92.97818269027113,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_litigation",
+          "coefficient": 0.0012436950788499816,
+          "objective_without_bps": 52.768087835376626,
+          "contribution_bps": -32.85225976421815,
+          "ci_low_bps": -135.39567427534146,
+          "ci_high_bps": 47.457383037275555,
+          "established": false
+        },
+        {
+          "feature": "source_weight",
+          "coefficient": -0.0014336768037727648,
+          "objective_without_bps": 55.854584967359195,
+          "contribution_bps": -35.938756896200715,
+          "ci_low_bps": -101.09153442317003,
+          "ci_high_bps": 2.727265473085349,
+          "established": false
+        }
+      ]
+    },
+    {
+      "channel": "news",
+      "horizon": 5,
+      "collection": null,
+      "window": {
+        "train_start": "2026-11-01",
+        "train_end": "2026-11-30"
+      },
+      "rows": 1883,
+      "fitted": true,
+      "l2": 0.1,
+      "base_objective_bps": 147.35803020334043,
+      "features": [
+        {
+          "feature": "type_litigation",
+          "coefficient": 0.042101320378907764,
+          "objective_without_bps": 99.61830763954536,
+          "contribution_bps": 47.73972256379507,
+          "ci_low_bps": -30.308388395047224,
+          "ci_high_bps": 133.61021420365034,
+          "established": false
+        },
+        {
+          "feature": "type_macro",
+          "coefficient": 0.03882122151031308,
+          "objective_without_bps": 123.59455399683806,
+          "contribution_bps": 23.763476206502375,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 54.015593132013585,
+          "established": false
+        },
+        {
+          "feature": "log_outlets",
+          "coefficient": 0.02125196879238237,
+          "objective_without_bps": 127.0699382795222,
+          "contribution_bps": 20.28809192381823,
+          "ci_low_bps": -10.715601637163225,
+          "ci_high_bps": 60.959141647932015,
+          "established": false
+        },
+        {
+          "feature": "type_mna",
+          "coefficient": 0.04668157383330332,
+          "objective_without_bps": 132.23930322229404,
+          "contribution_bps": 15.118726981046393,
+          "ci_low_bps": -42.289680875377876,
+          "ci_high_bps": 77.08643397175435,
+          "established": false
+        },
+        {
+          "feature": "type_regulatory",
+          "coefficient": -0.041548612990048375,
+          "objective_without_bps": 134.90763497285727,
+          "contribution_bps": 12.450395230483167,
+          "ci_low_bps": -12.43833510367635,
+          "ci_high_bps": 46.470944026064934,
+          "established": false
+        },
+        {
+          "feature": "source_weight",
+          "coefficient": -0.055969784421951316,
+          "objective_without_bps": 142.3464778703986,
+          "contribution_bps": 5.0115523329418465,
+          "ci_low_bps": -50.14639922149252,
+          "ci_high_bps": 60.613272339033934,
+          "established": false
+        },
+        {
+          "feature": "direction_positive",
+          "coefficient": 0.01689434574946766,
+          "objective_without_bps": 146.6530251728192,
+          "contribution_bps": 0.705005030521221,
+          "ci_low_bps": -22.068595226270492,
+          "ci_high_bps": 28.930765627015678,
+          "established": false
+        },
+        {
+          "feature": "severity",
+          "coefficient": 0.018792723457066427,
+          "objective_without_bps": 147.35803020334043,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_earnings",
+          "coefficient": -0.0003590281943946467,
+          "objective_without_bps": 147.35803020334043,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_financing",
+          "coefficient": -0.028797149262119372,
+          "objective_without_bps": 147.35803020334043,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_other",
+          "coefficient": -0.001638403442041302,
+          "objective_without_bps": 147.35803020334043,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_unknown",
+          "coefficient": 0.0,
+          "objective_without_bps": 147.35803020334043,
+          "contribution_bps": 0.0,
+          "ci_low_bps": 0.0,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "type_management",
+          "coefficient": -0.03934672609255931,
+          "objective_without_bps": 148.24125680040493,
+          "contribution_bps": -0.8832265970644926,
+          "ci_low_bps": -14.326350517429914,
+          "ci_high_bps": 15.586055035971228,
+          "established": false
+        },
+        {
+          "feature": "type_product",
+          "coefficient": 0.02693259928800487,
+          "objective_without_bps": 149.72446721050423,
+          "contribution_bps": -2.366437007163796,
+          "ci_low_bps": -23.126103007911144,
+          "ci_high_bps": 19.42817575073353,
+          "established": false
+        },
+        {
+          "feature": "confidence",
+          "coefficient": 0.010083067555792696,
+          "objective_without_bps": 150.17574647037975,
+          "contribution_bps": -2.817716267039316,
+          "ci_low_bps": -40.42954205221453,
+          "ci_high_bps": 28.818618093688972,
+          "established": false
+        },
+        {
+          "feature": "type_guidance",
+          "coefficient": -0.045634359188393404,
+          "objective_without_bps": 151.98942223075136,
+          "contribution_bps": -4.631392027410925,
+          "ci_low_bps": -13.0866947766751,
+          "ci_high_bps": 0.0,
+          "established": false
+        },
+        {
+          "feature": "direction_negative",
+          "coefficient": 0.02255814981240368,
+          "objective_without_bps": 160.71526951752392,
+          "contribution_bps": -13.357239314183488,
+          "ci_low_bps": -57.468423592606165,
+          "ci_high_bps": 33.594090132465396,
+          "established": false
+        }
+      ]
+    }
+  ]
+}

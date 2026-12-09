@@ -258,6 +258,7 @@ catalyst-radar/
 │   │   ├── backtest.py          the walk-forward loop + the permutation tests
 │   │   ├── prices.py            price lookups for the baseline baskets
 │   │   ├── runner.py            fit on train, report on report
+│   │   ├── decompose.py         what each feature is worth — train window only
 │   │   └── report.py            render results.md
 │   └── cli.py                   collect / extract / corpus / report / eval / counts
 ├── corpus/
@@ -611,6 +612,16 @@ report) is the credibility pattern this project should match.
 **What the harness does not do.** It does not chart anything (`eval/report.py` writes markdown,
 not images). And it does not abstain: there is no score floor below which the system declines to
 publish a pick.
+
+**What the ranker itself is doing.** `catalyst-radar features` answers a question the harness
+cannot: not "does the ranking beat the baselines" but "which of its features is doing the work".
+Each of the eighteen features is measured by **leaving it out** and refitting the whole model,
+and the train window's top-decile objective is measured before and after. The report window is
+never touched by it — a decomposition on the held-out window would be a second look at the only
+window that counts, spent on a picture instead of on a measurement. Each contribution carries a
+paired, day-level interval, because the difference between two selections is not a number
+without one. The measurement is checked against planted data the same way the harness is checked:
+the same code finds a feature that was planted and reports null when there is nothing to find.
 
 **What the harness measures about the model itself.** The "extraction quality" row of the metrics
 table is filled in. `catalyst-radar score-labels` scores one extractor against the 50 hand-labelled

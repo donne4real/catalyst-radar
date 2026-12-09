@@ -64,20 +64,29 @@ The **collector**, the **extraction stage**, the **price join**, the **evaluatio
 | Measured | **41,014** event-returns — what each flagged stock did next, against the index over the same window |
 | Ranking | A fixed priority score (the design's formula) **and** a fitted ranker — an L2-regularised logistic regression over the same features, fitted on the train window only |
 | Evaluation harness | B0–B4 baselines, a walk-forward loop, a bootstrap interval, a permutation test, **and two dependence-aware versions of both** — a clustered bootstrap that resamples whole companies, and a block permutation that shuffles returns inside a trading week so the market's runs stay intact. Both are harder to beat than the plain versions, and both are published beside them. **Plus a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
+| Feature decomposition | `catalyst-radar features` — each of the ranker's eighteen features measured by **leaving it out** and refitting, on the **train window only**, with a paired day-level interval on every contribution. The report window is never touched. It is checked against planted data the same way the harness is: the same code recovers a feature it planted, and reports null when there is nothing to find |
+| Daily digest | The one thing a reader meets every day, so it is the part that has to say something: the flagged events **ranked by the system's own score**, the events the market has **already answered** with their one-day and five-day move against the index, and a **scorecard** that counts how many beat the index by more than the noise band. The scorecard's own limits are printed with it — every flagged event counts separately, so a story several headlines carried is counted several times |
 | Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — a static Cloudflare Pages site with no server, no database and no build step. It reads three JSON files the pipeline writes and **computes nothing itself**: the events and the counts come from the daily job, the measurement from the weekly one. The verdict it shows is read off the interval and the p-value, so the page cannot claim a result the numbers do not support. **The published counts never go down**: only the headlines, the extractions and the returns are in the durable corpus, so a runner that restores it holds a fraction of the filing history and the price history — the published summary is the floor, and the difference between the runner's own view and the project's is recorded in the file rather than hidden |
 | Deploy | The daily job and the weekly evaluation **each deploy the site themselves**, at the end of the job that produced the data. A push made with `GITHUB_TOKEN` does not start a workflow run, so the commits these jobs make never reached the deploy workflow — the page was only ever refreshed when someone pushed from a laptop. The separate deploy workflow is manual, for a change made by hand |
 | Ablation report | `catalyst-radar ablate` — two extractors on the sources they both read: schema-validity rate, guard-acceptance rate, agreement on company / event type / direction (with κ, the agreement beyond chance), and precision and recall against the hand-labelled sample. **Run against the live Space.** Over the 299 sources both extractors answered, they agree on 73.2% on whether there is an event at all, 93.9% on which company (46 of 49), 70.9% on what kind of event, and 97.6% on the direction (40 of 41), with κ = 0.949 on the direction. Against the same 50 hand labels, extractor A scores 90.9% precision and 90.9% recall, and extractor B 44.4% and 36.4%. **The report does not declare a winner** — it measures the gap |
 | Hand-labelled sample | **50 headlines, hand-labelled** against a stated protocol — a discrete event about exactly one watchlist company, specific enough to plausibly move that stock. 11 are events. The draw was seeded and taken from headline text alone, so the labelling could not be anchored on what any model had said |
 | Label score | `catalyst-radar score-labels` — one extractor against those 50 labels: precision, recall and whether it named the right company, with the count behind every rate. **Needs no second model**, so extractor A's own accuracy is measurable now: precision **90.9%** (10/11), recall **90.9%** (10/11), right company **90.9%** (10/11). Eleven true events is a small sample — one headline moves the rate by several points. Extractor B is scored on the same 50 labels: precision **44.4%** (4/9), recall **36.4%** (4/11), right company **36.4%** (4/11). Both are published side by side on the dashboard |
-| Tests | **311 passing** |
+| Tests | **322 passing** |
 | Extractor B | **The Space is written** (`space/`) — a Gradio app on Hugging Face ZeroGPU that answers the same prompt as extractor A with the same JSON contract, with the model placed on CUDA at module level, which is where ZeroGPU wants it. **And it has now run against the live endpoint**: `donne4real/catalyst-radar-extractor`, private, on `zero-a10g`, running `Qwen/Qwen2.5-7B-Instruct`. It read the whole 300-headline shared sample — 288 headlines, **0 errors, 1 unusable reply**, and 3.03 seconds a headline, which is 14.6 minutes against a 40 GPU-minute-a-day quota |
 | Pilot | `python scripts/run_extractor_b.py --dry-run` shows exactly which headlines a run would read, with no call and no quota spent. Measured on the real store: the 300-headline sample resolves to **300 real headlines**, all **50** of the hand labels are inside it, so the ablation's precision and recall are computable on the same 50. The pilot itself is sized from a measurement — seconds per headline, JSON-validity rate and quota use — never from an estimate. **Measured on the live Space**: 12 hand-labelled headlines in **34.9 s (2.91 s a headline)**, 0 errors, 0 unusable replies; the full run of the remaining 288 took 873 s (**3.03 s a headline**) |
 | Space contract | The two halves are checked against each other in the test suite, by reading the Space's own source: the endpoint name the Space declares is the one the client asks for, the components are wired in the order the client sends them, the model is loaded at module level and never inside the GPU call, and the model default in the code is the one the docs name. `python scripts/mutation_check.py` breaks the Space four ways on purpose and confirms the suite notices each one |
 
-**The daily output** is [`digest.md`](digest.md), regenerated by the scheduled job every day: what
-the system flagged, what it set aside, and what the stocks did next.
+**The daily output** is [`digest.md`](digest.md), regenerated by the scheduled job every day. It
+leads with the events the system flagged, **ranked by the system's own score** so the material
+ones are first, and it carries a **"What the stocks did"** section: the flagged events the market
+has already answered, with the one-day and five-day move against the index, and a scorecard that
+counts how many of them beat the index by more than the noise band. The digest is the only part of
+the pipeline a reader meets every day, so it is the part that has to say something.
 
 **The measured result** is [`results.md`](results.md), regenerated by `catalyst-radar eval`.
+
+**What the learned ranker is doing** is [`reports/features.md`](reports/features.md), regenerated
+by `catalyst-radar features`.
 
 Run it yourself:
 
@@ -92,6 +101,7 @@ catalyst-radar prices join --channel news # measure what the flagged stocks did
 catalyst-radar returns export # write the measured returns to the durable file
 catalyst-radar report         # render the daily digest
 catalyst-radar eval --channel both --horizon 1,5 --out results.md
+catalyst-radar features --channel both --horizon 1,5 --out reports/features.md
 catalyst-radar counts         # what is in the store
 ```
 
@@ -294,6 +304,42 @@ watchlist. The answer is: most of it.
 The basket's own profile is published with it, so the series can be checked rather than taken on
 trust — its annualised volatility against the index's, its correlation with the index, and how many
 of the 101 names are present on each day of the window.
+
+### What the learned ranker is actually doing
+
+The learned ranker has eighteen features. `catalyst-radar features` decomposes them by **leaving
+each one out**, refitting the whole model on the train window without it, and measuring how far
+the train window's top decile falls. The report window is never touched — this is a description of
+the model, not a measurement of it. The full table is in
+[`reports/features.md`](reports/features.md), and the interval on each contribution is a paired
+one: whole days are resampled and both selections are scored on the resampled days, because
+picks within a day are not independent.
+
+**On the filings channel, the ranker is not using its features at all.** Every feature's
+contribution is **0.00 bps** — the selection comes out identical with or without them — except
+`type_regulatory`, at **+2.15 bps** over five days with an interval of [−0.62, +4.98] that
+straddles zero. A learned model that cannot tell you which of its features it relies on, because
+removing any of them changes nothing, is a model whose numbers are a property of the *sample* it
+was fitted on rather than of the features. That is the sharpest reading of the filings channel's
+result: the +24.3 bps over five days is a stable selection, not a set of features doing work.
+
+**On the news channel — the one where the language model actually sits — exactly one feature
+carries the model: the direction the model gave the event.**
+
+| | Feature | Contribution (bps) | 95% interval | Established? |
+|---|---|---:|---|---|
+| | `direction_positive` | **+12.31** | [+1.58, +28.39] | **yes** |
+| | `type_earnings` | +15.59 | [−28.12, +59.31] | no |
+| | `type_macro` | +10.77 | [0.00, +25.91] | no |
+| | `severity` | +4.62 | [−11.42, +21.97] | no |
+| | `confidence` | −0.62 | [−15.69, +15.96] | no |
+| | `log_outlets` | −1.06 | [−72.36, +47.37] | no |
+| | `source_weight` | −35.94 | [−101.09, +2.73] | no |
+
+Three features have a **negative** contribution: the model does *better* without them on its own
+training data, which is what overfitting looks like — the feature was helping the model memorise
+rather than generalise. None of them is established, and on the news channel's five-day horizon
+nothing is established at all.
 
 **What the null is about, precisely.** The filings channel's events come from the SEC's own item
 codes, so the ranking that was measured is a statistical model over event types. **The language

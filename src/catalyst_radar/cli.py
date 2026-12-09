@@ -199,6 +199,27 @@ def build_parser() -> argparse.ArgumentParser:
         "eval", help="Measure the ranking against the baselines on a held-out window.")
     evaluate.add_argument("--channel", default="filing", choices=["news", "filing", "both"],
                           help="news = the extractor's events; filing = the SEC's item codes.")
+    features = sub.add_parser(
+        "features",
+        help="Decompose the learned ranker feature by feature, on the train window only.")
+    features.add_argument("--channel", default="filing", choices=["news", "filing", "both"],
+                          help="news = the extractor's events; filing = the SEC's item codes.")
+    features.add_argument("--horizon", default="1",
+                          help="Trading-day horizons to decompose over, e.g. 1 or 1,5.")
+    features.add_argument("--extractor", default=None,
+                          help="Limit the news channel to one extractor.")
+    features.add_argument("--collection", default=None,
+                          choices=["daily", "backfill"],
+                          help="Restrict the news channel to one collection rule.")
+    features.add_argument("--top-fraction", type=float, default=0.1,
+                          help="What share of each day's candidates is taken.")
+    features.add_argument("--band", type=float, default=0.003,
+                          help="The noise band. A move inside it is not a call.")
+    features.add_argument("--out", type=Path, default=None,
+                          help="Write the decomposition to this file instead of stdout.")
+    features.add_argument("--json-out", type=Path, default=None,
+                          help="Write the decomposition as JSON to this file, for the dashboard.")
+
     publish = sub.add_parser(
         "publish", help="Write the dashboard's data files.")
     publish.add_argument("--out", type=Path, default=Path("site/data"),
@@ -386,6 +407,52 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"wrote {args.out}")
             return 0
 
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(text)
+        return 0
+
+    if args.command == "features":
+        from .eval.decompose import (
+            channel_report,
+            decomposition_payload,
+            render_all as render_features,
+        )
+
+        channels = ["filing", "news"] if args.channel == "both" else [args.channel]
+        horizons = []
+        for part in str(args.horizon).split(","):
+            part = part.strip()
+            if part:
+                horizons.append(int(part))
+        if not horizons:
+            horizons = [1]
+
+        reports = []
+        with Store(settings.db_path()) as store:
+            for channel in channels:
+                for horizon in horizons:
+                    print(f"{channel} {horizon}-day:")
+                    reports.append(
+                        channel_report(
+                            store,
+                            channel=channel,
+                            horizon=horizon,
+                            extractor=args.extractor,
+                            collection=args.collection,
+                            top_fraction=args.top_fraction,
+                            band=args.band,
+                            progress=print,
+                        )
+                    )
+
+        text = render_features(reports)
+        if args.json_out:
+            write_json(args.json_out, decomposition_payload(reports))
+            print(f"wrote {args.json_out}")
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")

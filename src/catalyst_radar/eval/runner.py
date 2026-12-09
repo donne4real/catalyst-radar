@@ -106,12 +106,13 @@ def soft_label(excess: float, band: float = NOISE_BAND) -> float:
     return 0.5
 
 
-def _fit(candidates: list[Candidate], l2: float, band: float):
+def fit_candidates(candidates: list[Candidate], l2: float, band: float):
+    """Fit a ranker on a list of candidates, with soft labels."""
     rows = [(candidate.features, soft_label(candidate.excess, band)) for candidate in candidates]
     return fit_ranker(rows, l2=l2)
 
 
-def _objective(candidates: list[Candidate], ranker, top_fraction: float) -> float:
+def top_decile_objective(candidates: list[Candidate], ranker, top_fraction: float) -> float:
     """The mean excess of the top decile — what the tuning optimises."""
     if not candidates:
         return float("nan")
@@ -326,8 +327,8 @@ def run_evaluation(
         )
     else:
         for l2 in l2_grid:
-            ranker = _fit(train_candidates, l2, band)
-            objective = _objective(train_candidates, ranker, top_fraction)
+            ranker = fit_candidates(train_candidates, l2, band)
+            objective = top_decile_objective(train_candidates, ranker, top_fraction)
             if best_ranker is None or (
                 not math.isnan(objective) and objective > best_objective
             ):

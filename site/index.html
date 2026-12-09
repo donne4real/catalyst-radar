@@ -48,12 +48,27 @@
     <div class="section-head">
       <h2>What the measurement says</h2>
       <p class="note">
-        The ranking is measured against four baselines on a window it was never tuned on, and the
+        The ranking is measured against five baselines on a window it was never tuned on, and the
         answer is published whatever it is.
       </p>
     </div>
     <div id="evaluation" class="panel">
       <p class="empty">Loading the measurement…</p>
+    </div>
+  </section>
+
+  <section id="features-section">
+    <div class="section-head">
+      <h2>What the ranking is doing</h2>
+      <p class="note">
+        The learned ranking has eighteen features. Each one is worth what the model does without
+        it &mdash; measured by leaving the feature out and refitting, on the train window only.
+        This is a picture of the model, not a measurement of it; the measurement is the section
+        above, on the window the model was never fitted on.
+      </p>
+    </div>
+    <div id="features" class="panel">
+      <p class="empty">Loading the decomposition&hellip;</p>
     </div>
   </section>
 
