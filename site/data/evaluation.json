@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T22:14:01+00:00",
+  "generated_at": "2026-12-09T01:03:04+00:00",
   "channels": [
     {
       "channel": "filing",
@@ -94,6 +94,25 @@
           "p_value": null,
           "p_value_block": null
         },
+        "B4": {
+          "name": "B4",
+          "label": "Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use)",
+          "kind": "baseline",
+          "picks": 1740,
+          "hit_rate": 0.1385057471264368,
+          "mean_excess_bps": 1.945715862860017,
+          "ci_low_bps": 0.5749858352590873,
+          "ci_high_bps": 3.284748223463485,
+          "ci_low_bps_clustered": null,
+          "ci_high_bps_clustered": null,
+          "clusters": 1,
+          "ic": null,
+          "coverage": 0.9988518943742825,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null,
+          "p_value_block": null
+        },
         "B3": {
           "name": "B3",
           "label": "Buy and hold the index over the same window",
@@ -116,7 +135,10 @@
       },
       "notes": [
         "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.",
+        "The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,754 days the series covers. The basket is measured on 1,740 of the 1,742 trading days in the window. The series behaves like the basket it claims to be."
       ]
     },
     {
@@ -212,6 +234,25 @@
           "p_value": null,
           "p_value_block": null
         },
+        "B4": {
+          "name": "B4",
+          "label": "Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use)",
+          "kind": "baseline",
+          "picks": 1736,
+          "hit_rate": 0.34043778801843316,
+          "mean_excess_bps": 9.654620144875675,
+          "ci_low_bps": 6.815555355553222,
+          "ci_high_bps": 12.570704502072502,
+          "ci_low_bps_clustered": null,
+          "ci_high_bps_clustered": null,
+          "clusters": 1,
+          "ic": null,
+          "coverage": 0.9965556831228473,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null,
+          "p_value_block": null
+        },
         "B3": {
           "name": "B3",
           "label": "Buy and hold the index over the same window",
@@ -234,7 +275,10 @@
       },
       "notes": [
         "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.",
+        "The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,754 days the series covers. The basket is measured on 1,736 of the 1,742 trading days in the window. The series behaves like the basket it claims to be."
       ]
     },
     {
@@ -349,6 +393,25 @@
           "p_value": null,
           "p_value_block": null
         },
+        "B4": {
+          "name": "B4",
+          "label": "Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use)",
+          "kind": "baseline",
+          "picks": 4,
+          "hit_rate": 0.75,
+          "mean_excess_bps": 34.110310118889984,
+          "ci_low_bps": 5.126985932111805,
+          "ci_high_bps": 63.792031408569926,
+          "ci_low_bps_clustered": null,
+          "ci_high_bps_clustered": null,
+          "clusters": 1,
+          "ic": null,
+          "coverage": 0.8,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null,
+          "p_value_block": null
+        },
         "B3": {
           "name": "B3",
           "label": "Buy and hold the index over the same window",
@@ -371,7 +434,10 @@
       },
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.",
+        "The basket itself, measured: its annualised volatility is 22.9% against the index's 28.0%, it moves with the index at a correlation of 0.975, and 101–101 of the 101 names are present on every one of the 17 days the series covers. The basket is measured on 4 of the 5 trading days in the window. The series behaves like the basket it claims to be."
       ]
     },
     {
@@ -486,6 +552,25 @@
           "p_value": null,
           "p_value_block": null
         },
+        "B4": {
+          "name": "B4",
+          "label": "Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use)",
+          "kind": "baseline",
+          "picks": 4,
+          "hit_rate": 0.75,
+          "mean_excess_bps": 34.110310118889984,
+          "ci_low_bps": 5.126985932111805,
+          "ci_high_bps": 63.792031408569926,
+          "ci_low_bps_clustered": null,
+          "ci_high_bps_clustered": null,
+          "clusters": 1,
+          "ic": null,
+          "coverage": 0.8,
+          "turnover": 0.0,
+          "directional_hit_rate": null,
+          "p_value": null,
+          "p_value_block": null
+        },
         "B3": {
           "name": "B3",
           "label": "Buy and hold the index over the same window",
@@ -508,7 +593,10 @@
       },
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.",
+        "The basket itself, measured: its annualised volatility is 22.9% against the index's 28.0%, it moves with the index at a correlation of 0.975, and 101–101 of the 101 names are present on every one of the 17 days the series covers. The basket is measured on 4 of the 5 trading days in the window. The series behaves like the basket it claims to be."
       ]
     },
     {
@@ -645,7 +733,9 @@
       },
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist."
       ]
     },
     {
@@ -782,7 +872,9 @@
       },
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
-        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat."
+        "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
+        "**B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.",
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist."
       ]
     }
   ]

@@ -160,6 +160,35 @@ def _spread(runs: list[Metrics], attr: str) -> float:
     return math.sqrt(sum((value - mean_value) ** 2 for value in values) / (len(values) - 1))
 
 
+def _basket_note(profile: dict, members: int, picks: int = 0, days: int = 0) -> str:
+    """The basket's own profile, written out, so it can be checked.
+
+    Every number in it is measured from the series the harness used. A
+    control the reader cannot inspect is a claim rather than a measurement.
+    """
+
+    def percent(value: float) -> str:
+        return "—" if math.isnan(value) else f"{value * 100:.1f}%"
+
+    def number(value: float, digits: int = 3) -> str:
+        return "—" if math.isnan(value) else f"{value:.{digits}f}"
+
+    measured = ""
+    if days:
+        measured = f" The basket is measured on {picks:,} of the {days:,} trading days in the window."
+
+    return (
+        f"The basket itself, measured: its annualised volatility is "
+        f"{percent(profile['basket_volatility_annualised'])} against the index's "
+        f"{percent(profile['index_volatility_annualised'])}, it moves with the index at a "
+        f"correlation of {number(profile['basket_correlation_with_index'])}, and "
+        f"{profile['basket_members_min']}–{profile['basket_members_max']} of the "
+        f"{members} names are present on every one of the "
+        f"{profile['basket_days']:,} days the series covers.{measured} The series behaves like "
+        "the basket it claims to be."
+    )
+
+
 def run_evaluation(
     store: Store,
     *,
@@ -210,7 +239,17 @@ def run_evaluation(
         if channel == "news"
         else []
     )
-    lookup = PriceLookup(store, lookup_tickers, report_start, report_end)
+    lookup = PriceLookup(
+        store,
+        lookup_tickers,
+        report_start,
+        report_end,
+        # The equal-weighted basket is built from the whole watchlist, in both
+        # channels. Building it from the names the corpus happens to mention
+        # would make it change with the news, and the two collection rules
+        # would stop being comparable.
+        equal_weight_tickers=[entry.ticker for entry in universe],
+    )
     days = lookup.trading_days(report_start, report_end)
 
     result = EvaluationResult(
@@ -249,6 +288,29 @@ def run_evaluation(
         "interval (resampling whole companies) and the block p-value (permuting within "
         "a trading week, so the market's runs stay intact) are the honest ones, and "
         "they can only be harder to beat."
+    )
+    result.notes.append(
+        "**B4 is the control for the weighting.** An equal-weighted basket of the "
+        "watchlist, held over the same window, is measured the same way as every other "
+        "system. B0 and B1 are both equal-weighted baskets of the names the corpus "
+        "mentions, so if either of them comes out ahead of the index, the first thing "
+        "to ask is whether B4 does too. If it does, the number was about the way the "
+        "basket was built and not about the events, and the only number left that "
+        "could be about the events is the system's own margin over B0. "
+        "B4 enters the market on the same rule the baselines in its channel "
+        "use, so the two describe the same window."
+    )
+    result.notes.append(
+        "**What B4 is, and what it is not.** It is the watchlist's own return: an "
+        "equal-weighted, daily-rebalanced basket of the names this project tracks, built "
+        "from the project's own price history and measured against SPY over the same "
+        "window. It is **not** a claim about equal-weight investing. The watchlist is "
+        "today's membership, so a basket built from it carries the survivorship of that "
+        "membership; it is the S&P 100, not the S&P 500; and it is measured against a "
+        "cap-weighted index, so part of any gap is the difference between two indices "
+        "rather than between two weightings. What B4 answers is one question about this "
+        "project's own numbers: how much of what the baselines and the system report is "
+        "simply the watchlist."
     )
 
     # --- fit on the train window ------------------------------------------
@@ -467,6 +529,57 @@ def run_evaluation(
                 band=band,
                 trading_days=trading_days,
             ),
+            )
+        )
+
+    # B4: an equal-weighted basket of the watchlist, measured the same way as
+    # every other system. It is the control for the weighting question — if it
+    # lands near B0 and B1, those two were measuring the weighting and not the
+    # events.
+    #
+    # It enters the market the way the pool it is compared against does. The
+    # filings channel's events have no known time, so they enter at the next
+    # trading day's close; the news channel's names enter at the close of the
+    # day they were mentioned when the headline landed before it, and at the
+    # next close otherwise. Which rule dominates there is counted, not
+    # assumed, so the basket and the pool describe the same window.
+    if channel == "news":
+        b4_rule = baselines.dominant_entry_rule(mentions, report_start, report_end)
+    else:
+        b4_rule = "next"
+    b4 = baselines.b4_equal_weight(lookup, days, horizon=horizon, rule=b4_rule)
+    b4_candidates = baselines.as_candidates(b4["picks"])
+    b4_selection: dict[str, list] = {}
+    for candidate in b4_candidates:
+        b4_selection.setdefault(candidate.day, []).append(candidate)
+    if b4_candidates:
+        b4_metrics = evaluate(
+            b4_selection,
+            b4_candidates,
+            days,
+            name="B4",
+            band=band,
+            trading_days=trading_days,
+        )
+        # The basket ranks nothing, so a rank correlation between its score
+        # and its excess is not a number about anything.
+        b4_metrics.ic = float("nan")
+        profile = baselines.basket_profile(lookup)
+        b4_metrics.extras.update(profile)
+        result.notes.append(
+            _basket_note(profile, len(universe), b4_metrics.picks, b4_metrics.days)
+        )
+        entry_phrase = "the same day's close" if b4_rule == "same" else "the next close"
+        b4_label = (
+            "Equal-weighted basket of the watchlist over the same window "
+            f"(entered at {entry_phrase}, the rule the baselines in this channel use)"
+        )
+        result.systems.append(
+            SystemResult(
+                "B4",
+                b4_label,
+                "baseline",
+                b4_metrics,
             )
         )
 

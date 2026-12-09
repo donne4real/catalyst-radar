@@ -171,7 +171,7 @@
         learned.mean_excess_bps === undefined) {
       return null;
     }
-    var names = ["SYS-FIXED", "B0", "B1", "B2"];
+    var names = ["SYS-FIXED", "B0", "B1", "B2", "B4"];
     var competitors = names
       .map(function (name) { return systems[name]; })
       .filter(function (system) {
@@ -185,7 +185,7 @@
   }
 
   function systemsTable(host, systems) {
-    var names = ["SYS-LEARNED", "SYS-FIXED", "B0", "B1", "B2", "B3"];
+    var names = ["SYS-LEARNED", "SYS-FIXED", "B0", "B1", "B2", "B3", "B4"];
     var rows = names.filter(function (name) { return systems[name]; });
     if (!rows.length) return;
 
@@ -381,8 +381,14 @@
     host.appendChild(el("p", "note-small",
       "B0 is a random name from the ones mentioned that day, averaged over many draws. " +
       "B1 is every name mentioned, equally weighted. B2 is plain sentiment scoring on the " +
-      "headline. B3 is the index over the same window. The ranking was measured against " +
-      "every one of them, and the answer is published whatever it is."));
+      "headline. B3 is the index over the same window. B4 is an equal-weighted basket of " +
+      "the whole watchlist, held over the same window — it is the control for the weighting " +
+      "question, because B0 and B1 are equal-weighted baskets too, so if B4 lands near them " +
+      "their number was about the way the basket was built rather than about the events. " +
+      "B4 is this project's own watchlist measured against the index, not a claim about " +
+      "equal-weight investing: the watchlist is today's membership and carries that " +
+      "survivorship, and it is compared with a cap-weighted index. The ranking was measured " +
+      "against every one of them, and the answer is published whatever it is."));
   }
 
   /* ------------------------------------------------------------ extraction */

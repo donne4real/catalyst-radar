@@ -4,7 +4,7 @@
 > As of 7 Dec 2026 the project holds a real corpus — 35,982 SEC filings going back to 1994, and
 > the last day's news headlines for every S&P 100 company. It reads those headlines with a language
 > model, checks what the model says against two deterministic rules, ranks what it finds, and
-> measures that ranking against four baselines on a window it was never tuned on.
+> measures that ranking against five baselines on a window it was never tuned on.
 >
 > **The result is a null, and it is published as such.** On seven held-out years of filings
 > (2020–2026: 5,691 measurable events, 1,609 top-decile picks) the learned ranking returned
@@ -14,8 +14,16 @@
 > against a random selection of the same size. The market moves; the ranking does not yet know
 > which way. Full numbers in [`results.md`](results.md).
 >
-> What is *not* built yet: extractor B — the Space that runs it is written, but it has still never been
-> run against a live endpoint, because creating it needs a Hugging Face write token.
+> **And a control says most of what looked like a lead was the watchlist.** The fifth baseline,
+> B4, is the watchlist's own return: an equal-weighted basket of the same 101 names, held over
+> the same window. On the five-day filings horizon the learned ranking returned +24.3 bps —
+> and B4, which reads nothing and picks no names, returned **+9.7 bps** over the same window.
+> What is left that could be about event selection is the ranking's **+10.5 bps over a random
+> mentioned name**, at a block-permutation p of 0.058 — not established. Both numbers are
+> published side by side.
+>
+> What is *not* built yet: nothing in the measurement. Extractor B has run — the Space answered
+> 300 headlines, and the ablation is in [`reports/ablation.md`](reports/ablation.md).
 >
 > The dashboard is live at [radar.leyesapps.com](https://radar.leyesapps.com).
 >
@@ -35,7 +43,7 @@ Three things in that sentence do the work:
    what kind of event it is, whether it looks good or bad for the business, and how serious it
    is. Two different models do this so they can be compared against each other.
 3. **It measures itself.** The part that makes it trustworthy: a backtest harness that checks the
-   system's top picks against four baselines, on a window the scoring was never tuned on.
+   system's top picks against five baselines, on a window the scoring was never tuned on.
 
 ## What is built right now
 
@@ -55,13 +63,13 @@ The **collector**, the **extraction stage**, the **price join**, the **evaluatio
 | Price join | 103 tickers, **1,026,850** daily bars, 1970 → 2026-12-07, from a keyless endpoint; the entry is chosen from the publication timestamp |
 | Measured | **41,014** event-returns — what each flagged stock did next, against the index over the same window |
 | Ranking | A fixed priority score (the design's formula) **and** a fitted ranker — an L2-regularised logistic regression over the same features, fitted on the train window only |
-| Evaluation harness | B0–B3 baselines, a walk-forward loop, a bootstrap interval, a permutation test, **and two dependence-aware versions of both** — a clustered bootstrap that resamples whole companies, and a block permutation that shuffles returns inside a trading week so the market's runs stay intact. Both are harder to beat than the plain versions, and both are published beside them. **Plus a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
+| Evaluation harness | B0–B4 baselines, a walk-forward loop, a bootstrap interval, a permutation test, **and two dependence-aware versions of both** — a clustered bootstrap that resamples whole companies, and a block permutation that shuffles returns inside a trading week so the market's runs stay intact. Both are harder to beat than the plain versions, and both are published beside them. **Plus a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
 | Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — a static Cloudflare Pages site with no server, no database and no build step. It reads three JSON files the pipeline writes and **computes nothing itself**: the events and the counts come from the daily job, the measurement from the weekly one. The verdict it shows is read off the interval and the p-value, so the page cannot claim a result the numbers do not support. **The published counts never go down**: only the headlines, the extractions and the returns are in the durable corpus, so a runner that restores it holds a fraction of the filing history and the price history — the published summary is the floor, and the difference between the runner's own view and the project's is recorded in the file rather than hidden |
 | Deploy | The daily job and the weekly evaluation **each deploy the site themselves**, at the end of the job that produced the data. A push made with `GITHUB_TOKEN` does not start a workflow run, so the commits these jobs make never reached the deploy workflow — the page was only ever refreshed when someone pushed from a laptop. The separate deploy workflow is manual, for a change made by hand |
 | Ablation report | `catalyst-radar ablate` — two extractors on the sources they both read: schema-validity rate, guard-acceptance rate, agreement on company / event type / direction (with κ, the agreement beyond chance), and precision and recall against the hand-labelled sample. **Run against the live Space.** Over the 299 sources both extractors answered, they agree on 73.2% on whether there is an event at all, 93.9% on which company (46 of 49), 70.9% on what kind of event, and 97.6% on the direction (40 of 41), with κ = 0.949 on the direction. Against the same 50 hand labels, extractor A scores 90.9% precision and 90.9% recall, and extractor B 44.4% and 36.4%. **The report does not declare a winner** — it measures the gap |
 | Hand-labelled sample | **50 headlines, hand-labelled** against a stated protocol — a discrete event about exactly one watchlist company, specific enough to plausibly move that stock. 11 are events. The draw was seeded and taken from headline text alone, so the labelling could not be anchored on what any model had said |
 | Label score | `catalyst-radar score-labels` — one extractor against those 50 labels: precision, recall and whether it named the right company, with the count behind every rate. **Needs no second model**, so extractor A's own accuracy is measurable now: precision **90.9%** (10/11), recall **90.9%** (10/11), right company **90.9%** (10/11). Eleven true events is a small sample — one headline moves the rate by several points. Extractor B is scored on the same 50 labels: precision **44.4%** (4/9), recall **36.4%** (4/11), right company **36.4%** (4/11). Both are published side by side on the dashboard |
-| Tests | **295 passing** |
+| Tests | **311 passing** |
 | Extractor B | **The Space is written** (`space/`) — a Gradio app on Hugging Face ZeroGPU that answers the same prompt as extractor A with the same JSON contract, with the model placed on CUDA at module level, which is where ZeroGPU wants it. **And it has now run against the live endpoint**: `donne4real/catalyst-radar-extractor`, private, on `zero-a10g`, running `Qwen/Qwen2.5-7B-Instruct`. It read the whole 300-headline shared sample — 288 headlines, **0 errors, 1 unusable reply**, and 3.03 seconds a headline, which is 14.6 minutes against a 40 GPU-minute-a-day quota |
 | Pilot | `python scripts/run_extractor_b.py --dry-run` shows exactly which headlines a run would read, with no call and no quota spent. Measured on the real store: the 300-headline sample resolves to **300 real headlines**, all **50** of the hand labels are inside it, so the ablation's precision and recall are computable on the same 50. The pilot itself is sized from a measurement — seconds per headline, JSON-validity rate and quota use — never from an estimate. **Measured on the live Space**: 12 hand-labelled headlines in **34.9 s (2.91 s a headline)**, 0 errors, 0 unusable replies; the full run of the remaining 288 took 873 s (**3.03 s a headline**) |
 | Space contract | The two halves are checked against each other in the test suite, by reading the Space's own source: the endpoint name the Space declares is the one the client asks for, the components are wired in the order the client sends them, the model is loaded at module level and never inside the GPU call, and the model default in the code is the one the docs name. `python scripts/mutation_check.py` breaks the Space four ways on purpose and confirms the suite notices each one |
@@ -222,16 +230,70 @@ number is not read off a quiet market). On that held-out window:
 | | Fixed priority score (nothing fitted) | 1,609 | 40.3% | −2.3 bps | [−12.1, +7.4] | 0.63 |
 | B0 | A random name mentioned that day (200 draws) | 1,551 | 41.4% | +1.1 bps | [−8.9, +11.2] | — |
 | B1 | Every name mentioned, equally weighted | 5,691 | 41.3% | +2.1 bps | [−3.0, +7.5] | — |
+| B4 | The watchlist itself, equally weighted, held | 1,740 | 13.9% | +1.9 bps | [0.6, +3.3] | — |
 | B3 | Buy and hold the index | — | 39.5% | 0.0 bps | — | — |
 
 **The learned ranking is ahead of every baseline and behind nothing — and none of it is
 established.** Its interval includes zero. The permutation test — which shuffles the returns across
 the whole window and hands them back to the picks, so the null is "these names are no better than
-any other names" — puts it at **p = 0.21**. Over five days the same ranking returns +24.3 bps
-against the mentioned-basket's +14.2 bps, and there the bootstrap interval [2.9, +45.2] does not
-include zero — but the permutation p-value is still 0.13. The bootstrap interval and the
-permutation test answer different questions, and the second one is the one that matters: **is the
-selection better than a random selection of the same size?** The answer here is no.
+any other names" — puts it at **p = 0.21**. The market moves; the ranking does not yet know which
+way.
+
+### Over five days — and what the equal-weight control changes
+
+Over five days the same ranking returned +24.3 bps against the index, which is the largest number
+the project has produced. It is also the number that most needed a control, so here it is with all
+five baselines on the same window, the same entry rule and the same days:
+
+| | System | Picks | Hit rate | Mean excess | 95% interval | p-value |
+|---|---|---:|---:|---:|---|---:|
+| | **Learned ranker** (fitted on the train window) | 1,607 | 44.9% | **+24.3 bps** | [2.9, +45.2] | 0.132 |
+| | Fixed priority score (nothing fitted) | 1,607 | 43.6% | +9.6 bps | [−11.2, +30.6] | 0.709 |
+| B0 | A random name mentioned that day (200 draws) | 1,549 | 44.2% | +13.7 bps | [−7.9, +35.2] | — |
+| B1 | Every name mentioned, equally weighted | 5,688 | 44.3% | +14.2 bps | [3.2, +25.9] | — |
+| B4 | The watchlist itself, equally weighted, held | 1,736 | 34.0% | +9.7 bps | [6.8, +12.6] | — |
+| B3 | Buy and hold the index | — | 53.0% | 0.0 bps | — | — |
+
+**Read down the table, the lead gets much smaller.** B0 — a *random* name from the ones mentioned
+— returned +13.7 bps, and B1 — *every* name mentioned — returned +14.2. A random name beating every
+name by the same margin is the signature of a **weighting** effect rather than an event effect,
+because both of them are equal-weighted baskets of the same names. B4 measures that explanation on
+its own: an equal-weighted basket of the whole watchlist, built from the project's own price
+history, held over the same window, entered on the same rule the baselines in that channel use. It
+returns **+9.7 bps** [6.8, +12.6] — statistically indistinguishable from B0 and B1.
+
+So the decomposition of the +24.3 bps is:
+
+| | | bps |
+|---|---|---:|
+| | The watchlist itself — B4 | +9.7 |
+| | The margin of a random mentioned name over the watchlist — B0 − B4 | +4.1 |
+| | The margin of the learned ranking over a random mentioned name | +10.5 |
+| | **The learned ranking, five days** | **+24.3** |
+
+Each row is a difference between two published numbers, rounded on its own, so the rows do not
+add to the last one exactly. The underlying values are +9.655, +4.070 and +10.525, which sum to
+the +24.250 the ranking returned.
+
+**Only the last line could be about event selection, and it is not established.** The block
+permutation test — the one that keeps the market's runs intact — puts the learned ranking at
+**p = 0.058** on this horizon. The bootstrap interval [2.9, +45.2] does not include zero; the
+block permutation p-value does not reach 0.05. The bootstrap interval and the permutation test
+answer different questions, and the second one is the one that matters: **is the selection better
+than a random selection of the same size?** The answer here is not yet.
+
+**What B4 is, and what it is not.** It is the watchlist's own return — an equal-weighted,
+daily-rebalanced basket of the names this project tracks, measured against SPY over the same
+window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so
+a basket built from it carries the survivorship of that membership; it is the S&P 100, not the
+S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference
+between two indices rather than between two weightings. What it answers is one question about this
+project's own numbers: how much of what the baselines and the system report is simply the
+watchlist. The answer is: most of it.
+
+The basket's own profile is published with it, so the series can be checked rather than taken on
+trust — its annualised volatility against the index's, its correlation with the index, and how many
+of the 101 names are present on each day of the window.
 
 **What the null is about, precisely.** The filings channel's events come from the SEC's own item
 codes, so the ranking that was measured is a statistical model over event types. **The language
@@ -250,6 +312,11 @@ sits. On the held-out December window, one day after the event:
 | | Fixed priority score (nothing fitted) | 33 | 51.5% | −39.6 bps | [−161.2, +73.7] | 0.520 |
 | B1 | Every name mentioned, equally weighted | 546 | 55.3% | +24.1 bps | [2.2, 45.9] | — |
 | B2 | VADER sentiment, top decile | 57 | 52.6% | +3.9 bps | [−61.5, +62.7] | — |
+| B4 | The watchlist itself, equally weighted, held | 4 | 75.0% | +34.1 bps | [5.1, 63.8] | — |
+
+B4's four picks are a placeholder, not a measurement: the news channel's report window is five
+trading days long, so a basket held over it has four measurable days in it. The number is shown
+because it is what the pipeline produces, and it will grow into a measurement as the window does.
 
 The learned ranking is **behind** the mentioned-basket by 63.4 bps, its interval includes zero, and
 the permutation test puts it at p = 0.515. On 33 picks over five trading days that is a placeholder
@@ -325,6 +392,15 @@ So the design commits to comparing against:
 | B1 | An equal-weight basket of every stock mentioned | "Mentioned" is not "opportunity" |
 | B2 | Plain sentiment scoring on the headline | The naive baseline |
 | B3 | Buy-and-hold SPY over the same window | "Is this better than the index?" |
+| B4 | An equal-weight basket of the whole watchlist, held | "Is this about the events, or about the weighting?" |
+
+B4 is the **control for the weighting question**. B0 and B1 are both equal-weighted baskets, so
+both of them come out ahead of a cap-weighted index over the same years whether or not the events
+chose well. B4 measures that second explanation on its own: an equal-weighted basket of the whole
+watchlist, built from the project's own price history, held over the same window and entered on
+the same rule the baselines in that channel use. If B4 lands near B0 and B1, their number was
+about the way the basket was built rather than about the events — and the only number left that
+could be about the events is the system's own margin over B0.
 
 plus two decisions the harness makes for itself:
 
@@ -366,7 +442,7 @@ If the system does not beat the naive baseline, that gets published too.
               │
      SQLite → dashboard (Cloudflare Pages) + JSON feed          ← live
               │
-     eval harness: backtest vs B0–B3, train/report split      ← built
+     eval harness: backtest vs B0–B4, train/report split      ← built
 ```
 
 Two guards stop the model from making things up, and both are deterministic rather than

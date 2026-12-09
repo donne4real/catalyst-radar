@@ -16,7 +16,7 @@ owner on 5 Dec 2026, who asked for the build to start now*
 **Technical:** A daily batch pipeline that ingests financial news headlines (GDELT DOC 2.0) and
 SEC filings (EDGAR), extracts structured events with two interchangeable LLMs, ranks them by a
 tunable score, and publishes a watchlist of news-derived candidates — with an offline evaluation
-harness that measures the ranking against four baselines on a held-out window.
+harness that measures the ranking against five baselines on a held-out window.
 
 **What it is not:** not a trading system, not a signal that produces alpha, not advice. It is a
 measured, reproducible pipeline whose ranking quality is reported honestly.
@@ -74,7 +74,7 @@ measured, reproducible pipeline whose ranking quality is reported honestly.
                                        ▼
     SQLite ──▶ dashboard (Cloudflare Pages) + JSON feed
       │
-      └─▶ eval harness: backtest vs B0–B3 baselines, train/report split
+      └─▶ eval harness: backtest vs B0–B4 baselines, train/report split
 ```
 
 ### The design insight
@@ -254,7 +254,7 @@ catalyst-radar/
 │   ├── eval/                    ← M6/M7, built 7 Dec 2026
 │   │   ├── splits.py            train / report windows, and why they are there
 │   │   ├── metrics.py           hit rate, excess return, IC, coverage, turnover
-│   │   ├── baselines.py         B0 random, B1 mentioned-basket, B2 VADER, B3 index
+│   │   ├── baselines.py         B0 random, B1 mentioned-basket, B2 VADER, B3 index, B4 equal-weight watchlist
 │   │   ├── backtest.py          the walk-forward loop + the permutation tests
 │   │   ├── prices.py            price lookups for the baseline baskets
 │   │   ├── runner.py            fit on train, report on report
@@ -514,8 +514,24 @@ never used to fit anything, to choose a hyper-parameter, or to choose a system.
 | B1 | Equal-weight basket of every ticker mentioned | "Mentioned" ≠ "opportunity" |
 | B2 | VADER headline sentiment, top decile | The naive-sentiment bar |
 | B3 | Buy-and-hold SPY across the same window | "Is this better than the index?" |
+| B4 | Equal-weight basket of the whole watchlist, held | "Is this about the events, or about the weighting?" |
 | SYS-A | Full system, extractor A | |
 | SYS-B | Full system, extractor B | |
+
+**B4 is the control for the weighting question.** B0 and B1 are both equal-weighted baskets of the
+names the corpus mentions, so both come out ahead of a cap-weighted index over the same years
+whether or not the events chose well. B4 measures that explanation on its own: an equal-weighted
+basket of the whole watchlist, built from the store's own bars, held over the same window and
+entered on the same rule the baselines in that channel use. If B4 lands near B0 and B1, their
+number was about the way the basket was built and not about the events, and the only number left
+that could be about the events is the system's own margin over B0.
+
+**What B4 is not.** It is not a claim about equal-weight investing. The watchlist is today's
+membership, so a basket built from it carries that survivorship; it is the S&P 100, not the
+S&P 500; and it is measured against a cap-weighted index. It answers one question about this
+project's own numbers — how much of what the baselines and the system report is simply the
+watchlist — and the basket's own volatility, its correlation with the index and its daily member
+count are published beside it so the series can be checked rather than trusted.
 
 ### Metrics
 
@@ -642,7 +658,7 @@ old and far too small to mean anything, but it is also not evidence of an edge.
 
 **What this does not say.** None of these numbers are the system's performance. They are the
 event channel measured on its own, with no ranking, no train/report split and no baselines. The
-project's claim is not "events move stocks" — it is "this pipeline's ranking beats B0–B3 on a
+project's claim is not "events move stocks" — it is "this pipeline's ranking beats B0–B4 on a
 window it was not tuned on". That measurement does not exist yet.
 
 ---
@@ -662,7 +678,7 @@ window it was not tuned on". That measurement does not exist yet.
 | M4 | Extraction schema, Pydantic validation, verbatim guard, extractor A | 2 | ✅ **Done** — schema, prompts, guards, Gemini client, runner, CLI, 119 tests |
 | M5 | Extractor B + A/B agreement report ← the ablation | 1 | ◐ **The report and the Space are written; the model has not run.** `catalyst-radar ablate` measures schema-validity, guard-acceptance, agreement on company / event type / direction (with κ) and precision/recall against the hand-labelled sample; `catalyst-radar score-labels` scores one extractor against those 50 labels with no second model needed (extractor A: precision 90.9%, recall 90.9%, right company 90.9% — 10/11 each, on 11 true events). The Space (`space/`) is a Gradio app on ZeroGPU answering the same prompt with the same JSON contract, with the model on CUDA at module level, and the two halves are checked against each other by a contract test that reads the Space's own source (and is itself mutation-checked). **Not yet run against a live endpoint** — creating the Space needs a Hugging Face write token, and no token is on this machine |
 | M6 | Scoring + backtest over the stored window | 2 | ✅ **Done** — the fixed priority score and the fitted ranker (an L2 logistic regression), the walk-forward loop, `catalyst-radar eval`, 200 tests |
-| M7 | Baselines + metrics + train/report split | 2 | ✅ **Done** — B0–B3, the noise band, the split (filings 2004–2019 / 2020–2026; news Nov / Dec 2026), a bootstrap interval, a permutation test and a power check. **The result is a null and it is published** |
+| M7 | Baselines + metrics + train/report split | 2 | ✅ **Done** — B0–B4, the noise band, the split (filings 2004–2019 / 2020–2026; news Nov / Dec 2026), a bootstrap interval, a permutation test and a power check. **The result is a null and it is published** |
 | M8 | Dashboard + daily cron | 2 | ✅ **Done** — the dashboard is live at `radar.leyesapps.com` (static Cloudflare Pages, no server, no build step); the daily job publishes the day's events and the counts, the weekly job writes the measurement, and a deploy workflow puts the site up |
 | M9 | README, results.md, limitations, hub card, demo | 1 | ✅ **Done** — the README, the results and the hub card are all up; the hub card carries the measured result, which is a null published as one |
 
@@ -671,7 +687,7 @@ carrying its item codes) and 1,336 distinct news headlines, with 35 syndicated c
 25 generated quote pages filtered out. 270 tests pass.
 
 **What the evaluation stage adds:** the fixed score and the fitted ranker, the walk-forward
-selection loop, four baselines, the metrics, the train/report split, the permutation test, the
+selection loop, five baselines, the metrics, the train/report split, the permutation test, the
 power check — and `results.md`.
 
 **The next milestone is M5's live exercise** — the extractor B Space is written but has never been

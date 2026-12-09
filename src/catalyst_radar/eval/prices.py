@@ -18,6 +18,50 @@ from zoneinfo import ZoneInfo
 
 MARKET_TZ = ZoneInfo("America/New_York")
 
+# The synthetic ticker the equal-weighted basket is filed under. It is not a
+# security — it is the basket itself, written as a price series so the same
+# forward-return code can measure it.
+EQUAL_WEIGHT_TICKER = "EQW100"
+
+
+def equal_weight_levels(
+    members: dict[str, dict[str, float]],
+    calendar: list[str],
+) -> dict[str, float]:
+    """The equal-weighted basket of the watchlist, as a price series.
+
+    Every trading day the basket holds one unit of every member present that
+    day, so its daily return is the mean of the members' daily returns. A
+    member missing a day — listed later, or halted — is left out of that day's
+    average rather than counted as a zero return, because a zero would say the
+    stock fell to nothing.
+
+    **Why this exists.** The baselines draw from the names the corpus mentions,
+    and they come out ahead of the index. That can mean the events selected good
+    stocks, or it can mean an equal-weighted basket simply beat a
+    cap-weighted one over the same years. This series is the second
+    explanation, measured: if it lands near the baselines' number, the
+    baselines' number was never about the events.
+
+    The series starts at 1.0 and compounds, so it reads like any other price
+    series.
+    """
+    if len(calendar) < 2:
+        return {}
+    levels: dict[str, float] = {calendar[0]: 1.0}
+    level = 1.0
+    for previous, day in zip(calendar, calendar[1:]):
+        returns = []
+        for closes in members.values():
+            before = closes.get(previous)
+            after = closes.get(day)
+            if before and after:
+                returns.append(after / before - 1.0)
+        if returns:
+            level *= 1.0 + sum(returns) / len(returns)
+        levels[day] = level
+    return levels
+
 
 def _shift(day: str, days: int) -> str:
     try:
@@ -52,6 +96,7 @@ class PriceLookup:
         *,
         benchmark: str = "SPY",
         padding_days: int = 20,
+        equal_weight_tickers=None,
     ):
         self.benchmark = benchmark
         self.start = start
@@ -86,6 +131,30 @@ class PriceLookup:
             ]
             if bars:
                 self.closes[ticker] = {bar.date: bar.close for bar in bars}
+
+        # The equal-weighted basket of the watchlist. It is built from the
+        # store's own bars, so it needs no new data source, and it is built
+        # from the **watchlist** rather than from the names the corpus happens
+        # to mention — otherwise the basket would change with the news, and
+        # the two collection rules would not be comparable.
+        members = equal_weight_tickers if equal_weight_tickers is not None else tickers
+        member_closes: dict[str, dict[str, float]] = {}
+        for ticker in sorted(set(members)):
+            if ticker == self.benchmark:
+                continue
+            if ticker in self.closes:
+                member_closes[ticker] = self.closes[ticker]
+                continue
+            bars = [
+                bar for bar in store.price_bars(ticker, calendar_start, calendar_end)
+                if bar.close is not None and bar.date < today
+            ]
+            if bars:
+                member_closes[ticker] = {bar.date: bar.close for bar in bars}
+        self.equal_weight_members = member_closes
+        self.equal_weight = equal_weight_levels(member_closes, self.calendar)
+        if self.equal_weight:
+            self.closes[EQUAL_WEIGHT_TICKER] = self.equal_weight
 
     def entry_index(self, day: str, rule: str) -> int | None:
         """Where the entry sits on the trading calendar."""

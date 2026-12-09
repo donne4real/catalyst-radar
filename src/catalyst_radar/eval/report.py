@@ -46,7 +46,7 @@ def _verdict(result: EvaluationResult) -> list[str]:
         return system.metrics.mean_excess_bps
 
     primary_excess = primary.metrics.mean_excess_bps
-    for name in ("B1", "B2", "B3"):
+    for name in ("B0", "B1", "B2", "B3", "B4"):
         baseline = result.by_name(name)
         if baseline is None:
             continue
@@ -380,7 +380,7 @@ def render_all(results: list[EvaluationResult]) -> str:
     add("# Catalyst Radar — evaluation")
     add("")
     add(
-        "The ranking, measured against four baselines on a window it was not fitted on. "
+        "The ranking, measured against five baselines on a window it was not fitted on. "
         "Every number below comes from the harness in `src/catalyst_radar/eval/`, and the "
         "harness is checked against a market with a planted edge: on synthetic data where "
         "one candidate a day genuinely is more likely to rise, the same code recovers the "
