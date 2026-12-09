@@ -49,12 +49,15 @@
     <div class="section-head">
       <h2>Morning Action Board</h2>
       <p class="note">
-        One deduplicated dossier per ticker. Positive catalysts only qualify as
-        <strong>Actionable Longs</strong> when source quality, materiality, liquidity floor, and
-        OHLCV price/volume structure align — otherwise they move to <strong>Watchlist</strong> with
-        the missing confirmation spelled out. Dilution offerings and bearish catalysts are isolated
-        in <strong>Avoid</strong>.
+        One card per stock with a plain-English verdict telling you whether it is a
+        <strong>potential buy</strong>, a <strong>wait/watch</strong>, or a <strong>stay away</strong>.
       </p>
+      <div class="legend-strip" aria-label="Plain-English bucket guide">
+        <span class="legend-item buy"><strong>Actionable Longs:</strong> Potential Buys Today</span>
+        <span class="legend-item watch"><strong>Watchlist:</strong> Wait — Not Ready Yet</span>
+        <span class="legend-item avoid"><strong>Avoid:</strong> Stay Away (or Review if Owned)</span>
+        <span class="legend-item skip"><strong>Filtered:</strong> Skip (Noise / Too Small)</span>
+      </div>
     </div>
     <div id="sector-warnings-banner" class="sector-warnings-banner" hidden></div>
     <div id="board-tabs" class="board-tabs" role="tablist" aria-label="Action Board buckets"></div>

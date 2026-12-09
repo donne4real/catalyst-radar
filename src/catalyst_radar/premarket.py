@@ -54,8 +54,20 @@ def parse_live_quote(ticker: str, payload: dict, *, now_ts: int | None = None) -
     result = results[0]
     meta = result.get("meta") or {}
 
-    prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
-    prev_close_f = float(prev_close) if prev_close and float(prev_close) > 0 else None
+    session_state = _session_from_meta(meta, now_ts=now_ts)
+    reg_price = meta.get("regularMarketPrice")
+    reg_price_f = float(reg_price) if reg_price and float(reg_price) > 0 else None
+
+    # Reference close depends on session:
+    # - During afterhours/closed, compare the extended price against today's
+    #   regular close (`regularMarketPrice`), NOT `chartPreviousClose` (which on
+    #   multi-day charts is 2+ days ago and creates fake +20% gap alerts!).
+    # - During premarket/regular, compare against `previousClose` (or `chartPreviousClose`).
+    if session_state in ("afterhours", "closed") and reg_price_f:
+        prev_close_f = reg_price_f
+    else:
+        raw_prev = meta.get("previousClose") or meta.get("chartPreviousClose")
+        prev_close_f = float(raw_prev) if raw_prev and float(raw_prev) > 0 else None
 
     quotes = (result.get("indicators") or {}).get("quote") or [{}]
     quote = quotes[0] or {}
@@ -72,11 +84,9 @@ def parse_live_quote(ticker: str, payload: dict, *, now_ts: int | None = None) -
             as_of_epoch = int(timestamps[idx]) if idx < len(timestamps) and timestamps[idx] else None
             break
 
-    if live_price is None:
-        reg = meta.get("regularMarketPrice")
-        if reg and float(reg) > 0:
-            live_price = float(reg)
-            as_of_epoch = meta.get("regularMarketTime")
+    if live_price is None and reg_price_f:
+        live_price = reg_price_f
+        as_of_epoch = meta.get("regularMarketTime")
 
     if live_price is None:
         return None
@@ -86,7 +96,6 @@ def parse_live_quote(ticker: str, payload: dict, *, now_ts: int | None = None) -
         if prev_close_f
         else None
     )
-    session_state = _session_from_meta(meta, now_ts=now_ts)
     reg_vol = meta.get("regularMarketVolume")
     intraday_vol = (
         float(reg_vol)
@@ -161,7 +170,7 @@ def fetch_live_quote(
     try:
         resp = sess.get(
             YAHOO_CHART.format(symbol=symbol),
-            params={"range": "2d", "interval": "5m", "includePrePost": "true"},
+            params={"range": "1d", "interval": "5m", "includePrePost": "true"},
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
             timeout=timeout,
         )

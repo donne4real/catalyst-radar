@@ -666,6 +666,71 @@ tr:last-child td { border-bottom: none; }
   margin-top: 16px;
 }
 
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.legend-item {
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+}
+.legend-item.buy { background: #e8f5ee; border-color: #b7dfc9; color: #134e3a; }
+.legend-item.watch { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+.legend-item.avoid { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.legend-item.skip { background: #f3f4f6; border-color: #e5e7eb; color: #4b5563; }
+
+.verdict-box {
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  border: 1px solid var(--line);
+  background: #f8f9f8;
+}
+.verdict-box.buy_candidate {
+  background: #e8f5ee;
+  border-color: #a7d7bc;
+  color: #124734;
+}
+.verdict-box.buy_pullback {
+  background: #ecfdf5;
+  border-color: #99d5b8;
+  color: #14532d;
+}
+.verdict-box.wait_watch {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+.verdict-box.avoid,
+.verdict-box.holding_alert {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+.verdict-box.skip {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #374151;
+}
+.verdict-label {
+  margin: 0 0 3px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.verdict-summary {
+  margin: 0;
+  line-height: 1.45;
+}
+
 /* -------------------------------------------------------------------- foot */
 
 .foot {

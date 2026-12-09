@@ -17,12 +17,14 @@ daily decision board with four explicit buckets:
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-from .config import cap_tier_for, load_cap_tier_index, load_my_watchlist, load_settings
+from .config import cap_tier_for, load_cap_tier_index, load_my_watchlist, load_settings, load_universe
 from .ingest.edgar_signals import (
     InsiderClusterSummary,
     recent_sec_signals,
@@ -252,6 +254,7 @@ class TickerSetup:
     signal_source: str = "news"        # news | 8k_ex99 | form4_cluster | activist_13d | wire
     in_my_watchlist: bool = False
     size_multiplier: float = 1.0       # 0.5 when Defensive SPY regime or high-ATR (>10%) biotech/small-cap
+    action_verdict: dict | None = None  # Plain-English verdict: {code, label, summary}
     why_now: list[str] = field(default_factory=list)
     missing_confirmations: list[str] = field(default_factory=list)
     risk_flags: list[str] = field(default_factory=list)
@@ -474,6 +477,107 @@ def _build_trade_plan(
         target_label=f"${target_level:.2f} (+{target_pct * 100:.1f}%, 2:1 R:R)",
         rr_ratio="2.0:1",
     )
+
+
+def _load_company_names(settings) -> dict[str, str]:
+    """Load Ticker -> Company Name from cached SEC company_tickers.json + S&P snapshots."""
+    names: dict[str, str] = {}
+    cache_file = settings.cache_dir() / "company_tickers.json"
+    if cache_file.exists():
+        try:
+            raw = json.loads(cache_file.read_text(encoding="utf-8"))
+            for row in (raw.values() if isinstance(raw, dict) else []):
+                sym = (row.get("ticker") or "").strip().upper()
+                title = (row.get("title") or "").strip()
+                if sym and title:
+                    # Convert ALL-CAPS SEC names ("LUMEN TECHNOLOGIES, INC.") to clean Title Case.
+                    names[sym] = title.title() if title.isupper() else title
+        except (OSError, json.JSONDecodeError, AttributeError):
+            pass
+    for fname in ("universe-sp900.txt", "universe-sp400.txt", "universe.txt"):
+        p = settings.root / "config" / fname
+        if p.exists():
+            try:
+                for entry in load_universe(p):
+                    names[entry.ticker.upper()] = entry.name
+            except OSError:
+                pass
+    return names
+
+
+def _build_action_verdict(
+    *,
+    bucket: str,
+    gap_state: str,
+    size_multiplier: float,
+    trade_plan: dict | None,
+    missing: list[str],
+    risk_flags: list[str],
+    has_dilution_risk: bool,
+    liq_ok: bool,
+    ctx: TickerContext | None,
+) -> dict:
+    """Translate the setup bucket and risk guards into a plain-English trader verdict."""
+    if bucket == "actionable_long":
+        stop_lvl = (trade_plan or {}).get("stop_level")
+        tgt_lvl = (trade_plan or {}).get("target_level")
+        stop_txt = f"stop below ${stop_lvl:.2f}" if stop_lvl else "tight stop"
+        tgt_txt = f"target ${tgt_lvl:.2f}" if tgt_lvl else "2:1 target"
+        size_txt = "Half Size (0.5×)" if size_multiplier < 1.0 else "Standard Size"
+        if gap_state == "gap_extended":
+            return {
+                "code": "buy_pullback",
+                "label": f"BUY ON PULLBACK ONLY · {size_txt}",
+                "summary": (
+                    f"Strong catalyst, but the stock already jumped sharply — do not chase the open. "
+                    f"Wait for a dip to hold support before buying ({stop_txt}, {tgt_txt})."
+                ),
+            }
+        entry_hint = ""
+        if ctx is not None and ctx.last_close:
+            entry_hint = f" if it holds near ${ctx.last_close:.2f} after the open"
+        return {
+            "code": "buy_candidate",
+            "label": f"BUY CANDIDATE · {size_txt}",
+            "summary": (
+                f"Qualifies as a buy setup{entry_hint}. "
+                f"Use {size_txt.lower()}, set a {stop_txt}, and aim for {tgt_txt}."
+            ),
+        }
+
+    if bucket == "watchlist":
+        blocker = missing[0] if missing else "Waiting for stronger price/volume confirmation."
+        return {
+            "code": "wait_watch",
+            "label": "WAIT / WATCH — Not Ready to Buy Yet",
+            "summary": f"Hold off on buying right now. What is missing: {blocker}",
+        }
+
+    if bucket == "avoid":
+        if has_dilution_risk:
+            return {
+                "code": "avoid",
+                "label": "STAY AWAY — Dilution / Share Offering",
+                "summary": "Do not buy into new share supply. If you already own this stock, review your position and stop-loss.",
+            }
+        return {
+            "code": "avoid",
+            "label": "STAY AWAY — Negative Catalyst",
+            "summary": "Bearish news or filing risk — avoid buying. If you already own it, review your stop-loss.",
+        }
+
+    if not liq_ok:
+        reason = missing[0] if missing else "Below minimum price or volume floor."
+        return {
+            "code": "skip",
+            "label": "SKIP — Too Small / Illiquid",
+            "summary": f"Filtered out automatically for safety: {reason}",
+        }
+    return {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice).",
+    }
 
 
 def _score_and_classify(
@@ -785,6 +889,18 @@ def _score_and_classify(
         else None
     )
 
+    action_verdict = _build_action_verdict(
+        bucket=bucket,
+        gap_state=gap_state,
+        size_multiplier=size_multiplier,
+        trade_plan=trade_plan,
+        missing=missing,
+        risk_flags=risk_flags,
+        has_dilution_risk=has_dilution_risk,
+        liq_ok=liq_ok,
+        ctx=ctx,
+    )
+
     supporting = [
         asdict(
             SupportingItem(
@@ -835,6 +951,7 @@ def _score_and_classify(
         signal_source=signal_source,
         in_my_watchlist=in_my_watchlist,
         size_multiplier=size_multiplier,
+        action_verdict=action_verdict,
         why_now=why_now,
         missing_confirmations=missing,
         risk_flags=risk_flags,
@@ -867,6 +984,7 @@ def build_action_board(
     settings = load_settings()
     tiers = load_tiers(settings.root / "config" / "source_tiers.txt")
     tier_index = load_cap_tier_index(settings.root)
+    company_names = _load_company_names(settings)
     personal_wl = (
         {t.upper() for t in my_watchlist}
         if my_watchlist is not None
@@ -1040,9 +1158,10 @@ def build_action_board(
             tier_index,
             market_cap_usd=lq.market_cap_usd if lq else None,
         )
+        resolved_company = companies.get(ticker) or company_names.get(ticker.upper()) or ticker
         setup = _score_and_classify(
             ticker=ticker,
-            company=companies.get(ticker, ticker),
+            company=resolved_company,
             items=items,
             ctx=ctx,
             regime=regime,

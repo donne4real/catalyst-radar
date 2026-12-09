@@ -63,6 +63,13 @@
     return "$" + Number(value).toFixed(2);
   }
 
+  function fmtDollars(value) {
+    if (value === null || value === undefined || isNaN(value)) return "—";
+    var n = Number(value);
+    if (Math.abs(n) < 10) return "$" + n.toFixed(2);
+    return "$" + num(Math.round(n));
+  }
+
   /* ---------------------------------------------- personal cockpit storage */
 
   var COCKPIT_KEY = "cr_cockpit_v1";
@@ -399,12 +406,55 @@
       isMyHolding(sym);
   }
 
+  function resolveVerdict(setup) {
+    var owned = isMyHolding(setup.ticker);
+    if (owned && (setup.bucket === "avoid" || setup.has_dilution_risk ||
+        (setup.live_quote && setup.live_quote.gap_guard === "sell_the_news"))) {
+      return {
+        code: "holding_alert",
+        label: "HOLDING ALERT — Review Position / Tighten Stop",
+        summary: "You own this stock and it has bearish, dilution, or sell-the-news risk today. Do not add; check your stop-loss."
+      };
+    }
+    if (setup.action_verdict && setup.action_verdict.label) {
+      return setup.action_verdict;
+    }
+    if (setup.bucket === "actionable_long") {
+      return {
+        code: "buy_candidate",
+        label: "BUY CANDIDATE",
+        summary: "Positive catalyst confirmed by price and volume structure. Follow the entry, stop, and target below."
+      };
+    }
+    if (setup.bucket === "watchlist") {
+      return {
+        code: "wait_watch",
+        label: "WAIT / WATCH — Not Ready to Buy Yet",
+        summary: "Wait for confirmation before buying."
+      };
+    }
+    if (setup.bucket === "avoid") {
+      return {
+        code: "avoid",
+        label: "STAY AWAY — Do Not Buy",
+        summary: "Bearish catalyst or dilution risk. Avoid buying."
+      };
+    }
+    return {
+      code: "skip",
+      label: "SKIP — Noise / Filtered",
+      summary: "No fresh actionable catalyst."
+    };
+  }
+
   function renderSetupCard(setup) {
     var card = el("article", "setup-card " + (setup.bucket || "watchlist"));
 
     var head = el("div", "setup-head");
     head.appendChild(el("span", "ticker", setup.ticker || "?"));
-    head.appendChild(el("span", "company", setup.company || ""));
+    if (setup.company && setup.company.toUpperCase() !== (setup.ticker || "").toUpperCase()) {
+      head.appendChild(el("span", "company", setup.company));
+    }
 
     if (isMyHolding(setup.ticker)) {
       head.appendChild(el("span", "tag holding", "My Holding"));
@@ -450,8 +500,16 @@
 
     var conv = Number(setup.conviction || 0);
     var convClass = conv >= 65 ? "high" : (conv >= 45 ? "mid" : "low");
-    head.appendChild(el("span", "conv-pill " + convClass, "Conviction " + conv + "/100"));
+    head.appendChild(el("span", "conv-pill " + convClass, "Score " + conv + "/100"));
     card.appendChild(head);
+
+    var verdict = resolveVerdict(setup);
+    var vBox = el("div", "verdict-box " + (verdict.code || "wait_watch"));
+    vBox.appendChild(el("p", "verdict-label", verdict.label));
+    if (verdict.summary) {
+      vBox.appendChild(el("p", "verdict-summary", verdict.summary));
+    }
+    card.appendChild(vBox);
 
     if (setup.lead_summary) {
       card.appendChild(el("p", "summary", setup.lead_summary));
@@ -502,16 +560,17 @@
         ]);
       }
       if (m && m.last_close !== null && m.last_close !== undefined) {
-        cells.push(["Close (" + (m.as_of_date || "") + ")", price(m.last_close), ""]);
-        cells.push(["1d Move", signedPct(m.ret_1d), m.ret_1d > 0 ? "pos" : (m.ret_1d < 0 ? "neg" : "")]);
-        cells.push(["5d vs SPY", signedPct(m.rs_5d_vs_spy), m.rs_5d_vs_spy > 0 ? "pos" : (m.rs_5d_vs_spy < 0 ? "neg" : "")]);
-        cells.push(["Trend", m.trend_state || "—", m.trend_state === "uptrend" ? "pos" : (m.trend_state === "downtrend" ? "neg" : "")]);
-        cells.push(["RVOL", m.rvol !== null && m.rvol !== undefined ? Number(m.rvol).toFixed(2) + "x" : "—", m.rvol >= 1.5 ? "pos" : ""]);
-        cells.push(["ATR-14", m.atr_pct !== null && m.atr_pct !== undefined ? pct(m.atr_pct, 1) : "—", ""]);
-        cells.push(["RSI-14", m.rsi_14 !== null && m.rsi_14 !== undefined ? Number(m.rsi_14).toFixed(0) : "—", ""]);
+        cells.push(["Last Close (" + (m.as_of_date || "") + ")", price(m.last_close), "", "Most recent regular-session closing price"]);
+        cells.push(["Today's Move", signedPct(m.ret_1d), m.ret_1d > 0 ? "pos" : (m.ret_1d < 0 ? "neg" : ""), "1-day percentage change at last close"]);
+        cells.push(["5d vs Market", signedPct(m.rs_5d_vs_spy), m.rs_5d_vs_spy > 0 ? "pos" : (m.rs_5d_vs_spy < 0 ? "neg" : ""), "5-day return minus SPY (positive = outperforming the market)"]);
+        cells.push(["Price Trend", m.trend_state || "—", m.trend_state === "uptrend" ? "pos" : (m.trend_state === "downtrend" ? "neg" : ""), "Position relative to 20-day and 50-day moving averages"]);
+        cells.push(["Volume vs Avg", m.rvol !== null && m.rvol !== undefined ? Number(m.rvol).toFixed(2) + "x" : "—", m.rvol >= 1.5 ? "pos" : "", "Relative volume vs 20-day average (>1.5x confirms strong buyer interest)"]);
+        cells.push(["Daily Swing (ATR)", m.atr_pct !== null && m.atr_pct !== undefined ? pct(m.atr_pct, 1) : "—", "", "Average True Range — typical daily % move used to set stop distance"]);
+        cells.push(["Momentum (RSI)", m.rsi_14 !== null && m.rsi_14 !== undefined ? Number(m.rsi_14).toFixed(0) : "—", "", "14-day RSI (above 75 = overheated, 45–70 = healthy, below 30 = oversold)"]);
       }
       cells.forEach(function (c) {
         var box = el("div", "metric-cell");
+        if (c[3]) box.title = c[3];
         box.appendChild(el("dt", null, c[0]));
         box.appendChild(el("dd", c[2] || null, c[1]));
         strip.appendChild(box);
@@ -540,13 +599,14 @@
       var sizing = computePositionSize(setup, cockpitState);
       if (sizing && sizing.shares > 0) {
         var sizeLine = el("p", "sizing-line");
-        sizeLine.appendChild(el("strong", null, "Position Sizing: "));
+        var shareWord = sizing.shares === 1 ? "share" : "shares";
+        sizeLine.appendChild(el("strong", null, "Suggested Position Size: "));
         sizeLine.appendChild(document.createTextNode(
-          "Buy " + num(sizing.shares) + " shares @ " + price(sizing.entry) +
-          " (~$" + num(Math.round(sizing.cost)) + ", " + sizing.acctPct.toFixed(1) + "% of acct)" +
-          " · Max Risk $" + num(Math.round(sizing.maxLoss)) +
-          " · 2:1 Target +$" + num(Math.round(sizing.targetGain)) +
-          (sizing.multiplier < 1 ? " (" + sizing.multiplier + "× scaled)" : "") +
+          "Buy " + num(sizing.shares) + " " + shareWord + " @ " + price(sizing.entry) +
+          " (~" + fmtDollars(sizing.cost) + ", " + sizing.acctPct.toFixed(1) + "% of acct)" +
+          " · Max Loss at Stop " + fmtDollars(sizing.maxLoss) +
+          " · Est. Gain at Target +" + fmtDollars(sizing.targetGain) +
+          (sizing.multiplier < 1 ? " (" + sizing.multiplier + "× Defensive/Vol scaled)" : "") +
           (sizing.capped ? " [capped by Max Pos%]" : "")
         ));
         planBox.appendChild(sizeLine);

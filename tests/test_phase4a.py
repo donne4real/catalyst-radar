@@ -434,3 +434,42 @@ def test_wire_ticker_candidate_injection_and_wire_first_ordering(tmp_path):
         # Wire headline was processed FIRST despite earlier timestamp, and BIOX was injected as candidate!
         assert "[BIOX]" in stub.prompts[0]
         assert "BIOX" in stub.prompts[0] and "BioX Therapeutics" in stub.prompts[0]
+
+
+def test_afterhours_quote_uses_regular_close_not_stale_chart_prev_close():
+    from catalyst_radar.premarket import parse_live_quote
+
+    # Exact LUMN bug regression: 2-day chartPreviousClose was $3.77, regular close $4.66, afterhours $4.64.
+    payload = {
+        "chart": {
+            "result": [
+                {
+                    "meta": {
+                        "chartPreviousClose": 3.77,
+                        "previousClose": 4.27,
+                        "regularMarketPrice": 4.66,
+                        "currentTradingPeriod": {
+                            "pre": {"start": 1000, "end": 2000},
+                            "regular": {"start": 2001, "end": 3000},
+                            "post": {"start": 3001, "end": 4000},
+                        },
+                    },
+                    "timestamp": [3100, 3200],
+                    "indicators": {"quote": [{"close": [4.65, 4.64], "volume": [5000, 8000]}]},
+                }
+            ]
+        }
+    }
+    q = parse_live_quote("LUMN", payload, now_ts=3500)
+    assert q is not None
+    assert q.session_state == "afterhours"
+    assert q.prev_close == pytest.approx(4.66)
+    assert q.gap_pct == pytest.approx(-0.0043, abs=0.0005)
+    state, _ = evaluate_gap_guard(q.gap_pct, direction="positive", atr_pct=0.071)
+    assert state == "normal"
+
+    # Premarket session compares against previousClose ($4.27), not stale chartPreviousClose ($3.77)
+    q_pre = parse_live_quote("LUMN", payload, now_ts=1500)
+    assert q_pre is not None
+    assert q_pre.session_state == "premarket"
+    assert q_pre.prev_close == pytest.approx(4.27)
