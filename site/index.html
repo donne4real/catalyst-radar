@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catalyst Radar — news and SEC filing events for the S&amp;P 100</title>
-<meta name="description" content="Every morning Catalyst Radar reads yesterday's financial news and SEC filings for the S&amp;P 100, works out what happened and which company it affects, and checks whether the stocks it flagged actually moved.">
+<title>Catalyst Radar — US Equities Catalyst &amp; Setup Decision Board</title>
+<meta name="description" content="Daily US equities catalyst scanner and setup decision board combining SEC 8-K/Exhibit 99.1 filings, Form 4 insider cluster buys, Schedule 13D activists, primary wires, OHLCV structure, live pre-market gap guards, and a walk-forward backtest.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23164e3f' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23164e3f'/%3E%3Cpath d='M16 16 L27 9' stroke='%23164e3f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
@@ -12,12 +12,12 @@
 
 <header class="masthead">
   <div class="wrap">
-    <p class="eyebrow">Catalyst × Price/Volume Decision Board · S&amp;P 100</p>
+    <p class="eyebrow">Catalyst × Price/Volume Decision Board · US Equities</p>
     <h1>Catalyst Radar</h1>
     <p class="lede">
-      Clusters each day's financial news and SEC filings by ticker, filters out price recaps and
-      distant rumors, combines catalysts with OHLCV trend, volume, and ATR risk levels, and tracks
-      every call against five baselines.
+      Scans market-wide SEC filings (8-K/Ex-99.1, Form 4 cluster buys, 13D activists, dilution),
+      primary wires, and filtered news; joins OHLCV trend, liquidity, and live pre-market gaps;
+      and tracks every setup in a simulated paper-trade ledger and 22-year backtest.
     </p>
     <p class="stamp">
       <span id="published">Loading…</span>
@@ -32,6 +32,17 @@
     <div id="regime-banner" class="regime-banner">
       <p class="empty">Loading market regime…</p>
     </div>
+    <div id="holdings-alert-banner" class="holdings-alert-banner" hidden></div>
+  </section>
+
+  <section id="cockpit-section" class="cockpit-wrap">
+    <details id="cockpit-details" class="cockpit-panel" open>
+      <summary class="cockpit-summary">
+        <span>Personal Trading Cockpit (Position Sizer &amp; Holdings Watch)</span>
+        <span class="cockpit-privacy">Saved privately in your browser only — never uploaded</span>
+      </summary>
+      <div id="cockpit-controls" class="cockpit-grid"></div>
+    </details>
   </section>
 
   <section id="action-board-section">
@@ -39,12 +50,15 @@
       <h2>Morning Action Board</h2>
       <p class="note">
         One deduplicated dossier per ticker. Positive catalysts only qualify as
-        <strong>Actionable Longs</strong> when source quality, financial materiality, and OHLCV
-        price/volume structure align — otherwise they move to <strong>Watchlist</strong> with the
-        missing confirmation spelled out. Negative catalysts are isolated in <strong>Avoid</strong>.
+        <strong>Actionable Longs</strong> when source quality, materiality, liquidity floor, and
+        OHLCV price/volume structure align — otherwise they move to <strong>Watchlist</strong> with
+        the missing confirmation spelled out. Dilution offerings and bearish catalysts are isolated
+        in <strong>Avoid</strong>.
       </p>
     </div>
+    <div id="sector-warnings-banner" class="sector-warnings-banner" hidden></div>
     <div id="board-tabs" class="board-tabs" role="tablist" aria-label="Action Board buckets"></div>
+    <div id="board-filters" class="board-filters" aria-label="Filter setups by cap tier and catalyst"></div>
     <div id="action-board" class="cards">
       <p class="empty">Loading the Action Board…</p>
     </div>

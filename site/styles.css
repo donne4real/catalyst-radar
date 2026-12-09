@@ -454,6 +454,218 @@ tr:last-child td { border-bottom: none; }
   margin-top: 16px;
 }
 
+/* ------------------------------------------------ personal trading cockpit */
+
+.holdings-alert-banner {
+  margin-top: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid var(--down);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: #7f1d1d;
+}
+.holdings-alert-banner h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--down);
+}
+.holdings-alert-banner ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.holdings-alert-banner li { margin-bottom: 4px; }
+
+.cockpit-wrap { margin-bottom: 24px; }
+.cockpit-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.cockpit-summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 14.5px;
+  list-style: none;
+}
+.cockpit-summary::-webkit-details-marker { display: none; }
+.cockpit-privacy {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.cockpit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cockpit-field.wide {
+  grid-column: span 2;
+}
+.cockpit-field label {
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+}
+.cockpit-field input {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fbfbfa;
+  color: var(--ink);
+}
+.cockpit-field input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+  background: #fff;
+}
+.cockpit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+.cockpit-btn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #f5f6f5;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cockpit-btn:hover { background: #e9ecea; }
+
+.sector-warnings-banner {
+  margin-bottom: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #c27803;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: #78350f;
+}
+.sector-warnings-banner p { margin: 0 0 4px; }
+.sector-warnings-banner p:last-child { margin-bottom: 0; }
+
+.board-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.filter-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--ink-faint);
+  margin-right: 4px;
+}
+.filter-pill {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tag.tier { background: #f3f0ff; color: #5b21b6; font-weight: 600; }
+.tag.mine { background: #fef3c7; color: #92400e; font-weight: 700; border: 1px solid #fcd34d; }
+.tag.holding { background: #fee2e2; color: #991b1b; font-weight: 700; border: 1px solid #fca5a5; }
+.tag.size-half { background: #ffedd5; color: #9a3412; font-weight: 700; }
+
+.sizing-line {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #bdd6c7;
+  font-size: 13px;
+  color: #134e3a;
+  font-variant-numeric: tabular-nums;
+}
+
+.deep-brief {
+  background: #f6f8fc;
+  border: 1px solid #d9e2f3;
+  border-left: 3px solid #1d4ed8;
+  border-radius: 8px;
+  padding: 11px 14px;
+  margin: 10px 0 12px;
+  font-size: 13.5px;
+}
+.deep-brief-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.deep-brief-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #1d4ed8;
+}
+.grade-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+.grade-pill.A { background: #dcfce7; color: #166534; }
+.grade-pill.C { background: #fef3c7; color: #92400e; }
+.deep-brief p { margin: 0 0 5px; }
+.deep-brief p:last-child { margin-bottom: 0; }
+
+.paper-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
 /* -------------------------------------------------------------------- foot */
 
 .foot {

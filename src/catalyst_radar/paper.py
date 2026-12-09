@@ -68,8 +68,9 @@ def record_board_trades(
 
         store.conn.execute(
             "INSERT INTO paper_trades (signal_date, ticker, company, archetype, conviction,"
-            " regime_stance, stop_pct, horizon_days, status, lead_summary, lead_url, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            " regime_stance, stop_pct, horizon_days, status, lead_summary, lead_url,"
+            " cap_tier, sector, signal_source, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 sig_date,
                 ticker,
@@ -82,6 +83,9 @@ def record_board_trades(
                 "pending",
                 setup.get("lead_summary") or "",
                 setup.get("lead_url"),
+                setup.get("cap_tier") or "mega",
+                setup.get("sector") or "Other",
+                setup.get("signal_source") or "news",
                 utcnow(),
             ),
         )
@@ -288,6 +292,28 @@ def paper_ledger_payload(store: Store, *, limit: int = 50) -> dict:
         "slippage_bps": 10.0,
     }
 
+    def _bucket_stats(rows_in: list, key_name: str) -> list[dict]:
+        grouped: dict[str, list] = {}
+        for r in rows_in:
+            val = (r[key_name] if key_name in r.keys() else None) or "unknown"
+            grouped.setdefault(str(val), []).append(r)
+        out_rows = []
+        for label, group in sorted(grouped.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            g_closed = [r for r in group if r["status"] in ("target_hit", "stop_hit", "time_exit")]
+            g_ex = [float(r["net_excess_bps"]) for r in g_closed if r["net_excess_bps"] is not None]
+            g_rets = [float(r["net_ret"]) for r in g_closed if r["net_ret"] is not None]
+            out_rows.append(
+                {
+                    "label": label,
+                    "total_trades": len(group),
+                    "closed_trades": len(g_closed),
+                    "win_rate": round(sum(1 for x in g_rets if x > 0) / len(g_rets), 4) if g_rets else None,
+                    "beat_spy_rate": round(sum(1 for x in g_ex if x > 0) / len(g_ex), 4) if g_ex else None,
+                    "avg_net_excess_bps": round(sum(g_ex) / len(g_ex), 1) if g_ex else None,
+                }
+            )
+        return out_rows
+
     trades = [
         {
             "signal_date": r["signal_date"],
@@ -296,6 +322,9 @@ def paper_ledger_payload(store: Store, *, limit: int = 50) -> dict:
             "archetype": r["archetype"],
             "conviction": r["conviction"],
             "regime_stance": r["regime_stance"],
+            "cap_tier": (r["cap_tier"] if "cap_tier" in r.keys() else None) or "mega",
+            "sector": (r["sector"] if "sector" in r.keys() else None) or "Other",
+            "signal_source": (r["signal_source"] if "signal_source" in r.keys() else None) or "news",
             "status": r["status"],
             "entry_date": r["entry_date"],
             "entry_price": r["entry_price"],
@@ -316,6 +345,8 @@ def paper_ledger_payload(store: Store, *, limit: int = 50) -> dict:
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "summary": summary,
+        "by_cap_tier": _bucket_stats(all_rows, "cap_tier"),
+        "by_signal_source": _bucket_stats(all_rows, "signal_source"),
         "trades": trades,
     }
 
@@ -356,8 +387,9 @@ def import_paper_trades(store: Store, path: Path) -> dict:
             "INSERT INTO paper_trades (signal_date, ticker, company, archetype, conviction,"
             " regime_stance, stop_pct, horizon_days, status, entry_date, entry_price,"
             " stop_level, target_level, exit_date, exit_price, gross_ret, net_ret,"
-            " benchmark_ret, net_excess_bps, r_multiple, lead_summary, lead_url, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " benchmark_ret, net_excess_bps, r_multiple, lead_summary, lead_url,"
+            " cap_tier, sector, signal_source, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 rec.get("signal_date"),
                 rec.get("ticker"),
@@ -381,6 +413,9 @@ def import_paper_trades(store: Store, path: Path) -> dict:
                 rec.get("r_multiple"),
                 rec.get("lead_summary"),
                 rec.get("lead_url"),
+                rec.get("cap_tier") or "mega",
+                rec.get("sector") or "Other",
+                rec.get("signal_source") or "news",
                 rec.get("created_at") or utcnow(),
             ),
         )

@@ -63,6 +63,270 @@
     return "$" + Number(value).toFixed(2);
   }
 
+  /* ---------------------------------------------- personal cockpit storage */
+
+  var COCKPIT_KEY = "cr_cockpit_v1";
+  var DEFAULT_COCKPIT = {
+    accountSize: 25000,
+    riskPct: 1.0,
+    maxPosPct: 15,
+    holdings: [],
+    watchlist: []
+  };
+
+  function parseTickerList(raw) {
+    if (Array.isArray(raw)) raw = raw.join(",");
+    var out = [];
+    var seen = {};
+    String(raw || "").split(/[\s,;]+/).forEach(function (tok) {
+      var sym = tok.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+      if (sym && !seen[sym]) {
+        seen[sym] = true;
+        out.push(sym);
+      }
+    });
+    return out;
+  }
+
+  function loadCockpit() {
+    try {
+      var raw = window.localStorage.getItem(COCKPIT_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_COCKPIT));
+      var parsed = JSON.parse(raw);
+      return {
+        accountSize: Math.max(0, Number(parsed.accountSize) || DEFAULT_COCKPIT.accountSize),
+        riskPct: Math.max(0.1, Math.min(10, Number(parsed.riskPct) || DEFAULT_COCKPIT.riskPct)),
+        maxPosPct: Math.max(1, Math.min(100, Number(parsed.maxPosPct) || DEFAULT_COCKPIT.maxPosPct)),
+        holdings: parseTickerList(parsed.holdings),
+        watchlist: parseTickerList(parsed.watchlist)
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_COCKPIT));
+    }
+  }
+
+  function saveCockpit(cfg) {
+    try {
+      window.localStorage.setItem(COCKPIT_KEY, JSON.stringify(cfg));
+    } catch (e) {
+      /* ignore storage quota / private-browsing errors */
+    }
+  }
+
+  var cockpitState = loadCockpit();
+  var latestBoardData = null;
+
+  function computePositionSize(setup, cfg) {
+    var plan = setup && setup.trade_plan;
+    var m = setup && setup.market;
+    var live = setup && setup.live_quote;
+    if (!plan || !cfg || !cfg.accountSize || cfg.accountSize <= 0) return null;
+
+    var entry = (live && live.live_price > 0) ? Number(live.live_price)
+      : ((m && m.last_close > 0) ? Number(m.last_close) : null);
+    var stop = (plan.stop_level !== null && plan.stop_level !== undefined && plan.stop_level > 0)
+      ? Number(plan.stop_level)
+      : (entry && plan.stop_pct ? entry * (1 - Number(plan.stop_pct)) : null);
+    if (!entry || !stop || entry <= stop) return null;
+
+    var mult = Number(setup.size_multiplier || 1.0);
+    if (isNaN(mult) || mult <= 0) mult = 1.0;
+
+    var riskBudget = cfg.accountSize * (cfg.riskPct / 100.0) * mult;
+    var riskPerShare = entry - stop;
+    var sharesByRisk = Math.floor(riskBudget / riskPerShare);
+    var maxDollars = cfg.accountSize * (cfg.maxPosPct / 100.0) * mult;
+    var sharesByCap = Math.floor(maxDollars / entry);
+    var shares = Math.max(0, Math.min(sharesByRisk, sharesByCap));
+    var cost = shares * entry;
+    var maxLoss = shares * riskPerShare;
+    var target = (plan.target_level && plan.target_level > entry)
+      ? Number(plan.target_level)
+      : (entry + 2.0 * riskPerShare);
+    var targetGain = shares * (target - entry);
+
+    return {
+      shares: shares,
+      entry: entry,
+      cost: cost,
+      acctPct: (cost / cfg.accountSize) * 100.0,
+      maxLoss: maxLoss,
+      targetGain: targetGain,
+      multiplier: mult,
+      capped: sharesByCap < sharesByRisk
+    };
+  }
+
+  function renderHoldingsAlerts(board) {
+    var host = document.getElementById("holdings-alert-banner");
+    if (!host) return;
+    host.textContent = "";
+
+    var holdings = cockpitState.holdings || [];
+    if (!board || !holdings.length) {
+      host.hidden = true;
+      return;
+    }
+
+    var holdingSet = {};
+    holdings.forEach(function (t) { holdingSet[t] = true; });
+
+    var allCards = []
+      .concat(board.avoid || [])
+      .concat(board.watchlist || [])
+      .concat(board.actionable_long || []);
+
+    var alerts = [];
+    allCards.forEach(function (card) {
+      var sym = (card.ticker || "").toUpperCase();
+      if (!holdingSet[sym]) return;
+      var reasons = [];
+      if (card.bucket === "avoid") reasons.push("Bearish / Avoid catalyst");
+      if (card.has_dilution_risk) reasons.push("SEC dilution / offering alert");
+      if (card.live_quote && card.live_quote.gap_guard === "sell_the_news") {
+        reasons.push("Sell-the-news live drop (" + signedPct(card.live_quote.gap_pct) + ")");
+      }
+      if (reasons.length) {
+        alerts.push({
+          ticker: sym,
+          reasons: reasons.join(" · "),
+          summary: card.lead_summary || card.lead_headline || "",
+          url: card.lead_url || null
+        });
+      }
+    });
+
+    if (!alerts.length) {
+      host.hidden = true;
+      return;
+    }
+
+    host.hidden = false;
+    host.appendChild(el("h3", null, "My Holdings Risk Alert (" + alerts.length + ")"));
+    var ul = el("ul");
+    alerts.forEach(function (item) {
+      var li = el("li");
+      li.appendChild(el("strong", null, item.ticker + " — " + item.reasons + ": "));
+      li.appendChild(document.createTextNode(item.summary + " "));
+      if (item.url) {
+        var a = el("a", null, "Source");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    host.appendChild(ul);
+  }
+
+  function renderCockpitControls() {
+    var host = document.getElementById("cockpit-controls");
+    if (!host) return;
+    host.textContent = "";
+
+    function makeField(labelText, type, value, opts) {
+      var wrap = el("div", "cockpit-field" + (opts && opts.wide ? " wide" : ""));
+      var id = "cockpit-" + labelText.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      var lbl = el("label", null, labelText);
+      lbl.htmlFor = id;
+      var inp = document.createElement("input");
+      inp.id = id;
+      inp.type = type;
+      inp.value = value;
+      if (opts && opts.step) inp.step = opts.step;
+      if (opts && opts.min !== undefined) inp.min = String(opts.min);
+      if (opts && opts.max !== undefined) inp.max = String(opts.max);
+      if (opts && opts.placeholder) inp.placeholder = opts.placeholder;
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      return { wrap: wrap, input: inp };
+    }
+
+    var acct = makeField("Account ($)", "number", cockpitState.accountSize, { step: "500", min: 500 });
+    var risk = makeField("Risk / Trade (%)", "number", cockpitState.riskPct, { step: "0.25", min: 0.1, max: 10 });
+    var maxPos = makeField("Max Position (%)", "number", cockpitState.maxPosPct, { step: "1", min: 1, max: 100 });
+    var holdings = makeField("My Holdings (risk alerts)", "text", cockpitState.holdings.join(", "), {
+      wide: true,
+      placeholder: "e.g. AAPL, NVDA, PLTR"
+    });
+    var watch = makeField("My Watchlist (pin/filter)", "text", cockpitState.watchlist.join(", "), {
+      wide: true,
+      placeholder: "e.g. RKLB, HIMS, LLY"
+    });
+
+    function onUpdate() {
+      cockpitState = {
+        accountSize: Math.max(0, Number(acct.input.value) || DEFAULT_COCKPIT.accountSize),
+        riskPct: Math.max(0.1, Math.min(10, Number(risk.input.value) || DEFAULT_COCKPIT.riskPct)),
+        maxPosPct: Math.max(1, Math.min(100, Number(maxPos.input.value) || DEFAULT_COCKPIT.maxPosPct)),
+        holdings: parseTickerList(holdings.input.value),
+        watchlist: parseTickerList(watch.input.value)
+      };
+      saveCockpit(cockpitState);
+      if (latestBoardData) {
+        renderActionBoard(latestBoardData);
+      }
+    }
+
+    [acct.input, risk.input, maxPos.input, holdings.input, watch.input].forEach(function (inp) {
+      inp.addEventListener("change", onUpdate);
+    });
+
+    var actions = el("div", "cockpit-actions");
+    var applyBtn = el("button", "cockpit-btn", "Apply");
+    applyBtn.type = "button";
+    applyBtn.addEventListener("click", onUpdate);
+    actions.appendChild(applyBtn);
+
+    var exportBtn = el("button", "cockpit-btn", "Export JSON");
+    exportBtn.type = "button";
+    exportBtn.addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(cockpitState, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "catalyst-radar-cockpit.json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+    actions.appendChild(exportBtn);
+
+    var importBtn = el("button", "cockpit-btn", "Import JSON");
+    importBtn.type = "button";
+    importBtn.addEventListener("click", function () {
+      var picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = "application/json";
+      picker.addEventListener("change", function () {
+        var file = picker.files && picker.files[0];
+        if (!file) return;
+        file.text().then(function (txt) {
+          var parsed = JSON.parse(txt);
+          cockpitState = {
+            accountSize: Math.max(0, Number(parsed.accountSize) || DEFAULT_COCKPIT.accountSize),
+            riskPct: Math.max(0.1, Math.min(10, Number(parsed.riskPct) || DEFAULT_COCKPIT.riskPct)),
+            maxPosPct: Math.max(1, Math.min(100, Number(parsed.maxPosPct) || DEFAULT_COCKPIT.maxPosPct)),
+            holdings: parseTickerList(parsed.holdings),
+            watchlist: parseTickerList(parsed.watchlist)
+          };
+          saveCockpit(cockpitState);
+          renderCockpitControls();
+          if (latestBoardData) renderActionBoard(latestBoardData);
+        }).catch(function () {});
+      });
+      picker.click();
+    });
+    actions.appendChild(importBtn);
+
+    host.appendChild(acct.wrap);
+    host.appendChild(risk.wrap);
+    host.appendChild(maxPos.wrap);
+    host.appendChild(holdings.wrap);
+    host.appendChild(watch.wrap);
+    host.appendChild(actions);
+  }
+
   /* ----------------------------------------------------------- action board */
 
   function renderRegime(board) {
@@ -112,12 +376,48 @@
     host.appendChild(el("p", "regime-guidance", summaryText.trim()));
   }
 
+  function capTierLabel(tier) {
+    var map = {
+      mega: "Mega (S&P 100)",
+      large: "Large-Cap",
+      mid: "Mid-Cap (S&P 400)",
+      small: "Small-Cap",
+      discovery: "Discovery"
+    };
+    return map[tier] || tier || "";
+  }
+
+  function isMyHolding(ticker) {
+    var sym = (ticker || "").toUpperCase();
+    return (cockpitState.holdings || []).indexOf(sym) !== -1;
+  }
+
+  function isMyWatchlist(setup) {
+    var sym = (setup && setup.ticker || "").toUpperCase();
+    return !!(setup && setup.in_my_watchlist) ||
+      (cockpitState.watchlist || []).indexOf(sym) !== -1 ||
+      isMyHolding(sym);
+  }
+
   function renderSetupCard(setup) {
     var card = el("article", "setup-card " + (setup.bucket || "watchlist"));
 
     var head = el("div", "setup-head");
     head.appendChild(el("span", "ticker", setup.ticker || "?"));
     head.appendChild(el("span", "company", setup.company || ""));
+
+    if (isMyHolding(setup.ticker)) {
+      head.appendChild(el("span", "tag holding", "My Holding"));
+    } else if (isMyWatchlist(setup)) {
+      head.appendChild(el("span", "tag mine", "My Watchlist"));
+    }
+
+    if (setup.cap_tier) {
+      head.appendChild(el("span", "tag tier", capTierLabel(setup.cap_tier)));
+    }
+    if (setup.sector && setup.sector !== "Other") {
+      head.appendChild(el("span", "tag", setup.sector));
+    }
 
     var dirTagClass = setup.net_direction === "positive"
       ? "up"
@@ -140,6 +440,9 @@
     if (setup.has_dilution_risk) {
       head.appendChild(el("span", "tag down", "Dilution Risk"));
     }
+    if (setup.size_multiplier !== undefined && setup.size_multiplier !== null && Number(setup.size_multiplier) < 1) {
+      head.appendChild(el("span", "tag size-half", Number(setup.size_multiplier) + "× Size"));
+    }
     if (setup.story_count > 1) {
       head.appendChild(el("span", "tag",
         setup.story_count + " stories · " + setup.outlet_count + " outlet(s)"));
@@ -152,6 +455,36 @@
 
     if (setup.lead_summary) {
       card.appendChild(el("p", "summary", setup.lead_summary));
+    }
+
+    if (setup.deep_brief && setup.deep_brief.why_now) {
+      var briefBox = el("div", "deep-brief");
+      var bHead = el("div", "deep-brief-head");
+      bHead.appendChild(el("span", "deep-brief-title", "Stage-2 Deep Catalyst Brief"));
+      if (setup.deep_brief.catalyst_quality) {
+        bHead.appendChild(el("span", "grade-pill " + setup.deep_brief.catalyst_quality,
+          "Quality " + setup.deep_brief.catalyst_quality));
+      }
+      briefBox.appendChild(bHead);
+
+      var pWhy = el("p");
+      pWhy.appendChild(el("strong", null, "Why Now: "));
+      pWhy.appendChild(document.createTextNode(setup.deep_brief.why_now));
+      briefBox.appendChild(pWhy);
+
+      if (setup.deep_brief.main_risk) {
+        var pRisk = el("p");
+        pRisk.appendChild(el("strong", null, "Main Risk: "));
+        pRisk.appendChild(document.createTextNode(setup.deep_brief.main_risk));
+        briefBox.appendChild(pRisk);
+      }
+      if (setup.deep_brief.open_confirmation) {
+        var pOpen = el("p");
+        pOpen.appendChild(el("strong", null, "Open Confirmation: "));
+        pOpen.appendChild(document.createTextNode(setup.deep_brief.open_confirmation));
+        briefBox.appendChild(pOpen);
+      }
+      card.appendChild(briefBox);
     }
 
     var m = setup.market;
@@ -203,6 +536,21 @@
       riskP.appendChild(el("strong", null, "2:1 Reference Target: "));
       riskP.appendChild(document.createTextNode(plan.target_label || "—"));
       planBox.appendChild(riskP);
+
+      var sizing = computePositionSize(setup, cockpitState);
+      if (sizing && sizing.shares > 0) {
+        var sizeLine = el("p", "sizing-line");
+        sizeLine.appendChild(el("strong", null, "Position Sizing: "));
+        sizeLine.appendChild(document.createTextNode(
+          "Buy " + num(sizing.shares) + " shares @ " + price(sizing.entry) +
+          " (~$" + num(Math.round(sizing.cost)) + ", " + sizing.acctPct.toFixed(1) + "% of acct)" +
+          " · Max Risk $" + num(Math.round(sizing.maxLoss)) +
+          " · 2:1 Target +$" + num(Math.round(sizing.targetGain)) +
+          (sizing.multiplier < 1 ? " (" + sizing.multiplier + "× scaled)" : "") +
+          (sizing.capped ? " [capped by Max Pos%]" : "")
+        ));
+        planBox.appendChild(sizeLine);
+      }
       card.appendChild(planBox);
     }
 
@@ -334,14 +682,34 @@
     host.appendChild(ul);
   }
 
+  function renderSectorWarnings(board) {
+    var host = document.getElementById("sector-warnings-banner");
+    if (!host) return;
+    host.textContent = "";
+    var warnings = (board && board.sector_warnings) || [];
+    if (!warnings.length) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    warnings.forEach(function (w) {
+      host.appendChild(el("p", null, "⚠ " + (w.warning || (w.sector + " concentration"))));
+    });
+  }
+
   function renderActionBoard(board) {
+    latestBoardData = board;
     renderRegime(board);
+    renderHoldingsAlerts(board);
+    renderSectorWarnings(board);
     renderSecSignals(board);
 
     var tabsHost = document.getElementById("board-tabs");
+    var filtersHost = document.getElementById("board-filters");
     var listHost = document.getElementById("action-board");
     if (!tabsHost || !listHost) return;
     tabsHost.textContent = "";
+    if (filtersHost) filtersHost.textContent = "";
     listHost.textContent = "";
 
     if (!board) {
@@ -378,18 +746,61 @@
 
     var activeKey = buckets[0].items.length ? "actionable_long"
       : (buckets[1].items.length ? "watchlist" : "avoid");
+    var activeTier = "all";
+    var activeSignal = "all";
+
+    var tierOptions = [
+      { key: "all", label: "All Caps" },
+      { key: "mega", label: "Mega (S&P 100)" },
+      { key: "mid", label: "Mid (S&P 400)" },
+      { key: "discovery", label: "Small / Discovery" },
+      { key: "mine", label: "My Watchlist / Holdings" }
+    ];
+    var signalOptions = [
+      { key: "all", label: "All Signals" },
+      { key: "news", label: "News" },
+      { key: "wire", label: "Primary Wire" },
+      { key: "8k_ex99", label: "SEC 8-K / Ex-99.1" },
+      { key: "form4_cluster", label: "Form 4 Cluster" },
+      { key: "activist_13d", label: "13D Activist" }
+    ];
+
+    function matchesFilters(item) {
+      if (activeTier === "mine") {
+        if (!isMyWatchlist(item)) return false;
+      } else if (activeTier === "discovery") {
+        if (item.cap_tier !== "discovery" && item.cap_tier !== "small") return false;
+      } else if (activeTier !== "all") {
+        if ((item.cap_tier || "mega") !== activeTier) return false;
+      }
+      if (activeSignal !== "all") {
+        var sig = item.signal_source || "news";
+        if (activeSignal === "form4_cluster") {
+          if (sig !== "form4_cluster" && !item.has_insider_cluster) return false;
+        } else if (activeSignal === "activist_13d") {
+          if (sig !== "activist_13d" && !item.has_activist_13d) return false;
+        } else if (activeSignal === "8k_ex99") {
+          if (sig !== "8k_ex99" && !item.has_sec_filing) return false;
+        } else if (sig !== activeSignal) {
+          return false;
+        }
+      }
+      return true;
+    }
 
     function paint() {
       tabsHost.textContent = "";
+      if (filtersHost) filtersHost.textContent = "";
       listHost.textContent = "";
 
       buckets.forEach(function (b) {
+        var filteredCount = b.items.filter(matchesFilters).length;
         var btn = el("button", "board-tab" + (b.key === activeKey ? " active" : ""));
         btn.type = "button";
         btn.setAttribute("role", "tab");
         btn.setAttribute("aria-selected", b.key === activeKey ? "true" : "false");
         btn.appendChild(document.createTextNode(b.label));
-        btn.appendChild(el("span", "badge", b.items.length));
+        btn.appendChild(el("span", "badge", filteredCount));
         btn.addEventListener("click", function () {
           activeKey = b.key;
           paint();
@@ -397,15 +808,55 @@
         tabsHost.appendChild(btn);
       });
 
+      if (filtersHost) {
+        var tierRow = el("div", "filter-row");
+        tierRow.appendChild(el("span", "filter-label", "Universe:"));
+        tierOptions.forEach(function (opt) {
+          var p = el("button", "filter-pill" + (activeTier === opt.key ? " active" : ""), opt.label);
+          p.type = "button";
+          p.addEventListener("click", function () {
+            activeTier = opt.key;
+            paint();
+          });
+          tierRow.appendChild(p);
+        });
+        filtersHost.appendChild(tierRow);
+
+        var sigRow = el("div", "filter-row");
+        sigRow.appendChild(el("span", "filter-label", "Signal:"));
+        signalOptions.forEach(function (opt) {
+          var p = el("button", "filter-pill" + (activeSignal === opt.key ? " active" : ""), opt.label);
+          p.type = "button";
+          p.addEventListener("click", function () {
+            activeSignal = opt.key;
+            paint();
+          });
+          sigRow.appendChild(p);
+        });
+        filtersHost.appendChild(sigRow);
+      }
+
       var current = buckets.filter(function (b) { return b.key === activeKey; })[0];
-      if (!current || !current.items.length) {
+      var visible = current ? current.items.filter(matchesFilters) : [];
+      if (!visible.length) {
         var emptyPanel = el("div", "panel");
-        emptyPanel.appendChild(el("p", "empty", current ? current.empty : "Nothing here."));
+        emptyPanel.appendChild(el("p", "empty",
+          (current && current.items.length && (activeTier !== "all" || activeSignal !== "all"))
+            ? "No setups match the selected Cap Tier / Signal filters in this bucket."
+            : (current ? current.empty : "Nothing here.")));
         listHost.appendChild(emptyPanel);
         return;
       }
 
-      current.items.forEach(function (setup) {
+      // Pin user's holdings & watchlist setups to the top of the visible bucket
+      visible.sort(function (a, b) {
+        var aPin = isMyHolding(a.ticker) ? 2 : (isMyWatchlist(a) ? 1 : 0);
+        var bPin = isMyHolding(b.ticker) ? 2 : (isMyWatchlist(b) ? 1 : 0);
+        if (bPin !== aPin) return bPin - aPin;
+        return Number(b.conviction || 0) - Number(a.conviction || 0);
+      });
+
+      visible.forEach(function (setup) {
         listHost.appendChild(renderSetupCard(setup));
       });
     }
@@ -697,6 +1148,36 @@
       kpis.appendChild(group);
     });
     host.appendChild(kpis);
+
+    var byTier = payload.by_cap_tier || [];
+    var bySig = payload.by_signal_source || [];
+    if (byTier.length || bySig.length) {
+      var splitGrid = el("div", "paper-split-grid");
+      function renderBreakdownBox(title, rows) {
+        if (!rows.length) return;
+        var box = el("div");
+        box.appendChild(el("h3", "sub", title));
+        var tbl = el("table");
+        var th = el("tr");
+        ["Bucket", "Closed", "Beat SPY", "Avg Net vs SPY"].forEach(function (lbl, idx) {
+          th.appendChild(el("th", idx === 0 ? null : "num", lbl));
+        });
+        tbl.appendChild(th);
+        rows.forEach(function (r) {
+          var tr = el("tr");
+          tr.appendChild(el("td", null, capTierLabel(r.label) || r.label));
+          tr.appendChild(el("td", "num", num(r.closed_trades) + "/" + num(r.total_trades)));
+          tr.appendChild(el("td", "num", r.beat_spy_rate !== null && r.beat_spy_rate !== undefined ? pct(r.beat_spy_rate) : "—"));
+          tr.appendChild(el("td", "num", r.avg_net_excess_bps !== null && r.avg_net_excess_bps !== undefined ? bps(r.avg_net_excess_bps) + " bps" : "—"));
+          tbl.appendChild(tr);
+        });
+        box.appendChild(tbl);
+        splitGrid.appendChild(box);
+      }
+      renderBreakdownBox("By Cap Tier", byTier);
+      renderBreakdownBox("By Signal Source", bySig);
+      host.appendChild(splitGrid);
+    }
 
     var table = el("table");
     table.style.marginTop = "16px";
@@ -1046,6 +1527,7 @@
   /* ------------------------------------------------------------------- boot */
 
   function boot() {
+    renderCockpitControls();
     get("events.json").then(function (payload) {
       renderEvents(payload);
       renderFollowThrough(payload);

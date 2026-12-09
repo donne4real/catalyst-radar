@@ -363,6 +363,11 @@ class Store:
                 "surprise": "TEXT",
                 "time_horizon": "TEXT",
             },
+            "paper_trades": {
+                "cap_tier": "TEXT DEFAULT 'mega'",
+                "sector": "TEXT DEFAULT 'Other'",
+                "signal_source": "TEXT DEFAULT 'news'",
+            },
         }
         for table, columns in wanted.items():
             existing = {
