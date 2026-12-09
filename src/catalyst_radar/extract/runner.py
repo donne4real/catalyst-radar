@@ -199,6 +199,10 @@ def extract_news(
                     guard_status=outcome.status,
                     guard_reason=outcome.reason,
                     raw_response=(result.text or "")[:2000] if keep_raw else None,
+                    is_recap=extraction.is_recap,
+                    materiality=extraction.materiality,
+                    surprise=extraction.surprise,
+                    time_horizon=extraction.time_horizon,
                 ),
                 commit=False,
             )
@@ -349,6 +353,10 @@ def extract_filings(
                     guard_status=outcome.status,
                     guard_reason=outcome.reason,
                     raw_response=(result.text or "")[:2000] if keep_raw else None,
+                    is_recap=extraction.is_recap,
+                    materiality=extraction.materiality,
+                    surprise=extraction.surprise,
+                    time_horizon=extraction.time_horizon,
                 ),
                 commit=False,
             )

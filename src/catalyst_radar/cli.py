@@ -54,6 +54,14 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--json", action="store_true",
                         help="Print the events as JSON, for the dashboard.")
 
+    board = sub.add_parser("board", help="Show the Morning Action Board (clustered setups + OHLCV context).")
+    board.add_argument("--since-days", type=int, default=2,
+                       help="How many days of events to cluster. 0 for everything.")
+    board.add_argument("--max-actionable", type=int, default=5,
+                       help="Maximum actionable long setups to surface.")
+    board.add_argument("--json", action="store_true",
+                       help="Print the Action Board as JSON.")
+
     extract = sub.add_parser("extract", help="Run an extractor over the corpus.")
     extract.add_argument("--extractor", default="gemini",
                          help="gemini (extractor A) | hf-local | hf-zero (extractor B)")
@@ -294,6 +302,21 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.json:
             print(json.dumps(result.as_dict(), indent=2, default=str))
+        return 0
+
+    if args.command == "board":
+        from .report import _render_action_board
+        from .setups import build_action_board
+
+        since = args.since_days or None
+        with Store(settings.db_path()) as store:
+            payload = build_action_board(
+                store, since_days=since, max_actionable=args.max_actionable
+            )
+        if args.json:
+            print(dump_json(payload), end="")
+        else:
+            print("\n".join(_render_action_board(payload)))
         return 0
 
     if args.command == "corpus":
@@ -739,10 +762,16 @@ def main(argv: list[str] | None = None) -> int:
                         "SELECT MIN(published_at) FROM articles WHERE published_at IS NOT NULL"
                     ).fetchone()
                 oldest = (row[0] or "")[:10]
+                # Ensure at least ~120 calendar days (~80 trading days) so 50-SMA,
+                # ATR-14, and 20-day RVOL always compute on a fresh CI runner.
+                min_tech_start = (datetime.now() - timedelta(days=120)).strftime("%Y-%m-%d")
                 if oldest:
-                    start_date = (
+                    corpus_start = (
                         datetime.strptime(oldest, "%Y-%m-%d") - timedelta(days=10)
                     ).strftime("%Y-%m-%d")
+                    start_date = min(corpus_start, min_tech_start)
+                else:
+                    start_date = min_tech_start
             elif args.recent:
                 from datetime import timedelta
 

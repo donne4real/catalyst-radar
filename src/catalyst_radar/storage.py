@@ -103,7 +103,11 @@ CREATE TABLE IF NOT EXISTS extractions (
     guard_status    TEXT NOT NULL DEFAULT 'pass',
     guard_reason    TEXT,
     raw_response    TEXT,
-    created_at      TEXT NOT NULL
+    created_at      TEXT NOT NULL,
+    is_recap        INTEGER DEFAULT 0,
+    materiality     TEXT,
+    surprise        TEXT,
+    time_horizon    TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_extractions_source
     ON extractions(source_kind, source_id, extractor);
@@ -198,6 +202,10 @@ class ExtractionRecord:
     guard_reason: str | None = None
     raw_response: str | None = None
     run_id: str | None = None
+    is_recap: bool = False
+    materiality: str | None = None
+    surprise: str | None = None
+    time_horizon: str | None = None
 
 
 # A failed attempt is not an answer. It is kept — the failure rate is worth
@@ -245,6 +253,12 @@ class Store:
             },
             "articles": {
                 "collection": "TEXT DEFAULT 'daily'",
+            },
+            "extractions": {
+                "is_recap": "INTEGER DEFAULT 0",
+                "materiality": "TEXT",
+                "surprise": "TEXT",
+                "time_horizon": "TEXT",
             },
         }
         for table, columns in wanted.items():
@@ -422,13 +436,18 @@ class Store:
             record.guard_reason,
             record.raw_response,
             utcnow(),
+            1 if record.is_recap else 0,
+            record.materiality,
+            record.surprise,
+            record.time_horizon,
         )
 
         if existing:
             self.conn.execute(
                 "UPDATE extractions SET run_id=?, relevant=?, ticker=?, company=?,"
                 " event_type=?, direction=?, confidence=?, quoted_sentence=?, summary=?,"
-                " guard_status=?, guard_reason=?, raw_response=?, created_at=?"
+                " guard_status=?, guard_reason=?, raw_response=?, created_at=?,"
+                " is_recap=?, materiality=?, surprise=?, time_horizon=?"
                 " WHERE id=?",
                 values + (existing["id"],),
             )
@@ -439,8 +458,9 @@ class Store:
         cur = self.conn.execute(
             "INSERT INTO extractions (source_kind, source_id, extractor, run_id, relevant,"
             " ticker, company, event_type, direction, confidence, quoted_sentence, summary,"
-            " guard_status, guard_reason, raw_response, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " guard_status, guard_reason, raw_response, created_at,"
+            " is_recap, materiality, surprise, time_horizon)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (record.source_kind, record.source_id, record.extractor) + values,
         )
         if commit:

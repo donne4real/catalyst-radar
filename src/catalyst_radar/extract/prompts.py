@@ -62,10 +62,23 @@ RULES
 - "confidence" is your own confidence, from 0.0 to 1.0.
 - "event_type" is one of: {event_types}.
 - "direction" is one of: {directions}.
+- "is_recap" is true if the headline merely recaps a stock price move that already
+  happened (e.g. "shares fell 3%", "Why X stock jumped") or routine analyst
+  commentary, rather than reporting a fresh primary business catalyst.
+- "materiality" is "high" (earnings/guidance beat or cut, FDA Phase 3/approval,
+  major M&A >5% of value, major DOJ/SEC enforcement or contract), "medium"
+  (meaningful product, management or regional deal), or "low" (minor startup
+  investment, routine ex-dividend date, vague opinion or small test).
+- "surprise" is one of: beat_and_raise, positive_surprise, inline,
+  negative_surprise, unscheduled, unknown.
+- "time_horizon" is "immediate" (impacts earnings/shares now), "multi_quarter"
+  (next 1-4 quarters), or "distant_rumor" (speculation, "considering/weighs",
+  or 2027+ product roadmap rumor).
 
 OUTPUT - a single JSON object and nothing else:
 {{"relevant": true, "ticker": "AAPL", "event_type": "earnings",
- "direction": "positive", "confidence": 0.82,
+ "direction": "positive", "confidence": 0.82, "is_recap": false,
+ "materiality": "high", "surprise": "beat_and_raise", "time_horizon": "immediate",
  "quoted_sentence": "the words you copied", "summary": "one sentence"}}
 """
 
@@ -114,12 +127,18 @@ RULES
   continuous span of that text. Never paraphrase it, never invent it.
 - "summary" is one short sentence, in your own words, saying what happened.
 - "confidence" is your own confidence, from 0.0 to 1.0.
+- "is_recap" is false for primary SEC filings.
+- "materiality" is "high", "medium", or "low" based on financial impact.
+- "surprise" is one of: beat_and_raise, positive_surprise, inline,
+  negative_surprise, unscheduled, unknown.
+- "time_horizon" is "immediate", "multi_quarter", or "distant_rumor".
 - If the excerpt contains nothing that could move the price, set "relevant"
   false and leave "summary" empty.
 
 OUTPUT - a single JSON object and nothing else:
 {{"relevant": true, "ticker": "{ticker}", "event_type": "{event_type}",
- "direction": "positive", "confidence": 0.8,
+ "direction": "positive", "confidence": 0.8, "is_recap": false,
+ "materiality": "high", "surprise": "positive_surprise", "time_horizon": "immediate",
  "quoted_sentence": "the words you copied", "summary": "one sentence"}}
 """
 

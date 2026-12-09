@@ -2,10 +2,11 @@
 #
 # Format: publisher name<TAB>weight
 #
-# Weights follow the design document:
+# Weights follow the design document, with a low-signal tier for retail SEO churn:
 #   0.9  a press release or a tier-1 wire service
-#   0.7  a major outlet
+#   0.7  a major financial or national outlet
 #   0.3  an aggregator, a blog, or anything not listed here
+#   0.2  retail SEO / opinion / commentary churn (recaps, listicles, chatter)
 #
 # Matching is on the normalised publisher name — lowercased, punctuation
 # removed — and a listed name also matches when it appears inside a longer
@@ -72,13 +73,9 @@ investing com	0.7
 investing com uk	0.7
 investing com india	0.7
 investing com nigeria	0.7
-motley fool	0.7
-the motley fool	0.7
 seeking alpha	0.7
 globe and mail	0.7
 the globe and mail	0.7
-benzinga	0.7
-stocktwits	0.7
 yahoo finance	0.7
 yahoo	0.7
 yahoo tech	0.7
@@ -87,10 +84,6 @@ yahoo finance canada	0.7
 yahoo finance australia	0.7
 yahoo finance singapore	0.7
 tradingview	0.7
-trefis	0.7
-simply wall st	0.7
-24 7 wall st	0.7
-barchart com	0.7
 techcrunch	0.7
 the information	0.7
 the hill	0.7
@@ -110,12 +103,22 @@ the washington post	0.7
 washington post	0.7
 associated press com	0.7
 morningstar	0.7
-zacks	0.7
-tipranks	0.7
-quicken	0.7
-fool com	0.7
-benzinga com	0.7
-marketscreener	0.7
-aol com	0.7
 finance yahoo	0.7
-msn com	0.7
+
+# --- 0.2: retail SEO / commentary / listicle churn ----------------------
+motley fool	0.2
+the motley fool	0.2
+fool com	0.2
+benzinga	0.2
+benzinga com	0.2
+stocktwits	0.2
+trefis	0.2
+simply wall st	0.2
+24 7 wall st	0.2
+barchart com	0.2
+zacks	0.2
+tipranks	0.2
+quicken	0.2
+marketscreener	0.2
+aol com	0.2
+msn com	0.2

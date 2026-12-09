@@ -32,6 +32,16 @@ EVENT_TYPES: tuple[str, ...] = (
 )
 
 DIRECTIONS: tuple[str, ...] = ("positive", "negative", "neutral", "unclear")
+MATERIALITIES: tuple[str, ...] = ("high", "medium", "low")
+SURPRISES: tuple[str, ...] = (
+    "beat_and_raise",
+    "positive_surprise",
+    "inline",
+    "negative_surprise",
+    "unscheduled",
+    "unknown",
+)
+TIME_HORIZONS: tuple[str, ...] = ("immediate", "multi_quarter", "distant_rumor")
 
 EventType = Literal[
     "earnings",
@@ -46,6 +56,16 @@ EventType = Literal[
     "other",
 ]
 Direction = Literal["positive", "negative", "neutral", "unclear"]
+Materiality = Literal["high", "medium", "low"]
+Surprise = Literal[
+    "beat_and_raise",
+    "positive_surprise",
+    "inline",
+    "negative_surprise",
+    "unscheduled",
+    "unknown",
+]
+TimeHorizon = Literal["immediate", "multi_quarter", "distant_rumor"]
 
 _FENCE = re.compile(r"```(?:json)?", re.IGNORECASE)
 _BRACES = re.compile(r"\{.*\}", re.DOTALL)
@@ -63,6 +83,11 @@ class Extraction(BaseModel):
     confidence: float = 0.0
     quoted_sentence: str = ""
     summary: str = ""
+    # Actionability metadata (optional on legacy records, populated by updated prompts).
+    is_recap: bool = False
+    materiality: Materiality = "medium"
+    surprise: Surprise = "unknown"
+    time_horizon: TimeHorizon = "immediate"
 
     @field_validator("ticker", mode="before")
     @classmethod
@@ -117,10 +142,20 @@ def _coerce(payload: dict) -> dict:
     data = dict(payload)
     if isinstance(data.get("relevant"), str):
         data["relevant"] = data["relevant"].strip().casefold() in _TRUEISH
+    if isinstance(data.get("is_recap"), str):
+        data["is_recap"] = data["is_recap"].strip().casefold() in _TRUEISH
+    elif data.get("is_recap") is None:
+        data["is_recap"] = False
     if data.get("event_type") not in EVENT_TYPES:
         data["event_type"] = "other"
     if data.get("direction") not in DIRECTIONS:
         data["direction"] = "unclear"
+    if data.get("materiality") not in MATERIALITIES:
+        data["materiality"] = "medium"
+    if data.get("surprise") not in SURPRISES:
+        data["surprise"] = "unknown"
+    if data.get("time_horizon") not in TIME_HORIZONS:
+        data["time_horizon"] = "immediate"
     return data
 
 
@@ -156,6 +191,10 @@ def gemini_response_schema() -> dict:
             "confidence": {"type": "number"},
             "quoted_sentence": {"type": "string"},
             "summary": {"type": "string"},
+            "is_recap": {"type": "boolean"},
+            "materiality": {"type": "string", "enum": list(MATERIALITIES)},
+            "surprise": {"type": "string", "enum": list(SURPRISES)},
+            "time_horizon": {"type": "string", "enum": list(TIME_HORIZONS)},
         },
         "required": [
             "relevant",

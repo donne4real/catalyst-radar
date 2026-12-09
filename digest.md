@@ -1,6 +1,86 @@
 # Catalyst Radar — daily digest
 
-_Generated 2026-12-09T04:56:28+00:00 · covering the last 2 day(s) · measured over the next 1 trading day(s)_
+_Generated 2026-12-09T11:14:51+00:00 · covering the last 2 day(s) · measured over the next 1 trading day(s)_
+
+## Morning Action Board
+
+**Market Regime: Defensive** — SPY `$724.37` (1d -0.5%, 5d -1.2%, 20d vol 27.7% · 20-SMA $733.54 · 50-SMA $752.95). Broad tape is weak or volatile; raise conviction bar, tighten stops, and avoid chasing breakouts.
+
+Clustered **701** flagged headline(s) into **90** unique ticker(s): **5** actionable long, **56** watchlist, **20** avoid/bearish, **9** filtered recap/noise.
+
+### Actionable Long Setups
+
+#### VZ — Verizon (Conviction **97/100** · M&A / Strategic Deal · high materiality)
+- **Catalyst (53 story / 39 outlet(s)):** [Verizon is acquiring C-Band spectrum licenses from TDS for $1.5 billion.](https://news.google.com/rss/articles/CBMiwwFBVV95cUxOVVBNNjVERkFyNDhwUHNQenNqT01qQmZhcTJwU1M3NzdRcXZ4b1JmaUUtamFpQXZadGN2VHh0NmtJMkIyTVdJaC1tRmtEZnQyUzQ5TTVNVVlDNUdYeXRKLXlfdGVzTGtJVm5BOUVnYkplbTBjQU9LaWo3eFp4b01lc0Z1bm9XbnVVNmZHcnJuQ0ZZNU5ncmFEa3dhWFdVcGZIemI2NVFNeTNjaFRuRWJkckJ4b2FlYUlCTnJERGE2VHZOV3M?oc=5)
+- **Market Context:** Close `$49.37` · 1d +1.9% · Trend: uptrend · RVOL 1.16x · ATR 2.1%
+- **Entry Trigger:** Enter on hold above prior high ($49.56) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (3–5 trading days):** Stop Below $47.78 (-3.2%, ~1.5x ATR) · Target $52.55 (+6.4%, 2:1 R:R)
+- **Confirmations:** High-materiality catalyst; Tier-1 primary source (Bloomberg.com); Confirmed across 39 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+5.7% 5d RS)
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+#### NEE — NextEra Energy (Conviction **97/100** · Regulatory / Clinical Catalyst · high materiality)
+- **Catalyst (7 story / 7 outlet(s)):** [NextEra Energy and Dominion Energy reached a settlement agreement in South Carolina to conclude the V.C. Summer surcharge early.](https://news.google.com/rss/articles/CBMimAFBVV95cUxNMkZKYmtqVmZvZEgwSjVfTXB4QVJBX1BiMFNpZ1NsMUI3M3R3NEd3U2dsSUo2ZWlYWHVmVnJ1bmo1NWZqcmUybzZyRFZreEdRbmt1LVZuUXExdkYzR0MxZ0Q5U3ZBVng4czdNeGQweWJ5LVRGbnJVeV84dnhXX2oxYWFsX21oLUQ3bjJuZlVaaWpMX25EWDNZWQ?oc=5)
+- **Market Context:** Close `$87.24` · 1d -0.2% · Trend: uptrend · RVOL 0.72x · ATR 1.6%
+- **Entry Trigger:** Enter on hold above prior high ($87.65) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (3–5 trading days):** Stop Below $85.21 (-2.3%, ~1.5x ATR) · Target $91.29 (+4.6%, 2:1 R:R)
+- **Confirmations:** High-materiality catalyst; Tier-1 primary source (Reuters); Confirmed across 7 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+3.8% 5d RS)
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+#### CSCO — Cisco (Conviction **97/100** · Legal / Enforcement Catalyst · high materiality)
+- **Catalyst (6 story / 6 outlet(s)):** [Cisco has avoided paying a $2.6 billion patent award after the Supreme Court declined to take up the case.](https://news.google.com/rss/articles/CBMiugFBVV95cUxPREJYREl4X0JVZFA1b1VTY2g0SlI3X1BaTk9oS0dwZ0daaTRyTU84LVNCd0dyQXJ0Y2JzckIwYkdkaWRSQXd0cDcwVkh4a1ZUcDdZSUVaVG1JZ1JJRG9Hb2dtMU5XRHUya291RVlwZzJabEZ4VEN3MnNpd1JMamcxSi1lZjRNcGtnYnhIMmd6aGVVTTRPX1RqbnZpd3pjUU8tZEMxODhGajZvaEdpRE96a0pSWlRDbjN3ZXc?oc=5)
+- **Market Context:** Close `$111.90` · 1d +2.2% · Trend: uptrend · RVOL 0.96x · ATR 3.7%
+- **Entry Trigger:** Enter on hold above prior high ($112.88) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (1–3 trading days):** Stop Below $105.71 (-5.5%, ~1.5x ATR) · Target $124.29 (+11.1%, 2:1 R:R)
+- **Confirmations:** High-materiality catalyst; Tier-1 primary source (Bloomberg Law News); Confirmed across 6 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+15.2% 5d RS)
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+#### LLY — Eli Lilly and Company (Conviction **97/100** · Product / Commercial Catalyst · high materiality)
+- **Catalyst (15 story / 13 outlet(s)):** [Eli Lilly's drug retatrutide demonstrated superior weight loss compared to Zepbound in a Phase 3 head-to-head trial.](https://news.google.com/rss/articles/CBMijgJBVV95cUxOV0dqenpIXzF2dnZLRDFZTC1BcjVCSWJoTTZERXpFMG9SS3A4aVY3am1rbmZCV3EtVFVQTVlwcW1ySWQ2LTNRS29xZ1NzYnNHM0p5ZlNHNnpYc0VwS1VMeTZZejlZMjIwQUlPNkhNRHNYMEFoWDBZbjdBMmlzbGpHQmNESXNuWUhfMUNiV2xxLUJXUGE1NE1pYnJFcVlGdU0tRXE2X24xWEdicUtkWk1xX2lPZmh2dUVvV25xcjB1QW1MN2NlUTJkbWFfNHdPZ19YYzdCcmZ3WmtYUzNjUElGVnU1bWRvLW9DaFRYeTZzM3ZNVHlLZTZ4b3Fubi1YZTFURUhFeHEzZXVOek9TNUE?oc=5)
+- **Market Context:** Close `$1418.61` · 1d -0.4% · Trend: uptrend · RVOL 0.94x · ATR 2.7%
+- **Entry Trigger:** Enter on hold above prior high ($1438.34) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (1–3 trading days):** Stop Below $1360.29 (-4.1%, ~1.5x ATR) · Target $1535.25 (+8.2%, 2:1 R:R)
+- **Confirmations:** High-materiality catalyst; Tier-1 primary source (PR Newswire); Confirmed across 13 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+2.9% 5d RS)
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+#### IBM — IBM (Conviction **93/100** · Product / Commercial Catalyst · medium materiality)
+- **Catalyst (13 story / 12 outlet(s)):** [IBM is expanding its initiatives to assist organizations and governments in shifting to post-quantum cryptography.](https://news.google.com/rss/articles/CBMi6gFBVV95cUxNMlgyd1JmS2dWb3ZkRFZXSzBKSU14a3gwaEJ5RURucjBDVy14SHNhVlItSk12WVdBd1lvNEJGQ29FNm5iOHF6bkVlSU11WVVWTy1YeEZNRjRfanFYakhPZ1lXdVhKMjJFaER3WHBNOVF1WkFySTQ1OGxEYW1kZHh2VVZFMkNORUh4Ql9UUmp4UHVFVnlJaGlnSG1FMTlEMl9mQmV3QTlGY2xsMmdaT01TM1NBdDIwYXZCZWZPOXlPLTNMZzVQRW9wVTU1UmdfaVRKakMyMS1kNmdCQmMzdEstY3pYYy02bEZOY3c?oc=5)
+- **Market Context:** Close `$276.76` · 1d +2.3% · Trend: uptrend · RVOL 1.60x · ATR 3.4%
+- **Entry Trigger:** Enter on hold above prior high ($281.00) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (1–3 trading days):** Stop Below $262.72 (-5.1%, ~1.5x ATR) · Target $304.84 (+10.2%, 2:1 R:R)
+- **Confirmations:** Tier-1 primary source (PR Newswire); Confirmed across 12 outlets; Constructive uptrend (above 20 & 50 SMA); Elevated volume participation (RVOL 1.6x); Outperforming SPY (+14.0% 5d RS)
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+### Watchlist — Needs Confirmation
+
+| Ticker | Conviction | Catalyst | Market | What's Missing |
+|---|---:|---|---|---|
+| **COST** | 91 | [Costco credited housewares for contributing to comparable sales growth in November.](https://news.google.com/rss/articles/CBMipwFBVV95cUxOOVRZNnQtS1NxZzRsdUxKVU55N2l2OEhSeDdkMkZhZjJYTGFRWXdIak1xS1hfVk45cTZHaTFvM1JEZU9VakpJNzBVSTFvRlgtcDE1V3E3NXlDSTYwTmdsVG5LcUpVNVE5RURscHZ0V2RpQlNmanU5NlNzOTRxcGpFdk9xYm84SDdsT2VjZWdabWxXV3dIRXlMcnlUaG14VTFrY1hOMFpLOA?oc=5) | $1112.33 (uptrend) | Ranked outside top 5 actionable setups today |
+| **LMT** | 91 | [Lockheed Martin has completed an agreement to deliver 24 F-16 Block 70 fighter aircraft to Peru.](https://news.google.com/rss/articles/CBMirgFBVV95cUxNNDJsUS0zS0ZNUzlIal94VThzMVRLUV9LX1BsUm5SQnNqdm9rVlcwNHJ3WU51eE5POFVKZURUZnFfU1BJZDJpbjdNYVV0TzRpTEJURl9sSWNVZFExUWxlcV9oLVgyc3Jsa0VXalhsMmdaRGFPWG5qWjN2MmdLNl9mT0xoa2ZxNmZIQ0dMd1h0b0VSRzhxMlVZNXNLd2ZaaXI2elF3WXBvRnluTUI4YlE?oc=5) | $624.96 (uptrend) | Ranked outside top 5 actionable setups today |
+| **AMT** | 91 | [American Tower's CEO projected accelerated growth by 2027 fueled by opportunities in SpaceX and AI.](https://news.google.com/rss/articles/CBMiwgFBVV95cUxQYzU0emt4N3dWZlVYRklYazhqR2oycG5CNUprWE11OXVMSzJ0S0w3ZG1RdmVFUExfa3NmOVByN2tJU0FIY3NFVy1WR1Q0cGdxVUN3ekxwcnpwNkV6dzNhRzMyRURBajloV25TdXktb0Zxa0hGamhQQXJWMEdxYnJwTVgtcEZfUTh5OGNwdEtvSDhVOEVHNVR0Zm0yZzRrVkt6NGY2Nkd6NVlWSFR0V2JtcHE4R3pJMElrWFF1ekJTeHhJUQ?oc=5) | $191.91 (uptrend) | Ranked outside top 5 actionable setups today |
+| **WMT** | 87 | [PhonePe, an Indian payments firm backed by Walmart, has become profitable ahead of its planned public debut.](https://news.google.com/rss/articles/CBMixgFBVV95cUxNanVtbV82bDVocnlGbC1NY0I1a1NKYS1TWGkzOWZpRU53SlVxemlOZ0VWdGl6bVJUcG5VVEVQU3J3WXRTTUo4LXBvY1lJbE85V1l1TWZ6dk84WllUTnBmZHVRRU52ajUxZlAycWFNNVhlTk1zcjRZRzNVaUZsd0psU0lvNDF5VmpsbmNWZ0VRb0loX01Ed1cza3U2VGEzcTZsRjgxRF9hWkJ6NXFWbWs0UHI0OHNuS1dUMWIzWER6MjlySWpxb3c?oc=5) | $127.47 (pullback) | Ranked outside top 5 actionable setups today |
+| **FDX** | 87 | [FedEx secured an $84.6 million foreign earnings tax credit following an appeal.](https://news.google.com/rss/articles/CBMipgFBVV95cUxOV3pZMnh1dk9CNHlYSXhjSDFaN2dLM1AyQ2RSU3VMSGRIQ3V0cXhEQzFUaHFRc0l2UExNY3BULUU3VU11N3Z1a0VjM1pLMDZ0S1YwUnJfSEZHREdxblVsT29aOU8zWmdPZkk0SWh2Z1JDdEJJQ2dCUHZkVWdhSkg2SDRNcFJsakhnTDFPeV82dE9wOENmNmZEQ2hSd0U5X1pHeHM1cHJR?oc=5) | $317.27 (pullback) | Ranked outside top 5 actionable setups today |
+| **AAPL** | 87 | [UBS reported that Apple's App Store revenue grew 7% in November.](https://news.google.com/rss/articles/CBMimwFBVV95cUxOTE1jWmpjSFY3bTN4UktmZEFYejI0Y2JDVGx5NXVhUVJMUVpEa01hQWdIaTd1UVh3elBvaGNKYy1NazAybzFEWWEwZE5KVDlSNk5kSVJMLTdIOWlVUGNhNnZoYkpscVZ6dDNRdGZwZ2VOWEIyV2xNSUpRQ0R4d3VJcU1BVTc4RDdNS3JjM1pJb2tWSEFKTk9sS0ZNUQ?oc=5) | $351.16 (pullback) | Ranked outside top 5 actionable setups today |
+| **JNJ** | 87 | [Johnson & Johnson set a long-term goal of 7% to 9% annual growth through 2032 during its investor day.](https://news.google.com/rss/articles/CBMifkFVX3lxTE41Y2pMYXJRaFdEQ2ZCR3VKSXk4MkNYc0hPV21iZ0JvMG1RR05QV0RyeW82OEZ6QjNqTWROU29xX2dkY0RJaFZnanA5TGxJcmlDTVBnN2VvcC1xVmFfeGtqLTNQWU0wbHc0a2tvSkNqWEEwWC1fV18yV0dwUy0tdw?oc=5) | $268.92 (pullback) | Ranked outside top 5 actionable setups today |
+| **CMCSA** | 81 | [Comcast's CFO announced expectations of record wireless growth and billions in cost savings as the company ...](https://news.google.com/rss/articles/CBMixAFBVV95cUxPUnJ1VzZyRFVPZWY0ZkJXX3FaX1RwTkhGQ0ZIOWJXQ2EtMmlwdDZQaVRTWFFvV0JfeUtzLVNZN2lNcno3aE5vaTI4Y3RWczh2ZkFObklzcUJwOXR4NWx0OVBQY1VEM2h6bVNmbEFvelJCYVVWNElnRmRNcVl0UGgyaW95MGVqQUhmbXU4dXNvQ2xkcWVZVk02UDlic2xaRG5PN2szRWkzRFdhU3dRNG91djJUNzNrcElDNk9mUUtiY3dxMUhx?oc=5) | $25.10 (pullback) | Ranked outside top 5 actionable setups today |
+| **BMY** | 79 | [Medra has entered into a collaboration with Bristol Myers Squibb to advance closed-loop therapeutic discovery.](https://news.google.com/rss/articles/CBMipwFBVV95cUxOWmVhSWVKVnNQWTZia3Naa3hfOTlUX2xfaTBCOWVUOXB2dzdObDJXbHM0RGpHcWhPbzRUbkQ0d0R4TjZ1N1kyb2lUNjZ2bkFuZHdqUl9mUTlsek5SQWlpM1dvaG1TVXlNc2FjUXlkNFBxRzI1enR4c0g2LUlRVVZDdkZKZy1SM29JLVpZLVhMOUc2cWtCZk5PUE9VVC1pSWRRSVpya0pVTQ?oc=5) | $64.82 (uptrend) | Ranked outside top 5 actionable setups today |
+| **MA** | 79 | [TD Cowen raised its price target for Mastercard to $781 citing its 2027 growth outlook.](https://news.google.com/rss/articles/CBMi1AFBVV95cUxNaHUxWTFSRjhtcmpQdjRJOXhlZnhnamlxZmdyQVZDWWo1azR1bFptWkhYSlhzR2FGYkhDTVBmZzVzRXBSR3lWVDg0LW12eTFXOWxsdURZUTlJbkZJMjI2YXdFQU1aUE1mQnFBNl9OUGppSk14LVdnOE85NGZscUxuOXhDSWxUd1VqNi1lb1NGeUtPb3VISEhlbjYwdXo1cC0ycTJVcHF6Y0phRUpKNG5RZ1VCZXVUM3RxSG9MZFA0R2o1OUFSdmp6cWFITDZWdU83VmI4bw?oc=5) | $677.00 (uptrend) | Ranked outside top 5 actionable setups today |
+
+### Avoid / Negative Catalysts
+
+| Ticker | Stories | Catalyst | Materiality | Market |
+|---|---:|---|---|---|
+| **TMUS** | 10 | [The Supreme Court rejected T-Mobile's bid seeking a $92 million refund from the FCC.](https://news.google.com/rss/articles/CBMitAFBVV95cUxNVTZfbWI0dUFOSmd6Mjk3WEtlX2Z2YUlGdFhYTVpPTm1jNDkzSWNtby01SXlNdGJnaWd2YmFSRXNlUk1HUm1oUFdNQWVkaDFuU3NVVlVYSXNScndPb1dJSmVvUk8tamZ3TUx5N1M4bDRtRG5tSHJtOXhlNnRDWHVVbkU0cHV6WlV1NGFYSlBadGJOaUg0LU5PQ05RU2FjTUNaTllaOEtTVUIwUXFaSFNfTXdWbU8?oc=5) | high | $171.99 (+2.3%, uptrend) |
+| **HD** | 2 | [Cautious guidance from Home Depot may weaken the investment outlook for the company's shares.](https://news.google.com/rss/articles/CBMiogFBVV95cUxOejhBbWx5b3pscXFrOEpTZUF1dFUzWnpqVnhWNFlVZURPcXoyb0lZRGNhcDRTN0pzbS15cU1fSE1ta3ctck16QVdYd0pNeDRrN0lWcUlkRGJRSFMzU1RHM0p3Ni1zTWlxRG1qdWlraXhMdWhfTGllemJON3JRUW1SeEVCY0FXUDRTR08ybGRFa0NwMUFxTTNsdVVvWUpFNF9yeHc?oc=5) | high | $355.32 (-0.4%, uptrend) |
+| **ACN** | 36 | [Accenture has dismissed its Americas CEO following an undisclosed relationship with an employee.](https://news.google.com/rss/articles/CBMiwAFBVV95cUxOZ2tfMDhRZ290T21NWmdHbHFMOUU0UGw1QmpJWEtBX1VNQTFTT3RHX3JUZk14TF9GX0lxQUNROFg4MWZXdm9iZ242VG5IQlppTDBmVWdUTC1uR2x4bVdfZnZKc0Q0SEZXLVNzMG5jTkk2djZDLW5CNE4yWGI0UzdYOFBIcHJtZW84RFRoX0FMZ0dIYzZnc29ORGkxQnFRc3R5SU5WS1prbmk0cmc1OTJGUWo5WTdkTWdVWWVfaEowUmg?oc=5) | medium | $260.86 (+1.7%, uptrend) |
+| **EMR** | 5 | [Wolfe Research downgraded Emerson Electric from Outperform to Peer Perform.](https://news.google.com/rss/articles/CBMi0gFBVV95cUxOb0E0dGVxNkFyeDBYdmRuVHo2Zm1UTl9JSnAyYnhUUVNtbVhmbUtUd0MyLTZXUV9ON2tkNzRKblRvNVA2aXFvQnI2aFNBdzMySk54LXMyY0x4RWJ4MGhYcTFjUGZaWmtEekllTXIwOXBJRGYtVjN6ZVVNZUlXV0pxS2RWRlh4cEh0RlBOVS1rb2UwOEN5TkRWQVNvR182RFFZTTA0d3UyY3puamhqVWkwU0I1ODR5RFRHc3RSYW1IX0NRbUJfWUp6TG43U3F4d21CZHc?oc=5) | medium | $163.93 (-1.8%, uptrend) |
+| **MCD** | 1 | [McDonald's shares were downgraded amid franchisee pushback and macroeconomic concerns.](https://news.google.com/rss/articles/CBMisgFBVV95cUxOdDBBRUI3aUN4aHF1T242S0pWUFJ1QUliSVplUlZwX1lTRFEyQjN2ZmEySEl5bVFwZGxZMWZFZGhtbkQtQ3BIOFNvTDlhV05vOE5sNFV1T3pPbFJKQ29VMWpZTFQyaEdRNXhIUmtjcmJYUzN6UWtfSjVTS2dqUGs1elVTZE9LMWtpczY2SEVrNFJCVjJBR2cwVHY4eHpNaVdfOHgwbjFhZGFoOFF0azEwLVBB?oc=5) | medium | $287.17 (+0.9%, uptrend) |
+| **INTC** | 29 | [The U.S. Supreme Court rejected a patent challenge brought by Intel and Google.](https://news.google.com/rss/articles/CBMi3AFBVV95cUxONVRkTlNCeHNfNmxrQk1aeWF6TXBFejJlVkRQNGpmZTZwYXlvTjdXMmpPOUtjNWxqTm1ENG1vRm5vMm9PbkRuZEJTZ2tKZUM1NzJmRzhBTklWbFJtVjg0QWpxNXVjV0lTTlRKRjZtUU1YalBGRjg2bUxKNnpDeXFkVHp3Rl9FZmV0OHVuS0E4UW1oQXFDbUhOTmdpUzFfMV8zd2RqV1A2OUdGVlBqcmdQLUVVVjJON1EtV0ZSYkFVbXlKcXhpN0FnS1dGS2hhYnMzZWxWb19DOUE3aWJ2?oc=5) | high | $55.40 (-5.3%, downtrend) |
+| **NVDA** | 33 | [Nvidia is facing scrutiny following a delay in filing its Form 10-Q quarterly report.](https://news.google.com/rss/articles/CBMifkFVX3lxTE9ad2R3Smhlenp3TGNtZ3FEaFo4clZJSnFCcXg0dTQ1S09UYXlwcXF6eVlTUGxBWlBPTktWUHM2czVtQm9tbzFjeVlUS25VZC1XZmZ3RldCZnpoR0JuTU9sSTQ1YmNITkJOVE1FYnRNU2tudTB0NHZBVnBmLUhBZw?oc=5) | high | $129.25 (-6.9%, downtrend) |
+| **MSFT** | 3 | [EU Big Tech regulations are targeting the cloud divisions of Microsoft and Amazon.](https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQjJsQXZKR3hQWHBIOXByRTgzMUpTbDA2Z2pTU3l3clVNaDBxX01ySmsyekMwUWVpcF9aN1gwSUsxTVF5c1lyUlByRDNSa0IwandIN0hqb3h3QTRkNDg4ejFUY0RxRmh3VjN4UHE4eEZuWDdqcU1vTkdOTnlyVXNGRUJpSVE1QXR1bE5uQ0lxSzVXNGVXTGxhOWhSdGNKcEZQRDM2b3RMRDRuQQ?oc=5) | high | $459.35 (+2.1%, downtrend) |
+| **AMD** | 2 | [AMD is facing scrutiny regarding its operations in China, though analysts believe its exposure is less severe than Nv...](https://news.google.com/rss/articles/CBMieEFVX3lxTE00TnFLRlh4ZnY5c2o2VFBiNzgyeFRSMmk2ckNENUgwdzA2YnN4RWlpTC1aS0UycFF1X2JmYXJsc245MjVnSTA2VFVSQ2RHdnc3MW9uUFY1NkxaSjk2MEE1WF9nbWlmbGxKV3A4RTdhV0JhMkY5clNIcdIBfkFVX3lxTE53UG5VUnktMjB4dDhuaUQ3VUozMXRpVFNOcl9Ram9ZNDRNUkJyN3p0Y3hDNmwxU0duSEZxVmZtYnVpQ184ejhBMTc0UkFYTThnUXB6NEhBb2owaWk5VG12RTN6TERLdkJTWC1mbmxzMmNHWG4wbjlSN0dyQ25qUQ?oc=5) | high | $424.40 (-5.9%, downtrend) |
+| **MDLZ** | 2 | [Russian forces attacked a facility owned by Mondelēz International in Ukraine's Sumy Region.](https://news.google.com/rss/articles/CBMiwwFBVV95cUxQaFpoaWh5QmhOS3BfZmtialdCZ3h4Q3RXZVl0ai1wTG9zU3V0R0dLQjJuYm1JZ1p4c0U5dC1mMU8wV1ZraFlMbjRrY252clZwRm1Gai1MNE1aaTR2d0lxN3pOY2xabVdJb2VsWWllMGw2QTJjNVlmQktINGVUREN4QUVOeFA3ZmxMNnlicXpKMlFlVnMwU09XSTI3VW5XOS1aQUE2NERGM1lCYnNFaHVKQ1Y5TG1DZXFzTmJ3MFJtTjRaZnfSAcgBQVVfeXFMTWljTlJiOTFmSUlHakt2TldkLXJWYUJ2Z1V4d2hvbE9JTExiTUk3ZThicjlqVEFvZ21fXy1oNllTZWxJdXRpa0g5T2g4U20zVlMwcHdNZ2dBampvVFlxdXpyY0Q3LXI0Mk5JeHFDUm1GQjZuUjlSNEFlQmd0WUZ2TlRiTU13aTF6RjhwTjh2Njl2UkRTcW5haUUySzBuVnJ0d0g0UnFWVmNCZlFlb0dxai1LYXdRbnNFMmJzbFlwbEFaYlVlZTRXLXk?oc=5) | medium | $67.11 (+0.9%, uptrend) |
+
+_Filtered out 9 ticker(s) with only price-recap, ex-dividend, or non-directional headlines: BRK.B, COP, GM, MO, PM, UNH, UNP, USB, XOM._
 
 ## What the system flagged
 
@@ -16,7 +96,6 @@ _Generated 2026-12-09T04:56:28+00:00 · covering the last 2 day(s) · measured o
 | 2026-12-09 | **BMY** — Bristol Myers Squibb | [Bristol Myers Squibb announced an increase to its dividend payment.](https://news.google.com/rss/articles/CBMipwFBVV95cUxNanZzQ214VE1PWWJ6S3c1MjFqaVZVOXdESWExT0M4Wl9fTWRyMXdINFlZSXFTVm1ZaDJoM2JMUWs5bHdscV9fdG9UbldkSDV6TUZDV1J0ams1dkRtM0JCRWRvYTFKTFplNXNHcFUtZm44TllHMjNLeUtjU1h3cnVfTW5OMFh4aEZRU1NmLThBaWQ0emU5eTNkVkpoU2hrMWREVFlOMW8wdw?oc=5) | good news for the business | 0.95 | +0.66 | waiting for the close |
 | 2026-12-09 | **UBER** — Uber | [A proposed bill before the Washington D.C. council could increase the cost of Uber rides.](https://news.google.com/rss/articles/CBMipwJBVV95cUxQVFd1YTZPakoxUjJFb0FhM0ZKYjVuVVhod0dpZmU4MHBYZGR6RzV1MHNWVXlWeHBXVmdKNlVQRFdjeEpfTkJqTVhVd21qc0FSaVlCRkdBb2t4UF8yTFpNbDFEaDRtcWQwZ2c0UnRuMm1NYzV3cG5iaWd3Y1VxWm9IczFsNjEyUWV3OEFybGl0bUEtVVI0VWVpVUNYNDJvUmxickFkd0VycGE5OWN0Q29JYVdDbjgxcll4MVQxXzNMTW5GSmRHV0dwbFRxV01GNGdEOG1lNklTaVg1R0g0WDdab19ka0Z2clZJX3BTTDJySlJmZEhLbFFVdTBGSWliVmtTZmRxanhqRDI2VXBYVGlveldiTkl4RmdNdHZnZ1VJNmJVdnJCUUhr?oc=5) | bad news for the business | 0.70 | -0.62 | waiting for the close |
 | 2026-12-09 | **C** — Citigroup | [Citigroup's expected regulatory relief has been delayed until year-end by US regulators.](https://news.google.com/rss/articles/CBMidkFVX3lxTE1LWFE3OUdldW1sdWNEUFJBNDFmMEVFTU1XbDhzSkgyY0tOcm5DT0E5LUVzTEJDbVBEMnFXc0ctNEFpLWs3VjJZazdzV0dIZ3QyX2lWVHpRVURNd0g2OWx0Xzg1UThid0tFenlBUWZNVlRFNDBlN2c?oc=5) | bad news for the business | 0.95 | -0.62 | waiting for the close |
-| 2026-12-09 | **PLTR** — Palantir Technologies | [Palantir Technologies secured an artificial intelligence deal in Poland.](https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQnJHbTJEUTU3aFVCY1UtanZmakhwWGdOT3pMbzZlWi1tTWJONHZnR19OOHY5YS1rYnJ3eVpjRzZoVkdjX2R6LXRrUE5lTUFabGkwUWMtNzJadk5ScWlRczhWaWxHZ0JlZ2ZOVG5tMmMxMjd2b2JGY2ZHX0lhQXprTDZzVDlNdFNuTV9IM1M1ajBjaXhUb0FOSmV1Q2t6LU1leHlMb19CR3BzeWtrOEQyNDBjeEw3Yk9YTy1pY3NrUFZPb2NOb29PQ21PeVpNRk4wdG9MOVpB0gHbAUFVX3lxTE1fZlpnV2dTQ0xjS0M1VU80Z2VJY0paaDNpS0tqWU10aGEwM0d3eDljektEenRiaFJUUTgyQms1WkYxdFA2TktURTVNRFNsdnluZm8yMTAzYkhKa3FhQllWWTZVU1Ixb2w0V2c2VlVwTG9PNTB2NklOS0VTWTNSTGdVOTd5MVRXQ0Nram56eEw1SU9ib0VaZlJZNGpWdVlSeFM2dlBjVFBkUUNBUjROZGZQYmtNbjB1VGF5YzZZX3EzNEZfcXZVNlcwem1DNkxBSWJ1SkdEUHk3MTZIRQ?oc=5) | good news for the business | 0.90 | +0.49 | waiting for the close |
 | 2026-12-09 | **IBM** — IBM | [RBC Capital raised its price target for IBM ahead of its Quantum Day event.](https://news.google.com/rss/articles/CBMi-gFBVV95cUxNSVdoX3JGQVlfMU9KNS1tbkdEdEM1bV9mdUVHdGlta3ZoNjNfY1lyRUdKeGs3VTQwOEZlUUI1cU5IMk42S0V6TzFhblFEMmZ2c1hMdzB5aUJia1pnWWlpZU8zekZ1YnYtOGZNRXM0ekY3TVBvRmFiUVVQSEhobm1hWndZcmZRZVhrWjNkQVZHTkpON2Z1UDJPOXRnbHVNd2x3MmtrMjFnMUFmLW4zdW9GNXExcE5OT1VqVm5mcmN4RmJTWjRPcUZqZ09tWFFVcXFnbXlwbVFjRU5xOTB1NTl6MEpJamJBdGtVbzUyczBQZWVxT0lCVWNkMElB?oc=5) | good news for the business | 0.85 | +0.49 | waiting for the close |
 | 2026-12-09 | **MA** — Mastercard | [Mastercard and PingPong have expanded their card-to-account payment capabilities.](https://news.google.com/rss/articles/CBMihAFBVV95cUxNWWZieGtoZmNjcUZxcTJ1U3lrcGwtVXVfZzNqOUNmWTZvNEJHcUhvTDFiR0NCNHU4MGVqdkpSUFJYYWJfejFzeTNSLWZmMnhLOW95emRqTjRjb0VwMXRrclBVNXZEOC1fckJHZUtEV3RnalBmemRQUjllUmlGSHEteGY1b3Q?oc=5) | good news for the business | 0.70 | +0.42 | waiting for the close |
 | 2026-12-09 | **INTC** — Intel | [Intel's upcoming flagship processor outperformed AMD's Ryzen competitor in single-core benchmarks.](https://news.google.com/rss/articles/CBMizAFBVV95cUxPODIzaXFqWmlZNlpyWE1tRjQ2V3FocmVKOWhNd1VuU1ByWmdOS1dield5NW1fMkFJZldTMUM4N1dKU2ZpTzVCZU92ekhuVmVBaE5DVmlGZERaY2RyNy04TXB5cGZPVTlRQXhuajJfdDB5QklvR2tvVnFKY0c3YXV1QWRZamRsVm5zN29iWThQLTFvNUsxakRMOEIxTWtteHF6anI3akw0SE1yVm5sNkRYMUJIUzR0Skx6Qk5nTGRwb0pxLVlBc2ItNjlobGc?oc=5) | good news for the business | 0.75 | +0.42 | waiting for the close |
@@ -28,6 +107,7 @@ _Generated 2026-12-09T04:56:28+00:00 · covering the last 2 day(s) · measured o
 | 2026-12-09 | **BA** — Boeing | [Boeing experienced a decline in aircraft deliveries during November.](https://news.google.com/rss/articles/CBMikgFBVV95cUxPLW02SnBsazgyQVBOZ3lkZ0h1VklNNndrUnlQZHFIRkNoQW1jLV9raWtvY3U0MkY4Z2xrMXk4bklSQmJ3YnRUaFg4TXdhbVctZ0pWXzhoRnJuR2tpeFBPUDdEbHBqSHBJUEs1TnhGVWtNX3paZkxJQlVDcXAxWUszajQzbjBxblhRMWNNb1RjVTZ2Zw?oc=5) | bad news for the business | 0.95 | -0.42 | waiting for the close |
 | 2026-12-09 | **GEV** — GE Vernova | [GE Vernova will supply new aeroderivative packages to a Canadian utility to assist with the retirement of an oil-fired plant.](https://news.google.com/rss/articles/CBMi2wFBVV95cUxQd0E0b2J6TkpSWUpPaU5zQnF2U2Q1aTZ6U1M2R3NKWkRrWm9zQkVaa0Z0NFBYWVRkSm5GNGVmaDRpSHI2OGs4U2R6WkNnZnIzczVhWGNORTRVNDhwZjc0OGhXWnFKYy1HVU14V1dTeGpST1JjMnVHMndaUkVxbTREb1VLVTVkLWRqVXVuSnNhSkl2cURkTXNTSFpEVjVZVEJ3RS15S1d1MjI0RVNlVlktV0xPcC1TbUd2enlxRDh5bWExRmxHQWdiN25rN1V0bW93YXpaTGdqRTBsNjQ?oc=5) | good news for the business | 0.85 | +0.42 | waiting for the close |
 | 2026-12-09 | **BA** — Boeing | [Boeing faces manufacturing bottlenecks that hinder wing production from meeting 737 MAX order demand.](https://news.google.com/rss/articles/CBMitwFBVV95cUxOLXFXaERNbVFEdlE1MzBqM0hJS0paVWxXTU1uOWVyQVhVU0N4NlU3d3hjaWNFMlBxbVRjZWl6SDI0eEF6QW82clUxRnFTOTZSaWdaVUluRGJNcEIwUmRlbU8zYmRTd2duWVdRbUplc2ExaWFZSkxmZVhPMEY5blVUQ2MzQ2RQejlFUXlZb2dUenlkVDlFbkc3aGc5MEpEQVAzbWY5WmkwLXBZSnFHVWY5cDN5Y3VKdTg?oc=5) | bad news for the business | 0.85 | -0.42 | waiting for the close |
+| 2026-12-09 | **PLTR** — Palantir Technologies | [Palantir Technologies secured an artificial intelligence deal in Poland.](https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQnJHbTJEUTU3aFVCY1UtanZmakhwWGdOT3pMbzZlWi1tTWJONHZnR19OOHY5YS1rYnJ3eVpjRzZoVkdjX2R6LXRrUE5lTUFabGkwUWMtNzJadk5ScWlRczhWaWxHZ0JlZ2ZOVG5tMmMxMjd2b2JGY2ZHX0lhQXprTDZzVDlNdFNuTV9IM1M1ajBjaXhUb0FOSmV1Q2t6LU1leHlMb19CR3BzeWtrOEQyNDBjeEw3Yk9YTy1pY3NrUFZPb2NOb29PQ21PeVpNRk4wdG9MOVpB0gHbAUFVX3lxTE1fZlpnV2dTQ0xjS0M1VU80Z2VJY0paaDNpS0tqWU10aGEwM0d3eDljektEenRiaFJUUTgyQms1WkYxdFA2TktURTVNRFNsdnluZm8yMTAzYkhKa3FhQllWWTZVU1Ixb2w0V2c2VlVwTG9PNTB2NklOS0VTWTNSTGdVOTd5MVRXQ0Nram56eEw1SU9ib0VaZlJZNGpWdVlSeFM2dlBjVFBkUUNBUjROZGZQYmtNbjB1VGF5YzZZX3EzNEZfcXZVNlcwem1DNkxBSWJ1SkdEUHk3MTZIRQ?oc=5) | good news for the business | 0.90 | +0.14 | waiting for the close |
 | 2026-12-09 | **AVGO** — Broadcom | [Broadcom's earnings report has placed renewed attention on artificial intelligence spending.](https://news.google.com/rss/articles/CBMilAFBVV95cUxOTnVzY2NDUVMtNzBwNVlIM1lyLWRJNzR4NDktUGtqOEk1RmFuWUlSZkFjWk5fTVZ4d3JFeXVlRlBXeU5UMmJIbUV4dkljZGRxa2RaR0dJQlhJeXNGQzZrU2VoZThJc21EZE5sWkI0TDVOS2pHRnotN2g4YTludF96QzRFRXprR1hacmZOdWI5VVFDY2xm?oc=5) | no clear direction | 0.85 | +0.12 | waiting for the close |
 | 2026-12-09 | **UBER** — Uber | [Uber reported financial metrics showing revenue of $56.53 billion and net income of $3.46 billion.](https://news.google.com/rss/articles/CBMiVEFVX3lxTE5QbEp5empnNk5ESXFSS3Jmd3lJejNfTGFwYjQwYml2d1BqRmZLYzNBb2cxUUhZX0EwM3BDekt2SjZsQjhneFpoT1lNY05TaDd3U3ZONQ?oc=5) | no clear direction | 0.95 | +0.12 | waiting for the close |
 | 2026-12-09 | **INTC** — Intel | [Intel stated that the supply of its Intel 3 node will dictate the pace of its server business growth in 2027.](https://news.google.com/rss/articles/CBMijAFBVV95cUxOa2dWMWNiU3RZOHU5NG1VTFFuam55UjQ5ZlpJNHA2TXQ1Tk1rODZ0aDM1UFpPTnBva21nQW9SVk5JOVJUbHJjRDFjVWtXUzhiRjRHT2tVWDRNMjNYbnRVWVZkdXlxTzhlWUI0UUxXLXp4YTBUcU9hai0zOHBUQlY3S1ZGTXdSLUNpek52RQ?oc=5) | no clear direction | 0.85 | +0.08 | waiting for the close |
@@ -89,19 +169,11 @@ cannot disagree about what counts as a move.
 
 ## Filings worth reading
 
-| Filed | Company | What happened | Items | Source |
-|---|---|---|---|---|
-| 2026-12-08 | TMUS | a change in control or leadership | 5.02 | [8-K](https://www.sec.gov/Archives/edgar/data/1283699/000119312526491005/d199747d8k.htm) |
-| 2026-12-08 | META | a change in control or leadership | 5.02 | [8-K](https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm) |
-| 2026-12-08 | AMD | a change in control or leadership | 5.02 | [8-K](https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm) |
-| 2026-12-07 | PM | a deal — merger, acquisition or disposal | 1.01,2.03,9.01 | [8-K](https://www.sec.gov/Archives/edgar/data/1413329/000110465926135218/tm2631182d1_8k.htm) |
-| 2026-12-07 | LOW | a change in control or leadership | 5.02 | [8-K](https://www.sec.gov/Archives/edgar/data/60667/000006066726000134/low-20261202.htm) |
-| 2026-12-07 | JPM | a change in control or leadership | 5.02 | [8-K](https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm) |
-| 2026-12-07 | ACN | a change in control or leadership | 5.02,9.01 | [8-K](https://www.sec.gov/Archives/edgar/data/1467373/000146737326000051/acn-20261206.htm) |
+No material filings in this window.
 
 ## What was read and set aside
 
-The model read **11161** headlines. **7079** were judged to be not
+The model read **11161** headlines. **7073** were judged to be not
 events, and **3** were rejected by the checks — a ticker that is not on
 the watchlist, or a quotation that is not in the headline.
 
@@ -114,11 +186,11 @@ A few of the ones it set aside:
 
 ## What has been collected so far
 
-- **10780** distinct news headlines (1332 syndicated copies flagged)
-- **9615** SEC filings
-- **11161** headlines read, **4076** flagged as events
-- **5390** measured outcomes
-- **2** collection runs
+- **10898** distinct news headlines (1214 syndicated copies flagged)
+- **35982** SEC filings
+- **11161** headlines read, **4065** flagged as events
+- **41063** measured outcomes
+- **16** collection runs
 
 ---
 

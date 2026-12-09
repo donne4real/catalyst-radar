@@ -341,10 +341,14 @@ def test_the_committed_dashboard_files_are_readable_by_a_browser():
     if not data.exists():
         pytest.skip("the dashboard data has not been published yet")
 
+    import re
+
+    bare_nonfinite = re.compile(r"(?<=[:,\[\s])-?(?:NaN|Infinity)(?=[,\}\]\s])")
     for path in sorted(data.glob("*.json")):
         text = path.read_text(encoding="utf-8")
-        assert "NaN" not in text, f"{path.name} holds a NaN, which a browser refuses"
-        assert "Infinity" not in text, f"{path.name} holds an Infinity"
+        assert not bare_nonfinite.search(text), (
+            f"{path.name} holds a bare NaN/Infinity constant, which a browser refuses"
+        )
         strict_loads(text)
 
 

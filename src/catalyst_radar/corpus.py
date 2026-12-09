@@ -202,6 +202,10 @@ def export_extractions(store: Store, path: Path) -> dict:
                 "guard_status": row["guard_status"],
                 "guard_reason": row["guard_reason"],
                 "created_at": row["created_at"],
+                "is_recap": bool(row["is_recap"]) if "is_recap" in row.keys() and row["is_recap"] is not None else False,
+                "materiality": row["materiality"] if "materiality" in row.keys() else None,
+                "surprise": row["surprise"] if "surprise" in row.keys() else None,
+                "time_horizon": row["time_horizon"] if "time_horizon" in row.keys() else None,
             }
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             known.add(key)
@@ -257,6 +261,10 @@ def import_extractions(store: Store, path: Path) -> dict:
                 summary=record.get("summary"),
                 guard_status=record.get("guard_status") or "pass",
                 guard_reason=record.get("guard_reason"),
+                is_recap=bool(record.get("is_recap", False)),
+                materiality=record.get("materiality"),
+                surprise=record.get("surprise"),
+                time_horizon=record.get("time_horizon"),
             ),
             commit=False,
         )

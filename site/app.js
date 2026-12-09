@@ -52,6 +52,282 @@
     });
   }
 
+  function signedPct(value, digits) {
+    if (value === null || value === undefined || isNaN(value)) return "—";
+    var numVal = Number(value) * 100;
+    return (numVal >= 0 ? "+" : "") + numVal.toFixed(digits === undefined ? 1 : digits) + "%";
+  }
+
+  function price(value) {
+    if (value === null || value === undefined || isNaN(value)) return "—";
+    return "$" + Number(value).toFixed(2);
+  }
+
+  /* ----------------------------------------------------------- action board */
+
+  function renderRegime(board) {
+    var host = document.getElementById("regime-banner");
+    if (!host) return;
+    host.textContent = "";
+
+    var regime = (board && board.regime) || null;
+    if (!regime) {
+      host.className = "regime-banner";
+      host.appendChild(el("p", "empty", "Market regime unavailable."));
+      return;
+    }
+
+    var stance = regime.stance || "unknown";
+    host.className = "regime-banner " + stance;
+
+    var top = el("div", "regime-top");
+    top.appendChild(el("span", "stance-pill " + stance,
+      "Market Regime: " + (regime.stance_label || stance)));
+
+    if (regime.spy_close !== null && regime.spy_close !== undefined) {
+      var metrics = el("div", "regime-metrics");
+      metrics.appendChild(el("span", null,
+        (regime.benchmark || "SPY") + " " + price(regime.spy_close)));
+      metrics.appendChild(el("span", null, "1d " + signedPct(regime.spy_ret_1d)));
+      metrics.appendChild(el("span", null, "5d " + signedPct(regime.spy_ret_5d)));
+      if (regime.spy_sma20 !== null && regime.spy_sma20 !== undefined) {
+        metrics.appendChild(el("span", null, "20-SMA " + price(regime.spy_sma20)));
+      }
+      if (regime.spy_sma50 !== null && regime.spy_sma50 !== undefined) {
+        metrics.appendChild(el("span", null, "50-SMA " + price(regime.spy_sma50)));
+      }
+      if (regime.realized_vol_20d !== null && regime.realized_vol_20d !== undefined) {
+        metrics.appendChild(el("span", null, "20d Vol " + pct(regime.realized_vol_20d, 1)));
+      }
+      top.appendChild(metrics);
+    }
+    host.appendChild(top);
+
+    var counts = (board && board.counts) || {};
+    var summaryText = (regime.guidance || "") +
+      (counts.unique_tickers !== undefined
+        ? " Clustered " + num(counts.raw_headlines) + " headline(s) into " +
+          num(counts.unique_tickers) + " unique ticker(s)."
+        : "");
+    host.appendChild(el("p", "regime-guidance", summaryText.trim()));
+  }
+
+  function renderSetupCard(setup) {
+    var card = el("article", "setup-card " + (setup.bucket || "watchlist"));
+
+    var head = el("div", "setup-head");
+    head.appendChild(el("span", "ticker", setup.ticker || "?"));
+    head.appendChild(el("span", "company", setup.company || ""));
+
+    var dirTagClass = setup.net_direction === "positive"
+      ? "up"
+      : (setup.net_direction === "negative" ? "down" : "");
+    head.appendChild(el("span", "tag " + dirTagClass, setup.archetype || setup.event_type || "catalyst"));
+
+    if (setup.materiality) {
+      var matClass = setup.materiality === "high" ? "up" : (setup.materiality === "low" ? "warn" : "");
+      head.appendChild(el("span", "tag " + matClass, setup.materiality + " materiality"));
+    }
+    if (setup.has_sec_filing) {
+      head.appendChild(el("span", "tag sec", "SEC 8-K"));
+    }
+    if (setup.story_count > 1) {
+      head.appendChild(el("span", "tag",
+        setup.story_count + " stories · " + setup.outlet_count + " outlet(s)"));
+    }
+
+    var conv = Number(setup.conviction || 0);
+    var convClass = conv >= 65 ? "high" : (conv >= 45 ? "mid" : "low");
+    head.appendChild(el("span", "conv-pill " + convClass, "Conviction " + conv + "/100"));
+    card.appendChild(head);
+
+    if (setup.lead_summary) {
+      card.appendChild(el("p", "summary", setup.lead_summary));
+    }
+
+    var m = setup.market;
+    if (m && m.last_close !== null && m.last_close !== undefined) {
+      var strip = el("dl", "metrics-strip");
+      var cells = [
+        ["Close (" + (m.as_of_date || "") + ")", price(m.last_close), ""],
+        ["1d Move", signedPct(m.ret_1d), m.ret_1d > 0 ? "pos" : (m.ret_1d < 0 ? "neg" : "")],
+        ["5d vs SPY", signedPct(m.rs_5d_vs_spy), m.rs_5d_vs_spy > 0 ? "pos" : (m.rs_5d_vs_spy < 0 ? "neg" : "")],
+        ["Trend", m.trend_state || "—", m.trend_state === "uptrend" ? "pos" : (m.trend_state === "downtrend" ? "neg" : "")],
+        ["RVOL", m.rvol !== null && m.rvol !== undefined ? Number(m.rvol).toFixed(2) + "x" : "—", m.rvol >= 1.5 ? "pos" : ""],
+        ["ATR-14", m.atr_pct !== null && m.atr_pct !== undefined ? pct(m.atr_pct, 1) : "—", ""],
+        ["RSI-14", m.rsi_14 !== null && m.rsi_14 !== undefined ? Number(m.rsi_14).toFixed(0) : "—", ""]
+      ];
+      cells.forEach(function (c) {
+        var box = el("div", "metric-cell");
+        box.appendChild(el("dt", null, c[0]));
+        box.appendChild(el("dd", c[2] || null, c[1]));
+        strip.appendChild(box);
+      });
+      card.appendChild(strip);
+    }
+
+    var plan = setup.trade_plan;
+    if (plan && setup.bucket === "actionable_long") {
+      var planBox = el("div", "trade-plan");
+      planBox.appendChild(el("p", "trade-plan-title",
+        "Rules-Based Execution Checklist · Horizon " + (plan.horizon || "1–5d")));
+      var entryP = el("p");
+      entryP.appendChild(el("strong", null, "Entry Trigger: "));
+      entryP.appendChild(document.createTextNode(plan.entry_trigger || "—"));
+      planBox.appendChild(entryP);
+
+      var riskP = el("p");
+      riskP.appendChild(el("strong", null, "Invalidation / Stop: "));
+      riskP.appendChild(document.createTextNode(plan.stop_label || "—"));
+      riskP.appendChild(document.createTextNode("   ·   "));
+      riskP.appendChild(el("strong", null, "2:1 Reference Target: "));
+      riskP.appendChild(document.createTextNode(plan.target_label || "—"));
+      planBox.appendChild(riskP);
+      card.appendChild(planBox);
+    }
+
+    if (setup.why_now && setup.why_now.length && setup.bucket === "actionable_long") {
+      var whyList = el("ul", "signal-list");
+      setup.why_now.forEach(function (item) {
+        whyList.appendChild(el("li", null, item));
+      });
+      card.appendChild(whyList);
+    }
+
+    if (setup.missing_confirmations && setup.missing_confirmations.length &&
+        (setup.bucket === "watchlist" || setup.bucket === "filtered_noise")) {
+      var missList = el("ul", "signal-list missing");
+      setup.missing_confirmations.forEach(function (item) {
+        missList.appendChild(el("li", null, "Missing / Reason: " + item));
+      });
+      card.appendChild(missList);
+    }
+
+    if (setup.risk_flags && setup.risk_flags.length) {
+      var riskList = el("ul", "signal-list risk");
+      setup.risk_flags.forEach(function (item) {
+        riskList.appendChild(el("li", null, "Caution: " + item));
+      });
+      card.appendChild(riskList);
+    }
+
+    var source = el("p", "source");
+    source.style.marginTop = "10px";
+    var link = el("a", null, setup.lead_headline || "primary headline");
+    link.href = setup.lead_url || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    source.appendChild(link);
+    if (setup.lead_publisher) {
+      source.appendChild(document.createTextNode(" — " + setup.lead_publisher));
+    }
+    card.appendChild(source);
+
+    if (setup.supporting && setup.supporting.length > 1) {
+      var det = el("details", "supporting-details");
+      det.appendChild(el("summary", null,
+        "View all " + setup.supporting.length + " clustered headline(s)"));
+      var ul = el("ul");
+      setup.supporting.forEach(function (item) {
+        var li = el("li");
+        var a = el("a", null, item.headline || item.summary || "headline");
+        a.href = item.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+        if (item.publisher) {
+          li.appendChild(document.createTextNode(" — " + item.publisher));
+        }
+        if (item.is_recap) {
+          li.appendChild(document.createTextNode(" [recap]"));
+        }
+        ul.appendChild(li);
+      });
+      det.appendChild(ul);
+      card.appendChild(det);
+    }
+
+    return card;
+  }
+
+  function renderActionBoard(board) {
+    renderRegime(board);
+
+    var tabsHost = document.getElementById("board-tabs");
+    var listHost = document.getElementById("action-board");
+    if (!tabsHost || !listHost) return;
+    tabsHost.textContent = "";
+    listHost.textContent = "";
+
+    if (!board) {
+      listHost.appendChild(el("p", "empty", "The Action Board could not be loaded."));
+      return;
+    }
+
+    var buckets = [
+      {
+        key: "actionable_long",
+        label: "Actionable Longs",
+        items: board.actionable_long || [],
+        empty: "No high-conviction long setups qualified in this window. Staying selective or in cash is a valid decision."
+      },
+      {
+        key: "watchlist",
+        label: "Watchlist",
+        items: board.watchlist || [],
+        empty: "No tickers waiting for confirmation."
+      },
+      {
+        key: "avoid",
+        label: "Avoid / Bearish",
+        items: board.avoid || [],
+        empty: "No negative catalysts flagged in this window."
+      },
+      {
+        key: "filtered_noise",
+        label: "Filtered Recaps & Noise",
+        items: board.filtered_noise || [],
+        empty: "No price recaps or routine notices filtered."
+      }
+    ];
+
+    var activeKey = buckets[0].items.length ? "actionable_long"
+      : (buckets[1].items.length ? "watchlist" : "avoid");
+
+    function paint() {
+      tabsHost.textContent = "";
+      listHost.textContent = "";
+
+      buckets.forEach(function (b) {
+        var btn = el("button", "board-tab" + (b.key === activeKey ? " active" : ""));
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", b.key === activeKey ? "true" : "false");
+        btn.appendChild(document.createTextNode(b.label));
+        btn.appendChild(el("span", "badge", b.items.length));
+        btn.addEventListener("click", function () {
+          activeKey = b.key;
+          paint();
+        });
+        tabsHost.appendChild(btn);
+      });
+
+      var current = buckets.filter(function (b) { return b.key === activeKey; })[0];
+      if (!current || !current.items.length) {
+        var emptyPanel = el("div", "panel");
+        emptyPanel.appendChild(el("p", "empty", current ? current.empty : "Nothing here."));
+        listHost.appendChild(emptyPanel);
+        return;
+      }
+
+      current.items.forEach(function (setup) {
+        listHost.appendChild(renderSetupCard(setup));
+      });
+    }
+
+    paint();
+  }
+
   /* ------------------------------------------------------------- the events */
 
   function directionClass(direction) {
@@ -106,6 +382,10 @@
     host.textContent = "";
 
     var events = (payload && payload.events) || [];
+    var rawCount = document.getElementById("raw-count");
+    if (rawCount) {
+      rawCount.textContent = events.length ? num(events.length) + " headlines" : "0 headlines";
+    }
     if (!events.length) {
       host.appendChild(el("p", "empty",
         "Nothing has been flagged in this window yet."));
@@ -593,15 +873,26 @@
   /* ------------------------------------------------------------------- boot */
 
   function boot() {
-    get("events.json").then(renderEvents).catch(function (error) {
+    get("events.json").then(function (payload) {
+      renderEvents(payload);
+      renderFollowThrough(payload);
+      if (payload && payload.action_board) {
+        renderActionBoard(payload.action_board);
+      } else {
+        get("board.json").then(renderActionBoard).catch(function () {
+          renderActionBoard(null);
+        });
+      }
+      var host = document.getElementById("published");
+      host.textContent = "Published " + when(payload && payload.generated_at);
+    }).catch(function (error) {
       var host = document.getElementById("event-list");
       host.textContent = "";
       host.appendChild(el("p", "empty",
         "The events could not be loaded (" + error.message + "). The data is in the repository."));
-    });
-
-    get("events.json").then(renderFollowThrough).catch(function () {
       renderFollowThrough(null);
+      renderActionBoard(null);
+      document.getElementById("published").textContent = "Published";
     });
 
     get("summary.json").then(renderCounts).catch(function () {
@@ -620,13 +911,6 @@
 
     get("features.json").then(renderFeatures).catch(function () {
       renderFeatures(null);
-    });
-
-    get("events.json").then(function (payload) {
-      var host = document.getElementById("published");
-      host.textContent = "Published " + when(payload && payload.generated_at);
-    }).catch(function () {
-      document.getElementById("published").textContent = "Published";
     });
   }
 

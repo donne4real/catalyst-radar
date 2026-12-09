@@ -26,6 +26,7 @@ from pathlib import Path
 
 from .config import load_settings
 from .score import EventFeatures, severity_for
+from .setups import build_action_board
 from .sources import load_tiers, source_weight
 from .storage import Store
 
@@ -351,10 +352,165 @@ def report_follow_through(
     return events
 
 
+def _fmt_pct(value: float | None, signed: bool = True) -> str:
+    if value is None:
+        return "—"
+    return f"{value * 100:+.1f}%" if signed else f"{value * 100:.1f}%"
+
+
+def _render_action_board(board: dict) -> list[str]:
+    """Render the Morning Action Board — deduplicated setups with OHLCV context."""
+    regime = board.get("regime") or {}
+    counts = board.get("counts") or {}
+    actionable = board.get("actionable_long") or []
+    watchlist = board.get("watchlist") or []
+    avoid = board.get("avoid") or []
+    filtered = board.get("filtered_noise") or []
+
+    lines = ["## Morning Action Board", ""]
+
+    # Market regime strip
+    stance = regime.get("stance_label") or "Unknown"
+    spy_close = regime.get("spy_close")
+    if spy_close is not None:
+        spy_1d = _fmt_pct(regime.get("spy_ret_1d"))
+        spy_5d = _fmt_pct(regime.get("spy_ret_5d"))
+        vol = _fmt_pct(regime.get("realized_vol_20d"), signed=False)
+        sma20 = regime.get("spy_sma20")
+        sma50 = regime.get("spy_sma50")
+        sma_note = ""
+        if sma20 and sma50:
+            sma_note = f" · 20-SMA ${sma20:.2f} · 50-SMA ${sma50:.2f}"
+        lines.append(
+            f"**Market Regime: {stance}** — {regime.get('benchmark', 'SPY')} `${spy_close:.2f}` "
+            f"(1d {spy_1d}, 5d {spy_5d}, 20d vol {vol}{sma_note}). {regime.get('guidance', '')}"
+        )
+    else:
+        lines.append(f"**Market Regime: {stance}** — {regime.get('guidance', '')}")
+    lines.append("")
+    lines.append(
+        f"Clustered **{counts.get('raw_headlines', 0)}** flagged headline(s) into "
+        f"**{counts.get('unique_tickers', 0)}** unique ticker(s): "
+        f"**{len(actionable)}** actionable long, **{len(watchlist)}** watchlist, "
+        f"**{len(avoid)}** avoid/bearish, **{len(filtered)}** filtered recap/noise."
+    )
+    lines.append("")
+
+    # 1. Actionable Long Setups
+    lines += ["### Actionable Long Setups", ""]
+    if not actionable:
+        lines += [
+            "No high-conviction long setups qualified in this window. Staying selective or in cash is a valid decision.",
+            "",
+        ]
+    else:
+        for setup in actionable:
+            market = setup.get("market") or {}
+            plan = setup.get("trade_plan") or {}
+            close = market.get("last_close")
+            price_bits = []
+            if close is not None:
+                price_bits.append(f"Close `${close:.2f}`")
+            if market.get("ret_1d") is not None:
+                price_bits.append(f"1d {_fmt_pct(market.get('ret_1d'))}")
+            if market.get("trend_state") and market.get("trend_state") != "unknown":
+                price_bits.append(f"Trend: {market['trend_state']}")
+            if market.get("rvol") is not None:
+                price_bits.append(f"RVOL {market['rvol']:.2f}x")
+            if market.get("atr_pct") is not None:
+                price_bits.append(f"ATR {_fmt_pct(market['atr_pct'], signed=False)}")
+            market_line = " · ".join(price_bits) if price_bits else "Daily bars unavailable"
+
+            summary = (setup.get("lead_summary") or "").replace("|", "/")
+            if setup.get("lead_url"):
+                summary = f"[{summary}]({setup['lead_url']})"
+
+            lines.append(
+                f"#### {setup['ticker']} — {setup['company']} "
+                f"(Conviction **{setup['conviction']}/100** · {setup['archetype']} · {setup['materiality']} materiality)"
+            )
+            lines.append(f"- **Catalyst ({setup['story_count']} story / {setup['outlet_count']} outlet(s)):** {summary}")
+            lines.append(f"- **Market Context:** {market_line}")
+            if plan:
+                lines.append(f"- **Entry Trigger:** {plan.get('entry_trigger', '—')}")
+                lines.append(
+                    f"- **Risk / Target ({plan.get('horizon', '1–5d')}):** "
+                    f"Stop {plan.get('stop_label', '—')} · Target {plan.get('target_label', '—')}"
+                )
+            if setup.get("why_now"):
+                lines.append(f"- **Confirmations:** {'; '.join(setup['why_now'])}")
+            if setup.get("risk_flags"):
+                lines.append(f"- **Cautions:** {'; '.join(setup['risk_flags'])}")
+            lines.append("")
+
+    # 2. Watchlist — Needs Confirmation
+    lines += ["### Watchlist — Needs Confirmation", ""]
+    if not watchlist:
+        lines += ["No tickers on watch.", ""]
+    else:
+        lines += [
+            "| Ticker | Conviction | Catalyst | Market | What's Missing |",
+            "|---|---:|---|---|---|",
+        ]
+        for setup in watchlist[:10]:
+            market = setup.get("market") or {}
+            m_text = (
+                f"${market['last_close']:.2f} ({market.get('trend_state', '—')})"
+                if market.get("last_close") is not None
+                else "—"
+            )
+            summary = (setup.get("lead_summary") or "").replace("|", "/")
+            if len(summary) > 110:
+                summary = summary[:107] + "..."
+            if setup.get("lead_url"):
+                summary = f"[{summary}]({setup['lead_url']})"
+            reason = "; ".join(setup.get("missing_confirmations") or ["Needs confirmation"]).replace("|", "/")
+            lines.append(
+                f"| **{setup['ticker']}** | {setup['conviction']} | {summary} | {m_text} | {reason} |"
+            )
+        lines.append("")
+
+    # 3. Avoid / Negative Catalysts
+    lines += ["### Avoid / Negative Catalysts", ""]
+    if not avoid:
+        lines += ["No negative catalysts flagged in this window.", ""]
+    else:
+        lines += [
+            "| Ticker | Stories | Catalyst | Materiality | Market |",
+            "|---|---:|---|---|---|",
+        ]
+        for setup in avoid[:10]:
+            market = setup.get("market") or {}
+            m_text = (
+                f"${market['last_close']:.2f} ({_fmt_pct(market.get('ret_1d'))}, {market.get('trend_state', '—')})"
+                if market.get("last_close") is not None
+                else "—"
+            )
+            summary = (setup.get("lead_summary") or "").replace("|", "/")
+            if len(summary) > 120:
+                summary = summary[:117] + "..."
+            if setup.get("lead_url"):
+                summary = f"[{summary}]({setup['lead_url']})"
+            lines.append(
+                f"| **{setup['ticker']}** | {setup['story_count']} | {summary} | {setup['materiality']} | {m_text} |"
+            )
+        lines.append("")
+
+    if filtered:
+        names = ", ".join(s["ticker"] for s in filtered[:12])
+        lines += [
+            f"_Filtered out {len(filtered)} ticker(s) with only price-recap, ex-dividend, or non-directional headlines: {names}._",
+            "",
+        ]
+
+    return lines
+
+
 def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
                   horizon: int = 1) -> str:
     """The daily digest, in plain English."""
     counts = store.counts()
+    board = build_action_board(store, since_days=since_days)
     events = _flagged_events(store, limit, since_days, horizon)
     filings = _material_filings(store, limit, since_days)
     rejected = _rejected_examples(store)
@@ -383,6 +539,9 @@ def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
         f" · covering {window} · measured over the next {horizon} trading day(s)_",
         "",
     ]
+
+    # ------------------------------------------------- morning action board
+    lines += _render_action_board(board)
 
     # ------------------------------------------------------------ the output
     lines += ["## What the system flagged", ""]

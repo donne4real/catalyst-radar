@@ -29,9 +29,11 @@ from pathlib import Path
 from .eval.ablation import load_labels, precision_recall
 from .jsonio import write_json
 from .report import report_events, report_follow_through
+from .setups import build_action_board
 from .storage import Store
 
 EVENTS_FILE = "events.json"
+BOARD_FILE = "board.json"
 SUMMARY_FILE = "summary.json"
 EVALUATION_FILE = "evaluation.json"
 EXTRACTION_FILE = "extraction.json"
@@ -214,11 +216,13 @@ def publish(
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     events = report_events(store, limit=limit, since_days=since_days, horizon=horizon)
+    action_board = build_action_board(store, since_days=since_days)
     # The follow-through: the flagged events the market has already answered.
     # The window the cards above cover is a day or two old, so nothing in it
     # can be scored yet — without this the page shows a list of events and no
     # idea whether any of them were right.
     follow_through = report_follow_through(store, limit=limit)
+    board_bytes = write_json(out / BOARD_FILE, action_board)
     events_bytes = write_json(
         out / EVENTS_FILE,
         {
@@ -227,6 +231,7 @@ def publish(
             "count": len(events),
             "events": events,
             "follow_through": follow_through,
+            "action_board": action_board,
         },
     )
 
@@ -277,6 +282,8 @@ def publish(
         "generated_at": now,
         "events": len(events),
         "events_bytes": events_bytes,
+        "board_bytes": board_bytes,
+        "actionable_long": len(action_board.get("actionable_long") or []),
         "summary_bytes": summary_bytes,
         "evaluation_present": evaluation_path.exists(),
         "extraction_present": extraction_bytes is not None,

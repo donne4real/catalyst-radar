@@ -12,12 +12,12 @@
 
 <header class="masthead">
   <div class="wrap">
-    <p class="eyebrow">News &amp; SEC filing events for the S&amp;P 100</p>
+    <p class="eyebrow">Catalyst × Price/Volume Decision Board · S&amp;P 100</p>
     <h1>Catalyst Radar</h1>
     <p class="lede">
-      Every morning it reads yesterday's financial news and SEC filings, works out what happened
-      and which company it affects, checks its own answers against two fixed rules, and then
-      measures whether the stocks it flagged actually moved.
+      Clusters each day's financial news and SEC filings by ticker, filters out price recaps and
+      distant rumors, combines catalysts with OHLCV trend, volume, and ATR risk levels, and tracks
+      every call against five baselines.
     </p>
     <p class="stamp">
       <span id="published">Loading…</span>
@@ -28,20 +28,45 @@
 
 <main class="wrap">
 
-  <section id="events">
+  <section id="regime-section" class="regime-wrap">
+    <div id="regime-banner" class="regime-banner">
+      <p class="empty">Loading market regime…</p>
+    </div>
+  </section>
+
+  <section id="action-board-section">
     <div class="section-head">
-      <h2>What the system flagged</h2>
+      <h2>Morning Action Board</h2>
       <p class="note">
-        Each card is a headline the model read, a company it named, and a direction it called.
-        Every one links to the headline it came from, so you can check it in a second.
-        The two rules that have to pass first are fixed and not the model's opinion:
-        the company has to be on the S&amp;P 100 list the system holds, and the sentence the model
-        quotes has to appear word for word in the headline.
+        One deduplicated dossier per ticker. Positive catalysts only qualify as
+        <strong>Actionable Longs</strong> when source quality, financial materiality, and OHLCV
+        price/volume structure align — otherwise they move to <strong>Watchlist</strong> with the
+        missing confirmation spelled out. Negative catalysts are isolated in <strong>Avoid</strong>.
       </p>
     </div>
-    <div id="event-list" class="cards">
-      <p class="empty">Loading the events…</p>
+    <div id="board-tabs" class="board-tabs" role="tablist" aria-label="Action Board buckets"></div>
+    <div id="action-board" class="cards">
+      <p class="empty">Loading the Action Board…</p>
     </div>
+  </section>
+
+  <section id="events">
+    <details class="raw-feed">
+      <summary class="raw-summary">
+        <span>All individual flagged headlines</span>
+        <span id="raw-count" class="raw-count"></span>
+      </summary>
+      <div class="section-head" style="margin-top: 14px;">
+        <p class="note">
+          Each card is a single headline the model read, a company it named, and a direction it called.
+          Every one links to the source headline and passed both deterministic guards (watchlist
+          ticker and verbatim quote check).
+        </p>
+      </div>
+      <div id="event-list" class="cards">
+        <p class="empty">Loading the events…</p>
+      </div>
+    </details>
   </section>
 
   <section id="measurement">
