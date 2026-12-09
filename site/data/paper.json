@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-09T20:46:15+00:00",
+  "generated_at": "2026-12-09T21:20:24+00:00",
   "summary": {
-    "total_trades": 74,
+    "total_trades": 76,
     "closed_trades": 56,
-    "open_trades": 18,
+    "open_trades": 20,
     "win_rate": 0.4643,
     "beat_spy_rate": 0.5179,
     "avg_net_return_bps": -28.6,
@@ -22,6 +22,14 @@
       "win_rate": 0.4643,
       "beat_spy_rate": 0.5179,
       "avg_net_excess_bps": 57.3
+    },
+    {
+      "label": "discovery",
+      "total_trades": 2,
+      "closed_trades": 0,
+      "win_rate": null,
+      "beat_spy_rate": null,
+      "avg_net_excess_bps": null
     }
   ],
   "by_signal_source": [
@@ -32,6 +40,14 @@
       "win_rate": 0.4643,
       "beat_spy_rate": 0.5179,
       "avg_net_excess_bps": 57.3
+    },
+    {
+      "label": "form4_cluster",
+      "total_trades": 2,
+      "closed_trades": 0,
+      "win_rate": null,
+      "beat_spy_rate": null,
+      "avg_net_excess_bps": null
     }
   ],
   "trades": [
@@ -61,6 +77,30 @@
     },
     {
       "signal_date": "2026-12-09",
+      "ticker": "LUMN",
+      "company": "LUMN",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 100,
+      "regime_stance": "defensive",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "1 insider(s) (Chief Executive Officer) purchased $201,210 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/18926/000183126926000005/wk-form4_1796821484.xml"
+    },
+    {
+      "signal_date": "2026-12-09",
       "ticker": "ABBV",
       "company": "AbbVie",
       "archetype": "Product / Commercial Catalyst",
@@ -82,6 +122,30 @@
       "r_multiple": null,
       "lead_summary": "AbbVie announced positive Phase 3 trial results showing AQUIPTA reduced menstrual migraine days.",
       "lead_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxORnJrM2JrbGJXY2Vid2pYek16MXBYbUNKUUhxM0hsQVFhV3NMZWpGSzhNZFJuY09mZHNyeHdRTkI1ZTMybTliYVZXeEw2QjFZY29WRnNhbFMxN0JxYnNjT0J2N3NXSXBERVp4eE9GZS1reHc4NlA2WklzLWVpYURmVDU3MnRFN2ZWbVBKd05VRDFtLTg?oc=5"
+    },
+    {
+      "signal_date": "2026-12-09",
+      "ticker": "BHVN",
+      "company": "BHVN",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 99,
+      "regime_stance": "defensive",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "1 insider(s) (Director) purchased $10,967,625 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/1935979/000215050626000009/wk-form4_1796817609.xml"
     },
     {
       "signal_date": "2026-12-09",
@@ -1186,54 +1250,6 @@
       "r_multiple": 1.04,
       "lead_summary": "Procter & Gamble is targeting up to $10 billion in productivity savings to counter rising costs.",
       "lead_url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQakdXUjRrWjlvbzF6UXAxRVFJanhvT0dJMmplX2hNZUIybjNpWTdmU1dhdGNMMXY1cnNxaEw1WWZaaFlEcmxZcWtRV1lZc1o4UWhPQ3lTY3g0V3RIOElob1dRYmZtQUVrWjV2bzRqUm02Z1JRRzNGa09SMVdRb1ZWQ19nQnRqMTNqMXktQW41MHB6VHFHY212VU5EczJ6d1F0SnVnenFzdHhEeGlkN1Itb2xTSTVqWm9Xc21pLW5KeHFhNEd0amc?oc=5"
-    },
-    {
-      "signal_date": "2026-11-20",
-      "ticker": "TMUS",
-      "company": "T-Mobile US",
-      "archetype": "Regulatory / Clinical Catalyst",
-      "conviction": 91,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-11-23",
-      "entry_price": 164.38,
-      "stop_level": 156.25,
-      "target_level": 180.66,
-      "exit_date": "2026-11-30",
-      "exit_price": 169.02,
-      "net_ret": 0.02819,
-      "benchmark_ret": 0.01186,
-      "net_excess_bps": 163.3,
-      "r_multiple": 0.57,
-      "lead_summary": "Starlink's spectrum approval could significantly benefit T-Mobile stock.",
-      "lead_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNX0ItRnR0dlA4dE5xRnI4WWU4OFJlV0Y0dmp6VjE4N1FCSW53Nzl0SjltX1F4UkpwcW9Nbno2UFpqTk9zLUREaUZyS19yU0x3cjBJVkhXOEJiVmJVUzF1a3l2UlozU3I5bGQ5Y1htSUg4b0pzNVV2SHdhZkdaQ1R6UEFiUkFMWEtnZXhFdkxQNUFmek8tU1g3NVhXZlpXa3BwVWdBMw?oc=5"
-    },
-    {
-      "signal_date": "2026-11-20",
-      "ticker": "COST",
-      "company": "Costco",
-      "archetype": "Capital / Financing Catalyst",
-      "conviction": 87,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-11-23",
-      "entry_price": 1090.69,
-      "stop_level": 1059.71,
-      "target_level": 1152.64,
-      "exit_date": "2026-11-30",
-      "exit_price": 1079.19,
-      "net_ret": -0.01054,
-      "benchmark_ret": 0.01186,
-      "net_excess_bps": -224.0,
-      "r_multiple": -0.37,
-      "lead_summary": "Costco announced an upcoming $30 special dividend, double the size of its prior special payout.",
-      "lead_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNV21SOWVkZ2hMQTZwVS1FQXdVamRfblB5bzFubzJZVWpINVUzTjFfRWhReWxfbGdSZlQ1MWwwdWRjSVVMX0h6b2ZsU1N5TDB4LV9xQUNVN05FUmZieXFiaU9WOW1NV1lPSEZVYnBYbjZxdEpoV1JMUzB0VmhpMmdtdzhESnE0b1NXVXltbjRETG9iRFEyRklfOGIyNzlSWk1mZ0E?oc=5"
     }
   ]
 }
