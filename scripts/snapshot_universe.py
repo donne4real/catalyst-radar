@@ -1,12 +1,15 @@
-"""Snapshot the S&P 100 constituents into `config/universe.txt`.
+"""Snapshot S&P index constituents into a versioned watchlist file.
 
-Index membership changes, so the watchlist is *versioned* with an as-of date
-rather than hard-coded. The source is the Wikipedia S&P 100 article, whose
-constituents table is maintained against the index.
+Supports:
+  - `sp100` (default): S&P 100 mega-caps -> `config/universe.txt`
+  - `sp400`: S&P 400 MidCap (higher catalyst drift, thinner HFT coverage)
+  - `sp500`: S&P 500 large-caps
+  - `sp900`: S&P 500 + S&P 400 MidCap combined (deduplicated)
 
 Usage:
-    python scripts/snapshot_universe.py            # write config/universe.txt
-    python scripts/snapshot_universe.py --dry-run   # print, do not write
+    python scripts/snapshot_universe.py                       # S&P 100 -> config/universe.txt
+    python scripts/snapshot_universe.py --index sp400 --out config/universe-sp400.txt
+    python scripts/snapshot_universe.py --index sp900 --dry-run
 """
 from __future__ import annotations
 
@@ -20,7 +23,15 @@ from pathlib import Path
 import requests
 
 API_URL = "https://en.wikipedia.org/w/api.php"
-# The article title is "S&P 100"; requests percent-encodes the ampersand and space.
+INDEX_PAGES: dict[str, list[tuple[str, str, int]]] = {
+    "sp100": [("S&P 100", "https://en.wikipedia.org/wiki/S%26P_100", 90)],
+    "sp400": [("List of S&P 400 companies", "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies", 350)],
+    "sp500": [("List of S&P 500 companies", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 450)],
+    "sp900": [
+        ("List of S&P 500 companies", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 450),
+        ("List of S&P 400 companies", "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies", 350),
+    ],
+}
 PAGE = "S&P 100"
 SOURCE_PAGE = "https://en.wikipedia.org/wiki/S%26P_100"
 USER_AGENT = "CatalystRadar/0.1 (https://github.com/donne4real/catalyst-radar; leyeajibola@gmail.com)"
@@ -39,10 +50,10 @@ TAG_RE = re.compile(r"<[^>]+>")
 CLASS_SUFFIX_RE = re.compile(r"\s*\((?:Class\s+[A-Z]|The)\)\s*", re.I)
 
 
-def fetch_table_html(session: requests.Session) -> str:
+def fetch_table_html(session: requests.Session, page: str = PAGE) -> str:
     params = {
         "action": "parse",
-        "page": PAGE,
+        "page": page,
         "prop": "text",
         "format": "json",
         "formatversion": "2",
@@ -98,11 +109,18 @@ def parse_constituents(table_html: str) -> list[tuple[str, str]]:
     return unique
 
 
-def render(constituents: list[tuple[str, str]], as_of: str) -> str:
+def render(
+    constituents: list[tuple[str, str]],
+    as_of: str,
+    *,
+    index_name: str = "sp100",
+    source_urls: list[str] | None = None,
+) -> str:
+    sources = ", ".join(source_urls or [SOURCE_PAGE])
     lines = [
-        "# S&P 100 constituents — Catalyst Radar watchlist",
+        f"# {index_name.upper()} constituents — Catalyst Radar watchlist",
         f"# as-of: {as_of}",
-        f"# source: {SOURCE_PAGE}",
+        f"# source: {sources}",
         "# snapshot taken by scripts/snapshot_universe.py — do not edit by hand",
         "# format: ticker<TAB>company name",
         "",
@@ -112,49 +130,72 @@ def render(constituents: list[tuple[str, str]], as_of: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Snapshot the S&P 100 constituents.")
+    parser = argparse.ArgumentParser(description="Snapshot S&P index constituents.")
+    parser.add_argument(
+        "--index",
+        default="sp100",
+        choices=sorted(INDEX_PAGES.keys()),
+        help="Which S&P index to snapshot (sp100, sp400, sp500, or sp900).",
+    )
     parser.add_argument("--dry-run", action="store_true", help="print instead of writing")
-    parser.add_argument("--out", type=Path, default=UNIVERSE_PATH)
+    parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
+
+    out_path = args.out or (
+        UNIVERSE_PATH if args.index == "sp100" else PROJECT_ROOT / "config" / f"universe-{args.index}.txt"
+    )
 
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
-    page_html = fetch_table_html(session)
 
-    tables = TABLE_RE.findall(page_html)
-    if not tables:
-        print("error: no wikitable found on the S&P 100 page", file=sys.stderr)
-        return 1
+    seen: set[str] = set()
+    combined: list[tuple[str, str]] = []
+    source_urls: list[str] = []
 
-    constituents: list[tuple[str, str]] = []
-    for table in tables:
-        constituents = parse_constituents(table)
-        if len(constituents) >= 90:  # the constituents table is the big one
-            break
+    for page_title, source_url, min_rows in INDEX_PAGES[args.index]:
+        source_urls.append(source_url)
+        page_html = fetch_table_html(session, page=page_title)
+        tables = TABLE_RE.findall(page_html)
+        if not tables:
+            print(f"error: no wikitable found on {page_title}", file=sys.stderr)
+            return 1
 
-    if len(constituents) < 90:
-        print(
-            f"error: parsed only {len(constituents)} constituents — "
-            "the table layout may have changed; refusing to write a short watchlist",
-            file=sys.stderr,
-        )
-        return 1
+        constituents: list[tuple[str, str]] = []
+        for table in tables:
+            constituents = parse_constituents(table)
+            if len(constituents) >= min_rows:
+                break
 
+        if len(constituents) < min_rows:
+            print(
+                f"error: parsed only {len(constituents)} constituents for {page_title} "
+                f"(expected >= {min_rows}); refusing to write a short watchlist",
+                file=sys.stderr,
+            )
+            return 1
+
+        for ticker, name in constituents:
+            if ticker not in seen:
+                seen.add(ticker)
+                combined.append((ticker, name))
+
+    combined.sort(key=lambda pair: pair[0])
     as_of = date.today().isoformat()
-    content = render(constituents, as_of)
+    content = render(combined, as_of, index_name=args.index, source_urls=source_urls)
 
     if args.dry_run:
         print(content)
         return 0
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(content, encoding="utf-8")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(content, encoding="utf-8")
 
     SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
-    (SNAPSHOT_DIR / f"universe-{as_of}.txt").write_text(content, encoding="utf-8")
+    archive = SNAPSHOT_DIR / f"universe-{args.index}-{as_of}.txt"
+    archive.write_text(content, encoding="utf-8")
 
-    print(f"wrote {len(constituents)} constituents to {args.out}")
-    print(f"as-of {as_of}; snapshot archived at {SNAPSHOT_DIR / f'universe-{as_of}.txt'}")
+    print(f"wrote {len(combined)} constituents ({args.index.upper()}) to {out_path}")
+    print(f"as-of {as_of}; snapshot archived at {archive}")
     return 0
 
 

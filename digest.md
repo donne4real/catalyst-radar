@@ -1,53 +1,53 @@
 # Catalyst Radar — daily digest
 
-_Generated 2026-12-09T11:14:51+00:00 · covering the last 2 day(s) · measured over the next 1 trading day(s)_
+_Generated 2026-12-09T11:26:30+00:00 · covering the last 2 day(s) · measured over the next 1 trading day(s)_
 
 ## Morning Action Board
 
 **Market Regime: Defensive** — SPY `$724.37` (1d -0.5%, 5d -1.2%, 20d vol 27.7% · 20-SMA $733.54 · 50-SMA $752.95). Broad tape is weak or volatile; raise conviction bar, tighten stops, and avoid chasing breakouts.
 
-Clustered **701** flagged headline(s) into **90** unique ticker(s): **5** actionable long, **56** watchlist, **20** avoid/bearish, **9** filtered recap/noise.
+Clustered **696** flagged headline(s) into **90** unique ticker(s): **5** actionable long, **56** watchlist, **20** avoid/bearish, **9** filtered recap/noise.
 
 ### Actionable Long Setups
 
+#### CSCO — Cisco (Conviction **100/100** · Legal / Enforcement Catalyst · high materiality)
+- **Catalyst (5 story / 5 outlet(s)):** [Cisco has avoided paying a $2.6 billion patent award after the Supreme Court declined to take up the case.](https://news.google.com/rss/articles/CBMiugFBVV95cUxPREJYREl4X0JVZFA1b1VTY2g0SlI3X1BaTk9oS0dwZ0daaTRyTU84LVNCd0dyQXJ0Y2JzckIwYkdkaWRSQXd0cDcwVkh4a1ZUcDdZSUVaVG1JZ1JJRG9Hb2dtMU5XRHUya291RVlwZzJabEZ4VEN3MnNpd1JMamcxSi1lZjRNcGtnYnhIMmd6aGVVTTRPX1RqbnZpd3pjUU8tZEMxODhGajZvaEdpRE96a0pSWlRDbjN3ZXc?oc=5)
+- **Market Context:** Live `$116.15` (+5.0% premarket) · Close `$111.90` · 1d +2.2% · Trend: uptrend · RVOL 0.96x · ATR 3.7%
+- **Entry Trigger:** Enter on hold above prior high ($116.15) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (1–3 trading days):** Stop Below $109.96 (-5.3%, ~1.5x ATR) · Target $128.54 (+10.7%, 2:1 R:R)
+- **Confirmations:** High-materiality catalyst; Tier-1 primary source (Bloomberg Law News); Confirmed across 5 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+15.2% 5d RS); Constructive live gap (+5.0%) confirming catalyst demand
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
+#### IBM — IBM (Conviction **98/100** · Product / Commercial Catalyst · medium materiality)
+- **Catalyst (13 story / 12 outlet(s)):** [IBM is expanding its initiatives to assist organizations and governments in shifting to post-quantum cryptography.](https://news.google.com/rss/articles/CBMi6gFBVV95cUxNMlgyd1JmS2dWb3ZkRFZXSzBKSU14a3gwaEJ5RURucjBDVy14SHNhVlItSk12WVdBd1lvNEJGQ29FNm5iOHF6bkVlSU11WVVWTy1YeEZNRjRfanFYakhPZ1lXdVhKMjJFaER3WHBNOVF1WkFySTQ1OGxEYW1kZHh2VVZFMkNORUh4Ql9UUmp4UHVFVnlJaGlnSG1FMTlEMl9mQmV3QTlGY2xsMmdaT01TM1NBdDIwYXZCZWZPOXlPLTNMZzVQRW9wVTU1UmdfaVRKakMyMS1kNmdCQmMzdEstY3pYYy02bEZOY3c?oc=5)
+- **Market Context:** Live `$284.25` (+6.0% premarket) · Close `$276.76` · 1d +2.3% · Trend: uptrend · RVOL 1.60x · ATR 3.4%
+- **Entry Trigger:** Enter on hold above prior high ($284.25) or 15m Opening Range High with RVOL >= 1.5x.
+- **Risk / Target (1–3 trading days):** Stop Below $270.21 (-4.9%, ~1.5x ATR) · Target $312.33 (+9.9%, 2:1 R:R)
+- **Confirmations:** Tier-1 primary source (PR Newswire); Confirmed across 12 outlets; Constructive uptrend (above 20 & 50 SMA); Elevated volume participation (RVOL 1.6x); Outperforming SPY (+14.0% 5d RS); Constructive live gap (+6.0%) confirming catalyst demand
+- **Cautions:** Defensive SPY regime — cut position size and tighten stops
+
 #### VZ — Verizon (Conviction **97/100** · M&A / Strategic Deal · high materiality)
 - **Catalyst (53 story / 39 outlet(s)):** [Verizon is acquiring C-Band spectrum licenses from TDS for $1.5 billion.](https://news.google.com/rss/articles/CBMiwwFBVV95cUxOVVBNNjVERkFyNDhwUHNQenNqT01qQmZhcTJwU1M3NzdRcXZ4b1JmaUUtamFpQXZadGN2VHh0NmtJMkIyTVdJaC1tRmtEZnQyUzQ5TTVNVVlDNUdYeXRKLXlfdGVzTGtJVm5BOUVnYkplbTBjQU9LaWo3eFp4b01lc0Z1bm9XbnVVNmZHcnJuQ0ZZNU5ncmFEa3dhWFdVcGZIemI2NVFNeTNjaFRuRWJkckJ4b2FlYUlCTnJERGE2VHZOV3M?oc=5)
-- **Market Context:** Close `$49.37` · 1d +1.9% · Trend: uptrend · RVOL 1.16x · ATR 2.1%
+- **Market Context:** Live `$48.45` (-0.5% premarket) · Close `$49.37` · 1d +1.9% · Trend: uptrend · RVOL 1.16x · ATR 2.1%
 - **Entry Trigger:** Enter on hold above prior high ($49.56) or 15m Opening Range High with RVOL >= 1.5x.
-- **Risk / Target (3–5 trading days):** Stop Below $47.78 (-3.2%, ~1.5x ATR) · Target $52.55 (+6.4%, 2:1 R:R)
+- **Risk / Target (3–5 trading days):** Stop Below $46.86 (-3.3%, ~1.5x ATR) · Target $51.63 (+6.6%, 2:1 R:R)
 - **Confirmations:** High-materiality catalyst; Tier-1 primary source (Bloomberg.com); Confirmed across 39 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+5.7% 5d RS)
 - **Cautions:** Defensive SPY regime — cut position size and tighten stops
 
 #### NEE — NextEra Energy (Conviction **97/100** · Regulatory / Clinical Catalyst · high materiality)
 - **Catalyst (7 story / 7 outlet(s)):** [NextEra Energy and Dominion Energy reached a settlement agreement in South Carolina to conclude the V.C. Summer surcharge early.](https://news.google.com/rss/articles/CBMimAFBVV95cUxNMkZKYmtqVmZvZEgwSjVfTXB4QVJBX1BiMFNpZ1NsMUI3M3R3NEd3U2dsSUo2ZWlYWHVmVnJ1bmo1NWZqcmUybzZyRFZreEdRbmt1LVZuUXExdkYzR0MxZ0Q5U3ZBVng4czdNeGQweWJ5LVRGbnJVeV84dnhXX2oxYWFsX21oLUQ3bjJuZlVaaWpMX25EWDNZWQ?oc=5)
-- **Market Context:** Close `$87.24` · 1d -0.2% · Trend: uptrend · RVOL 0.72x · ATR 1.6%
+- **Market Context:** Live `$85.62` (-1.6% premarket) · Close `$87.24` · 1d -0.2% · Trend: uptrend · RVOL 0.72x · ATR 1.6%
 - **Entry Trigger:** Enter on hold above prior high ($87.65) or 15m Opening Range High with RVOL >= 1.5x.
-- **Risk / Target (3–5 trading days):** Stop Below $85.21 (-2.3%, ~1.5x ATR) · Target $91.29 (+4.6%, 2:1 R:R)
+- **Risk / Target (3–5 trading days):** Stop Below $83.59 (-2.4%, ~1.5x ATR) · Target $89.67 (+4.7%, 2:1 R:R)
 - **Confirmations:** High-materiality catalyst; Tier-1 primary source (Reuters); Confirmed across 7 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+3.8% 5d RS)
-- **Cautions:** Defensive SPY regime — cut position size and tighten stops
-
-#### CSCO — Cisco (Conviction **97/100** · Legal / Enforcement Catalyst · high materiality)
-- **Catalyst (6 story / 6 outlet(s)):** [Cisco has avoided paying a $2.6 billion patent award after the Supreme Court declined to take up the case.](https://news.google.com/rss/articles/CBMiugFBVV95cUxPREJYREl4X0JVZFA1b1VTY2g0SlI3X1BaTk9oS0dwZ0daaTRyTU84LVNCd0dyQXJ0Y2JzckIwYkdkaWRSQXd0cDcwVkh4a1ZUcDdZSUVaVG1JZ1JJRG9Hb2dtMU5XRHUya291RVlwZzJabEZ4VEN3MnNpd1JMamcxSi1lZjRNcGtnYnhIMmd6aGVVTTRPX1RqbnZpd3pjUU8tZEMxODhGajZvaEdpRE96a0pSWlRDbjN3ZXc?oc=5)
-- **Market Context:** Close `$111.90` · 1d +2.2% · Trend: uptrend · RVOL 0.96x · ATR 3.7%
-- **Entry Trigger:** Enter on hold above prior high ($112.88) or 15m Opening Range High with RVOL >= 1.5x.
-- **Risk / Target (1–3 trading days):** Stop Below $105.71 (-5.5%, ~1.5x ATR) · Target $124.29 (+11.1%, 2:1 R:R)
-- **Confirmations:** High-materiality catalyst; Tier-1 primary source (Bloomberg Law News); Confirmed across 6 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+15.2% 5d RS)
 - **Cautions:** Defensive SPY regime — cut position size and tighten stops
 
 #### LLY — Eli Lilly and Company (Conviction **97/100** · Product / Commercial Catalyst · high materiality)
 - **Catalyst (15 story / 13 outlet(s)):** [Eli Lilly's drug retatrutide demonstrated superior weight loss compared to Zepbound in a Phase 3 head-to-head trial.](https://news.google.com/rss/articles/CBMijgJBVV95cUxOV0dqenpIXzF2dnZLRDFZTC1BcjVCSWJoTTZERXpFMG9SS3A4aVY3am1rbmZCV3EtVFVQTVlwcW1ySWQ2LTNRS29xZ1NzYnNHM0p5ZlNHNnpYc0VwS1VMeTZZejlZMjIwQUlPNkhNRHNYMEFoWDBZbjdBMmlzbGpHQmNESXNuWUhfMUNiV2xxLUJXUGE1NE1pYnJFcVlGdU0tRXE2X24xWEdicUtkWk1xX2lPZmh2dUVvV25xcjB1QW1MN2NlUTJkbWFfNHdPZ19YYzdCcmZ3WmtYUzNjUElGVnU1bWRvLW9DaFRYeTZzM3ZNVHlLZTZ4b3Fubi1YZTFURUhFeHEzZXVOek9TNUE?oc=5)
-- **Market Context:** Close `$1418.61` · 1d -0.4% · Trend: uptrend · RVOL 0.94x · ATR 2.7%
+- **Market Context:** Live `$1432.00` (+0.2% premarket) · Close `$1418.61` · 1d -0.4% · Trend: uptrend · RVOL 0.94x · ATR 2.7%
 - **Entry Trigger:** Enter on hold above prior high ($1438.34) or 15m Opening Range High with RVOL >= 1.5x.
-- **Risk / Target (1–3 trading days):** Stop Below $1360.29 (-4.1%, ~1.5x ATR) · Target $1535.25 (+8.2%, 2:1 R:R)
+- **Risk / Target (1–3 trading days):** Stop Below $1373.68 (-4.1%, ~1.5x ATR) · Target $1548.64 (+8.2%, 2:1 R:R)
 - **Confirmations:** High-materiality catalyst; Tier-1 primary source (PR Newswire); Confirmed across 13 outlets; Constructive uptrend (above 20 & 50 SMA); Outperforming SPY (+2.9% 5d RS)
-- **Cautions:** Defensive SPY regime — cut position size and tighten stops
-
-#### IBM — IBM (Conviction **93/100** · Product / Commercial Catalyst · medium materiality)
-- **Catalyst (13 story / 12 outlet(s)):** [IBM is expanding its initiatives to assist organizations and governments in shifting to post-quantum cryptography.](https://news.google.com/rss/articles/CBMi6gFBVV95cUxNMlgyd1JmS2dWb3ZkRFZXSzBKSU14a3gwaEJ5RURucjBDVy14SHNhVlItSk12WVdBd1lvNEJGQ29FNm5iOHF6bkVlSU11WVVWTy1YeEZNRjRfanFYakhPZ1lXdVhKMjJFaER3WHBNOVF1WkFySTQ1OGxEYW1kZHh2VVZFMkNORUh4Ql9UUmp4UHVFVnlJaGlnSG1FMTlEMl9mQmV3QTlGY2xsMmdaT01TM1NBdDIwYXZCZWZPOXlPLTNMZzVQRW9wVTU1UmdfaVRKakMyMS1kNmdCQmMzdEstY3pYYy02bEZOY3c?oc=5)
-- **Market Context:** Close `$276.76` · 1d +2.3% · Trend: uptrend · RVOL 1.60x · ATR 3.4%
-- **Entry Trigger:** Enter on hold above prior high ($281.00) or 15m Opening Range High with RVOL >= 1.5x.
-- **Risk / Target (1–3 trading days):** Stop Below $262.72 (-5.1%, ~1.5x ATR) · Target $304.84 (+10.2%, 2:1 R:R)
-- **Confirmations:** Tier-1 primary source (PR Newswire); Confirmed across 12 outlets; Constructive uptrend (above 20 & 50 SMA); Elevated volume participation (RVOL 1.6x); Outperforming SPY (+14.0% 5d RS)
 - **Cautions:** Defensive SPY regime — cut position size and tighten stops
 
 ### Watchlist — Needs Confirmation
@@ -61,9 +61,9 @@ Clustered **701** flagged headline(s) into **90** unique ticker(s): **5** action
 | **FDX** | 87 | [FedEx secured an $84.6 million foreign earnings tax credit following an appeal.](https://news.google.com/rss/articles/CBMipgFBVV95cUxOV3pZMnh1dk9CNHlYSXhjSDFaN2dLM1AyQ2RSU3VMSGRIQ3V0cXhEQzFUaHFRc0l2UExNY3BULUU3VU11N3Z1a0VjM1pLMDZ0S1YwUnJfSEZHREdxblVsT29aOU8zWmdPZkk0SWh2Z1JDdEJJQ2dCUHZkVWdhSkg2SDRNcFJsakhnTDFPeV82dE9wOENmNmZEQ2hSd0U5X1pHeHM1cHJR?oc=5) | $317.27 (pullback) | Ranked outside top 5 actionable setups today |
 | **AAPL** | 87 | [UBS reported that Apple's App Store revenue grew 7% in November.](https://news.google.com/rss/articles/CBMimwFBVV95cUxOTE1jWmpjSFY3bTN4UktmZEFYejI0Y2JDVGx5NXVhUVJMUVpEa01hQWdIaTd1UVh3elBvaGNKYy1NazAybzFEWWEwZE5KVDlSNk5kSVJMLTdIOWlVUGNhNnZoYkpscVZ6dDNRdGZwZ2VOWEIyV2xNSUpRQ0R4d3VJcU1BVTc4RDdNS3JjM1pJb2tWSEFKTk9sS0ZNUQ?oc=5) | $351.16 (pullback) | Ranked outside top 5 actionable setups today |
 | **JNJ** | 87 | [Johnson & Johnson set a long-term goal of 7% to 9% annual growth through 2032 during its investor day.](https://news.google.com/rss/articles/CBMifkFVX3lxTE41Y2pMYXJRaFdEQ2ZCR3VKSXk4MkNYc0hPV21iZ0JvMG1RR05QV0RyeW82OEZ6QjNqTWROU29xX2dkY0RJaFZnanA5TGxJcmlDTVBnN2VvcC1xVmFfeGtqLTNQWU0wbHc0a2tvSkNqWEEwWC1fV18yV0dwUy0tdw?oc=5) | $268.92 (pullback) | Ranked outside top 5 actionable setups today |
-| **CMCSA** | 81 | [Comcast's CFO announced expectations of record wireless growth and billions in cost savings as the company ...](https://news.google.com/rss/articles/CBMixAFBVV95cUxPUnJ1VzZyRFVPZWY0ZkJXX3FaX1RwTkhGQ0ZIOWJXQ2EtMmlwdDZQaVRTWFFvV0JfeUtzLVNZN2lNcno3aE5vaTI4Y3RWczh2ZkFObklzcUJwOXR4NWx0OVBQY1VEM2h6bVNmbEFvelJCYVVWNElnRmRNcVl0UGgyaW95MGVqQUhmbXU4dXNvQ2xkcWVZVk02UDlic2xaRG5PN2szRWkzRFdhU3dRNG91djJUNzNrcElDNk9mUUtiY3dxMUhx?oc=5) | $25.10 (pullback) | Ranked outside top 5 actionable setups today |
-| **BMY** | 79 | [Medra has entered into a collaboration with Bristol Myers Squibb to advance closed-loop therapeutic discovery.](https://news.google.com/rss/articles/CBMipwFBVV95cUxOWmVhSWVKVnNQWTZia3Naa3hfOTlUX2xfaTBCOWVUOXB2dzdObDJXbHM0RGpHcWhPbzRUbkQ0d0R4TjZ1N1kyb2lUNjZ2bkFuZHdqUl9mUTlsek5SQWlpM1dvaG1TVXlNc2FjUXlkNFBxRzI1enR4c0g2LUlRVVZDdkZKZy1SM29JLVpZLVhMOUc2cWtCZk5PUE9VVC1pSWRRSVpya0pVTQ?oc=5) | $64.82 (uptrend) | Ranked outside top 5 actionable setups today |
 | **MA** | 79 | [TD Cowen raised its price target for Mastercard to $781 citing its 2027 growth outlook.](https://news.google.com/rss/articles/CBMi1AFBVV95cUxNaHUxWTFSRjhtcmpQdjRJOXhlZnhnamlxZmdyQVZDWWo1azR1bFptWkhYSlhzR2FGYkhDTVBmZzVzRXBSR3lWVDg0LW12eTFXOWxsdURZUTlJbkZJMjI2YXdFQU1aUE1mQnFBNl9OUGppSk14LVdnOE85NGZscUxuOXhDSWxUd1VqNi1lb1NGeUtPb3VISEhlbjYwdXo1cC0ycTJVcHF6Y0phRUpKNG5RZ1VCZXVUM3RxSG9MZFA0R2o1OUFSdmp6cWFITDZWdU83VmI4bw?oc=5) | $677.00 (uptrend) | Ranked outside top 5 actionable setups today |
+| **T** | 76 | [AT&T's CEO noted weaker Q4 fiber growth but anticipates higher volumes following adjustments to pricing.](https://news.google.com/rss/articles/CBMimAFBVV95cUxQMU5Hb2oyNy11aV9lbzhteEZaNEowY1Q3enhhSGVzdmRma0VpRjhOZ1VLRS1YSjVWMTUtamtscEEzclc0VXhzNGJ5U3VNTFQ1QnQwdElISFF0Z21oZEVYNUF0cGladXYycFJrZnZxaUdidTRxWjlKWGhUY1RmOVhMaGJaaF9SMllfbF9pOWZWVzBZWWNOamR5NA?oc=5) | $23.43 (uptrend) | Conflicting positive and negative headlines |
+| **GE** | 75 | [GE Aerospace has shipped the 16th F404 engine for India's Tejas Mark 1A fighter aircraft.](https://news.google.com/rss/articles/CBMi5wFBVV95cUxONlpSZjU5LXRIdGl5Mk9CcWx0TGZMTW44SEZ5UUY5RkFhaVhBZGxCWFdKNndEWXp0VnhXbXpfMWp6OWR0NWJsSjdwWTRkVzVMak1LMkstV1Z2R3g5MWZCT0ZkVFhxTHUwdlFpLUNnMHVMckFwN3FpQ1VWNWlsei1mVGtzMGc1b2NhWm4zenZwRU9uUkRGMU9RdlpEZFhmanZ6bXRaVG0xYUh5SjY3RnkyaW1ZR2RlQXdET0hYankycFc5R1BhZkJ5Ty1RTmJKc3Ffa2lpNTFIRUg3NGJQeS10UzlES21aR0XSAewBQVVfeXFMUEtSd1RpdjNpeEdOZjFwQk1XQ25BM1JQbXhOLV9SLU5LMkpNSjNqLUJtVXZDOEVxNTJQOWRzTFhacFJGTi1LRnlqaGJqUm1BZjYwT3M2UUVEQnNpUjhRZl9raGdSZ010VkdUZ2dRbE9aVTZ6cVAzSzFqYXpva2pIbnR4VjVFRHNvVnZXQVJyZmlwOFRvcGdldnZiWXU4SXRnZWZDNDkyRXBZQlBpUGpocFV4dTB1S2tnSUtQWlRMUEl6RV8zWE1sbUdMOThMQ0dWS1RNREdLcU9YTGs4X2lXcEx0elprLWMzd0FaNmg?oc=5) | $331.25 (uptrend) | Ranked outside top 5 actionable setups today |
 
 ### Avoid / Negative Catalysts
 
@@ -74,11 +74,15 @@ Clustered **701** flagged headline(s) into **90** unique ticker(s): **5** action
 | **ACN** | 36 | [Accenture has dismissed its Americas CEO following an undisclosed relationship with an employee.](https://news.google.com/rss/articles/CBMiwAFBVV95cUxOZ2tfMDhRZ290T21NWmdHbHFMOUU0UGw1QmpJWEtBX1VNQTFTT3RHX3JUZk14TF9GX0lxQUNROFg4MWZXdm9iZ242VG5IQlppTDBmVWdUTC1uR2x4bVdfZnZKc0Q0SEZXLVNzMG5jTkk2djZDLW5CNE4yWGI0UzdYOFBIcHJtZW84RFRoX0FMZ0dIYzZnc29ORGkxQnFRc3R5SU5WS1prbmk0cmc1OTJGUWo5WTdkTWdVWWVfaEowUmg?oc=5) | medium | $260.86 (+1.7%, uptrend) |
 | **EMR** | 5 | [Wolfe Research downgraded Emerson Electric from Outperform to Peer Perform.](https://news.google.com/rss/articles/CBMi0gFBVV95cUxOb0E0dGVxNkFyeDBYdmRuVHo2Zm1UTl9JSnAyYnhUUVNtbVhmbUtUd0MyLTZXUV9ON2tkNzRKblRvNVA2aXFvQnI2aFNBdzMySk54LXMyY0x4RWJ4MGhYcTFjUGZaWmtEekllTXIwOXBJRGYtVjN6ZVVNZUlXV0pxS2RWRlh4cEh0RlBOVS1rb2UwOEN5TkRWQVNvR182RFFZTTA0d3UyY3puamhqVWkwU0I1ODR5RFRHc3RSYW1IX0NRbUJfWUp6TG43U3F4d21CZHc?oc=5) | medium | $163.93 (-1.8%, uptrend) |
 | **MCD** | 1 | [McDonald's shares were downgraded amid franchisee pushback and macroeconomic concerns.](https://news.google.com/rss/articles/CBMisgFBVV95cUxOdDBBRUI3aUN4aHF1T242S0pWUFJ1QUliSVplUlZwX1lTRFEyQjN2ZmEySEl5bVFwZGxZMWZFZGhtbkQtQ3BIOFNvTDlhV05vOE5sNFV1T3pPbFJKQ29VMWpZTFQyaEdRNXhIUmtjcmJYUzN6UWtfSjVTS2dqUGs1elVTZE9LMWtpczY2SEVrNFJCVjJBR2cwVHY4eHpNaVdfOHgwbjFhZGFoOFF0azEwLVBB?oc=5) | medium | $287.17 (+0.9%, uptrend) |
-| **INTC** | 29 | [The U.S. Supreme Court rejected a patent challenge brought by Intel and Google.](https://news.google.com/rss/articles/CBMi3AFBVV95cUxONVRkTlNCeHNfNmxrQk1aeWF6TXBFejJlVkRQNGpmZTZwYXlvTjdXMmpPOUtjNWxqTm1ENG1vRm5vMm9PbkRuZEJTZ2tKZUM1NzJmRzhBTklWbFJtVjg0QWpxNXVjV0lTTlRKRjZtUU1YalBGRjg2bUxKNnpDeXFkVHp3Rl9FZmV0OHVuS0E4UW1oQXFDbUhOTmdpUzFfMV8zd2RqV1A2OUdGVlBqcmdQLUVVVjJON1EtV0ZSYkFVbXlKcXhpN0FnS1dGS2hhYnMzZWxWb19DOUE3aWJ2?oc=5) | high | $55.40 (-5.3%, downtrend) |
 | **NVDA** | 33 | [Nvidia is facing scrutiny following a delay in filing its Form 10-Q quarterly report.](https://news.google.com/rss/articles/CBMifkFVX3lxTE9ad2R3Smhlenp3TGNtZ3FEaFo4clZJSnFCcXg0dTQ1S09UYXlwcXF6eVlTUGxBWlBPTktWUHM2czVtQm9tbzFjeVlUS25VZC1XZmZ3RldCZnpoR0JuTU9sSTQ1YmNITkJOVE1FYnRNU2tudTB0NHZBVnBmLUhBZw?oc=5) | high | $129.25 (-6.9%, downtrend) |
+| **INTC** | 27 | [The U.S. Supreme Court rejected a patent challenge brought by Intel and Google.](https://news.google.com/rss/articles/CBMi3AFBVV95cUxONVRkTlNCeHNfNmxrQk1aeWF6TXBFejJlVkRQNGpmZTZwYXlvTjdXMmpPOUtjNWxqTm1ENG1vRm5vMm9PbkRuZEJTZ2tKZUM1NzJmRzhBTklWbFJtVjg0QWpxNXVjV0lTTlRKRjZtUU1YalBGRjg2bUxKNnpDeXFkVHp3Rl9FZmV0OHVuS0E4UW1oQXFDbUhOTmdpUzFfMV8zd2RqV1A2OUdGVlBqcmdQLUVVVjJON1EtV0ZSYkFVbXlKcXhpN0FnS1dGS2hhYnMzZWxWb19DOUE3aWJ2?oc=5) | high | $55.40 (-5.3%, downtrend) |
 | **MSFT** | 3 | [EU Big Tech regulations are targeting the cloud divisions of Microsoft and Amazon.](https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQjJsQXZKR3hQWHBIOXByRTgzMUpTbDA2Z2pTU3l3clVNaDBxX01ySmsyekMwUWVpcF9aN1gwSUsxTVF5c1lyUlByRDNSa0IwandIN0hqb3h3QTRkNDg4ejFUY0RxRmh3VjN4UHE4eEZuWDdqcU1vTkdOTnlyVXNGRUJpSVE1QXR1bE5uQ0lxSzVXNGVXTGxhOWhSdGNKcEZQRDM2b3RMRDRuQQ?oc=5) | high | $459.35 (+2.1%, downtrend) |
 | **AMD** | 2 | [AMD is facing scrutiny regarding its operations in China, though analysts believe its exposure is less severe than Nv...](https://news.google.com/rss/articles/CBMieEFVX3lxTE00TnFLRlh4ZnY5c2o2VFBiNzgyeFRSMmk2ckNENUgwdzA2YnN4RWlpTC1aS0UycFF1X2JmYXJsc245MjVnSTA2VFVSQ2RHdnc3MW9uUFY1NkxaSjk2MEE1WF9nbWlmbGxKV3A4RTdhV0JhMkY5clNIcdIBfkFVX3lxTE53UG5VUnktMjB4dDhuaUQ3VUozMXRpVFNOcl9Ram9ZNDRNUkJyN3p0Y3hDNmwxU0duSEZxVmZtYnVpQ184ejhBMTc0UkFYTThnUXB6NEhBb2owaWk5VG12RTN6TERLdkJTWC1mbmxzMmNHWG4wbjlSN0dyQ25qUQ?oc=5) | high | $424.40 (-5.9%, downtrend) |
 | **MDLZ** | 2 | [Russian forces attacked a facility owned by Mondelēz International in Ukraine's Sumy Region.](https://news.google.com/rss/articles/CBMiwwFBVV95cUxQaFpoaWh5QmhOS3BfZmtialdCZ3h4Q3RXZVl0ai1wTG9zU3V0R0dLQjJuYm1JZ1p4c0U5dC1mMU8wV1ZraFlMbjRrY252clZwRm1Gai1MNE1aaTR2d0lxN3pOY2xabVdJb2VsWWllMGw2QTJjNVlmQktINGVUREN4QUVOeFA3ZmxMNnlicXpKMlFlVnMwU09XSTI3VW5XOS1aQUE2NERGM1lCYnNFaHVKQ1Y5TG1DZXFzTmJ3MFJtTjRaZnfSAcgBQVVfeXFMTWljTlJiOTFmSUlHakt2TldkLXJWYUJ2Z1V4d2hvbE9JTExiTUk3ZThicjlqVEFvZ21fXy1oNllTZWxJdXRpa0g5T2g4U20zVlMwcHdNZ2dBampvVFlxdXpyY0Q3LXI0Mk5JeHFDUm1GQjZuUjlSNEFlQmd0WUZ2TlRiTU13aTF6RjhwTjh2Njl2UkRTcW5haUUySzBuVnJ0d0g0UnFWVmNCZlFlb0dxai1LYXdRbnNFMmJzbFlwbEFaYlVlZTRXLXk?oc=5) | medium | $67.11 (+0.9%, uptrend) |
+
+### SEC Structural Signals (Last 14 Days)
+
+- **Activist Stake — BA:** Activist ownership filing (SCHEDULE 13D) filed on 2026-12-08. ([SCHEDULE 13D](https://www.sec.gov/Archives/edgar/data/12927/000119312526491269/xslSCHEDULE_13D_X02/primary_doc.xml))
 
 _Filtered out 9 ticker(s) with only price-recap, ex-dividend, or non-directional headlines: BRK.B, COP, GM, MO, PM, UNH, UNP, USB, XOM._
 
@@ -190,7 +194,7 @@ A few of the ones it set aside:
 - **35982** SEC filings
 - **11161** headlines read, **4065** flagged as events
 - **41063** measured outcomes
-- **16** collection runs
+- **17** collection runs
 
 ---
 

@@ -23,7 +23,7 @@ import json
 from pathlib import Path
 
 from .dedupe import significant_tokens, title_hash, token_signature
-from .storage import EventReturn, ExtractionRecord, Store
+from .storage import EventReturn, ExtractionRecord, InsiderTrade, SecSignal, Store
 
 
 def corpus_path(settings) -> Path:
@@ -41,6 +41,11 @@ def extractions_path(settings) -> Path:
 def returns_path(settings) -> Path:
     """Where the measured returns live."""
     return settings.root / settings.raw.get("returns_file", "corpus/returns.jsonl")
+
+
+def sec_signals_path(settings) -> Path:
+    """Where durable Form 4 insider buys & 13D/dilution signals live."""
+    return settings.root / settings.raw.get("sec_signals_file", "corpus/sec_signals.jsonl")
 
 
 def _records_in(path: Path) -> list[dict]:
@@ -282,6 +287,135 @@ def import_extractions(store: Store, path: Path) -> dict:
     }
 
 
+# ----------------------------------------------------------- SEC signals
+
+
+def export_sec_signals(store: Store, path: Path) -> dict:
+    """Append Form 4 insider purchases and 13D/dilution signals to the durable JSONL."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    known: set[tuple] = set()
+    for rec in _records_in(path):
+        kind = rec.get("record_type")
+        if kind == "insider_trade":
+            known.add(("insider_trade", rec.get("accession_number"), rec.get("insider_name"), rec.get("trade_date")))
+        elif kind == "sec_signal":
+            known.add(("sec_signal", rec.get("accession_number")))
+
+    written = 0
+    with path.open("a", encoding="utf-8") as handle:
+        for row in store.conn.execute("SELECT * FROM insider_trades").fetchall():
+            key = ("insider_trade", row["accession_number"], row["insider_name"], row["trade_date"])
+            if key in known:
+                continue
+            handle.write(
+                json.dumps(
+                    {
+                        "record_type": "insider_trade",
+                        "accession_number": row["accession_number"],
+                        "cik": row["cik"],
+                        "ticker": row["ticker"],
+                        "filing_date": row["filing_date"],
+                        "trade_date": row["trade_date"],
+                        "insider_name": row["insider_name"],
+                        "insider_title": row["insider_title"],
+                        "is_officer": bool(row["is_officer"]),
+                        "is_director": bool(row["is_director"]),
+                        "shares": row["shares"],
+                        "price": row["price"],
+                        "value_usd": row["value_usd"],
+                        "source_url": row["source_url"],
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            known.add(key)
+            written += 1
+
+        for row in store.conn.execute("SELECT * FROM sec_signals").fetchall():
+            key = ("sec_signal", row["accession_number"])
+            if key in known:
+                continue
+            handle.write(
+                json.dumps(
+                    {
+                        "record_type": "sec_signal",
+                        "accession_number": row["accession_number"],
+                        "cik": row["cik"],
+                        "ticker": row["ticker"],
+                        "form": row["form"],
+                        "signal_kind": row["signal_kind"],
+                        "filing_date": row["filing_date"],
+                        "source_url": row["source_url"],
+                        "summary": row["summary"],
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            known.add(key)
+            written += 1
+
+    return {"path": str(path), "written": written, "total": len(known)}
+
+
+def import_sec_signals(store: Store, path: Path) -> dict:
+    """Restore Form 4 insider purchases and 13D/dilution signals from JSONL."""
+    path = Path(path)
+    records = _records_in(path)
+    if not records:
+        return {"path": str(path), "imported": 0, "skipped": 0}
+
+    imported = skipped = 0
+    for rec in records:
+        kind = rec.get("record_type")
+        if kind == "insider_trade":
+            _, is_new = store.insert_insider_trade(
+                InsiderTrade(
+                    accession_number=rec["accession_number"],
+                    cik=str(rec.get("cik") or "0"),
+                    ticker=rec["ticker"],
+                    filing_date=rec["filing_date"],
+                    trade_date=rec["trade_date"],
+                    insider_name=rec["insider_name"],
+                    insider_title=rec.get("insider_title") or "",
+                    is_officer=bool(rec.get("is_officer", False)),
+                    is_director=bool(rec.get("is_director", False)),
+                    shares=float(rec.get("shares") or 0.0),
+                    price=float(rec.get("price") or 0.0),
+                    value_usd=float(rec.get("value_usd") or 0.0),
+                    source_url=rec.get("source_url"),
+                ),
+                commit=False,
+            )
+        elif kind == "sec_signal":
+            _, is_new = store.insert_sec_signal(
+                SecSignal(
+                    accession_number=rec["accession_number"],
+                    cik=str(rec.get("cik") or "0"),
+                    ticker=rec["ticker"],
+                    form=rec["form"],
+                    signal_kind=rec["signal_kind"],
+                    filing_date=rec["filing_date"],
+                    source_url=rec.get("source_url"),
+                    summary=rec.get("summary"),
+                ),
+                commit=False,
+            )
+        else:
+            skipped += 1
+            continue
+        if is_new:
+            imported += 1
+        else:
+            skipped += 1
+
+    store.conn.commit()
+    return {"path": str(path), "imported": imported, "skipped": skipped}
+
+
 # ----------------------------------------------------------------- returns
 
 
@@ -393,3 +527,132 @@ def import_returns(store: Store, path: Path) -> dict:
         "skipped": skipped,
         "orphans": orphans,
     }
+
+
+# ----------------------------------------------------------- SEC signals
+
+
+def export_sec_signals(store: Store, path: Path) -> dict:
+    """Append Form 4 insider purchases and 13D/dilution signals to the durable JSONL."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    known: set[tuple] = set()
+    for rec in _records_in(path):
+        kind = rec.get("record_type")
+        if kind == "insider_trade":
+            known.add(("insider_trade", rec.get("accession_number"), rec.get("insider_name"), rec.get("trade_date")))
+        elif kind == "sec_signal":
+            known.add(("sec_signal", rec.get("accession_number")))
+
+    written = 0
+    with path.open("a", encoding="utf-8") as handle:
+        for row in store.conn.execute("SELECT * FROM insider_trades").fetchall():
+            key = ("insider_trade", row["accession_number"], row["insider_name"], row["trade_date"])
+            if key in known:
+                continue
+            handle.write(
+                json.dumps(
+                    {
+                        "record_type": "insider_trade",
+                        "accession_number": row["accession_number"],
+                        "cik": row["cik"],
+                        "ticker": row["ticker"],
+                        "filing_date": row["filing_date"],
+                        "trade_date": row["trade_date"],
+                        "insider_name": row["insider_name"],
+                        "insider_title": row["insider_title"],
+                        "is_officer": bool(row["is_officer"]),
+                        "is_director": bool(row["is_director"]),
+                        "shares": row["shares"],
+                        "price": row["price"],
+                        "value_usd": row["value_usd"],
+                        "source_url": row["source_url"],
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            known.add(key)
+            written += 1
+
+        for row in store.conn.execute("SELECT * FROM sec_signals").fetchall():
+            key = ("sec_signal", row["accession_number"])
+            if key in known:
+                continue
+            handle.write(
+                json.dumps(
+                    {
+                        "record_type": "sec_signal",
+                        "accession_number": row["accession_number"],
+                        "cik": row["cik"],
+                        "ticker": row["ticker"],
+                        "form": row["form"],
+                        "signal_kind": row["signal_kind"],
+                        "filing_date": row["filing_date"],
+                        "source_url": row["source_url"],
+                        "summary": row["summary"],
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            known.add(key)
+            written += 1
+
+    return {"path": str(path), "written": written, "total": len(known)}
+
+
+def import_sec_signals(store: Store, path: Path) -> dict:
+    """Restore Form 4 insider purchases and 13D/dilution signals from JSONL."""
+    path = Path(path)
+    records = _records_in(path)
+    if not records:
+        return {"path": str(path), "imported": 0, "skipped": 0}
+
+    imported = skipped = 0
+    for rec in records:
+        kind = rec.get("record_type")
+        if kind == "insider_trade":
+            _, is_new = store.insert_insider_trade(
+                InsiderTrade(
+                    accession_number=rec["accession_number"],
+                    cik=str(rec.get("cik") or "0"),
+                    ticker=rec["ticker"],
+                    filing_date=rec["filing_date"],
+                    trade_date=rec["trade_date"],
+                    insider_name=rec["insider_name"],
+                    insider_title=rec.get("insider_title") or "",
+                    is_officer=bool(rec.get("is_officer", False)),
+                    is_director=bool(rec.get("is_director", False)),
+                    shares=float(rec.get("shares") or 0.0),
+                    price=float(rec.get("price") or 0.0),
+                    value_usd=float(rec.get("value_usd") or 0.0),
+                    source_url=rec.get("source_url"),
+                ),
+                commit=False,
+            )
+        elif kind == "sec_signal":
+            _, is_new = store.insert_sec_signal(
+                SecSignal(
+                    accession_number=rec["accession_number"],
+                    cik=str(rec.get("cik") or "0"),
+                    ticker=rec["ticker"],
+                    form=rec["form"],
+                    signal_kind=rec["signal_kind"],
+                    filing_date=rec["filing_date"],
+                    source_url=rec.get("source_url"),
+                    summary=rec.get("summary"),
+                ),
+                commit=False,
+            )
+        else:
+            skipped += 1
+            continue
+        if is_new:
+            imported += 1
+        else:
+            skipped += 1
+
+    store.conn.commit()
+    return {"path": str(path), "imported": imported, "skipped": skipped}

@@ -51,6 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="How many days of events to cover. 0 for everything.")
     report.add_argument("--horizon", type=int, default=1,
                         help="Which measured horizon to show: 1 day, 5 days.")
+    report.add_argument("--live-quotes", action="store_true",
+                        help="Fetch live pre-market/intraday quotes for Action Board tickers.")
     report.add_argument("--json", action="store_true",
                         help="Print the events as JSON, for the dashboard.")
 
@@ -59,8 +61,26 @@ def build_parser() -> argparse.ArgumentParser:
                        help="How many days of events to cluster. 0 for everything.")
     board.add_argument("--max-actionable", type=int, default=5,
                        help="Maximum actionable long setups to surface.")
+    board.add_argument("--live-quotes", action="store_true",
+                       help="Fetch live pre-market/intraday quotes for shortlisted tickers.")
     board.add_argument("--json", action="store_true",
                        help="Print the Action Board as JSON.")
+
+    sec_sig = sub.add_parser(
+        "sec-signals",
+        help="SEC Form 4 insider buys, Schedule 13D activists, and S-3/424B5 dilution alerts.",
+    )
+    sec_sig_sub = sec_sig.add_subparsers(dest="sec_signals_command", required=True)
+    sec_collect = sec_sig_sub.add_parser("collect", help="Ingest recent Form 4, 13D, and dilution filings.")
+    sec_collect.add_argument("--since-days", type=int, default=14,
+                             help="How many days of SEC signals to check.")
+    sec_collect.add_argument("--limit", type=int, default=None,
+                             help="Only process the first N watchlist entries.")
+    sec_collect.add_argument("--json", action="store_true")
+    sec_export = sec_sig_sub.add_parser("export", help="Export Form 4 & SEC signals to corpus/sec_signals.jsonl.")
+    sec_export.add_argument("--path", type=Path, default=None)
+    sec_import = sec_sig_sub.add_parser("import", help="Import Form 4 & SEC signals from corpus/sec_signals.jsonl.")
+    sec_import.add_argument("--path", type=Path, default=None)
 
     extract = sub.add_parser("extract", help="Run an extractor over the corpus.")
     extract.add_argument("--extractor", default="gemini",
@@ -241,6 +261,8 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument("--labels", type=Path, default=None,
                          help="The hand-labelled sample to score the extraction "
                               "against. No labels, no extraction-quality file.")
+    publish.add_argument("--live-quotes", action="store_true",
+                         help="Fetch live pre-market/intraday quotes for Action Board tickers.")
 
     evaluate.add_argument("--horizon", default="1",
                           help="Trading-day horizons to measure over, e.g. 1 or 1,5.")
@@ -311,12 +333,64 @@ def main(argv: list[str] | None = None) -> int:
         since = args.since_days or None
         with Store(settings.db_path()) as store:
             payload = build_action_board(
-                store, since_days=since, max_actionable=args.max_actionable
+                store,
+                since_days=since,
+                max_actionable=args.max_actionable,
+                fetch_quotes=args.live_quotes,
             )
         if args.json:
             print(dump_json(payload), end="")
         else:
             print("\n".join(_render_action_board(payload)))
+        return 0
+
+    if args.command == "sec-signals":
+        from .corpus import export_sec_signals, import_sec_signals, sec_signals_path
+
+        if args.sec_signals_command == "collect":
+            import requests
+            from .entities import fetch_ticker_map
+            from .ingest.edgar_signals import ingest_edgar_signals
+
+            universe = load_universe(settings.universe_path())
+            session = requests.Session()
+            ticker_map = fetch_ticker_map(
+                url=settings.sec["ticker_map_url"],
+                cache_dir=settings.cache_dir(),
+                user_agent=settings.user_agent,
+                session=session,
+            )
+            with Store(settings.db_path()) as store:
+                run_id = store.start_run()
+                stats = ingest_edgar_signals(
+                    universe,
+                    ticker_map,
+                    settings,
+                    store,
+                    run_id,
+                    since_days=args.since_days,
+                    session=session,
+                    limit=args.limit,
+                    progress=None if args.json else print,
+                )
+            if args.json:
+                print(json.dumps(stats, indent=2, default=str))
+            else:
+                print(
+                    f"SEC signals: {stats['companies']} companies, "
+                    f"{stats['insider_buys_new']} new Form 4 buys, "
+                    f"{stats['activist_13d_new']} new 13D, "
+                    f"{stats['dilution_new']} new dilution filings"
+                )
+            return 0
+
+        path = args.path or sec_signals_path(settings)
+        with Store(settings.db_path()) as store:
+            if args.sec_signals_command == "export":
+                result = export_sec_signals(store, path)
+            else:
+                result = import_sec_signals(store, path)
+        print(json.dumps(result, indent=2, default=str))
         return 0
 
     if args.command == "corpus":
@@ -353,7 +427,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             text = render_digest(store, limit=args.limit,
                                  since_days=args.since_days or None,
-                                 horizon=args.horizon)
+                                 horizon=args.horizon,
+                                 fetch_quotes=args.live_quotes)
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(text, encoding="utf-8")
@@ -502,6 +577,7 @@ def main(argv: list[str] | None = None) -> int:
                 horizon=args.horizon,
                 corpus_path=corpus_path(settings),
                 labels_path=labels,
+                fetch_quotes=args.live_quotes,
             )
         print(dump_json(result), end="")
         behind = result.get("store_behind_corpus") or 0

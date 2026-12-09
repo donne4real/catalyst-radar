@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T11:14:52+00:00",
+  "generated_at": "2026-12-09T11:26:31+00:00",
   "counts": {
     "filings": 35982,
-    "runs": 16,
+    "runs": 17,
     "extractions": 11161,
     "extractions_passed": 4076,
     "prices": 1026850,
@@ -30,10 +30,12 @@
     "articles_unique": 10898,
     "articles_syndicated": 1214,
     "filings": 35982,
-    "runs": 16,
+    "runs": 17,
     "extractions": 11161,
     "extractions_passed": 4065,
     "prices": 1026850,
-    "event_returns": 41063
+    "event_returns": 41063,
+    "insider_trades": 0,
+    "sec_signals": 1
   }
 }

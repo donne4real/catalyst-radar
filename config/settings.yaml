@@ -51,6 +51,7 @@ universe_file: "config/universe.txt"
 corpus_file: "corpus/headlines.jsonl"
 extractions_file: "corpus/extractions.jsonl"
 returns_file: "corpus/returns.jsonl"
+sec_signals_file: "corpus/sec_signals.jsonl"
 
 storage:
   db_path: "data/catalyst.sqlite"

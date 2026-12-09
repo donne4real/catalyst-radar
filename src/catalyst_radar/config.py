@@ -56,6 +56,10 @@ class Settings:
         return self.root / self.storage.get("cache_dir", "data/cache")
 
     def universe_path(self) -> Path:
+        override = os.environ.get("CATALYST_UNIVERSE_FILE")
+        if override:
+            p = Path(override)
+            return p if p.is_absolute() else self.root / p
         return self.root / self.raw.get("universe_file", "config/universe.txt")
 
 

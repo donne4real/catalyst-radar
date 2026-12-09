@@ -192,6 +192,7 @@ def publish(
     corpus_path: Path | str | None = None,
     labels_path: Path | str | None = None,
     channel: str = "news",
+    fetch_quotes: bool = False,
 ) -> dict:
     """Write the dashboard's data files.
 
@@ -216,7 +217,7 @@ def publish(
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     events = report_events(store, limit=limit, since_days=since_days, horizon=horizon)
-    action_board = build_action_board(store, since_days=since_days)
+    action_board = build_action_board(store, since_days=since_days, fetch_quotes=fetch_quotes)
     # The follow-through: the flagged events the market has already answered.
     # The window the cards above cover is a day or two old, so nothing in it
     # can be scored yet — without this the page shows a list of events and no

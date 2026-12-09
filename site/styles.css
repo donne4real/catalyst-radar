@@ -449,6 +449,10 @@ tr:last-child td { border-bottom: none; }
   color: var(--ink-soft);
 }
 
+.sec-signals-panel {
+  margin-top: 16px;
+}
+
 /* -------------------------------------------------------------------- foot */
 
 .foot {

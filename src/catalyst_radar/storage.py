@@ -151,6 +151,45 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_event_returns_unique
     ON event_returns(source_kind, source_id, extractor, horizon);
 CREATE INDEX IF NOT EXISTS idx_event_returns_ticker ON event_returns(ticker);
 CREATE INDEX IF NOT EXISTS idx_event_returns_date ON event_returns(event_date);
+
+-- SEC Form 4 open-market insider purchases (transactionCode = 'P').
+CREATE TABLE IF NOT EXISTS insider_trades (
+    id               INTEGER PRIMARY KEY,
+    accession_number TEXT NOT NULL,
+    cik              TEXT NOT NULL,
+    ticker           TEXT NOT NULL,
+    filing_date      TEXT NOT NULL,
+    trade_date       TEXT NOT NULL,
+    insider_name     TEXT NOT NULL,
+    insider_title    TEXT,
+    is_officer       INTEGER DEFAULT 0,
+    is_director      INTEGER DEFAULT 0,
+    shares           REAL NOT NULL,
+    price            REAL NOT NULL,
+    value_usd        REAL NOT NULL,
+    source_url       TEXT,
+    first_seen_at    TEXT NOT NULL,
+    run_id           TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_insider_unique
+    ON insider_trades(accession_number, insider_name, trade_date);
+CREATE INDEX IF NOT EXISTS idx_insider_ticker_date ON insider_trades(ticker, filing_date);
+
+-- Structural SEC signals: Schedule 13D activist stakes & S-3/424B5 dilution alerts.
+CREATE TABLE IF NOT EXISTS sec_signals (
+    id               INTEGER PRIMARY KEY,
+    accession_number TEXT NOT NULL UNIQUE,
+    cik              TEXT NOT NULL,
+    ticker           TEXT NOT NULL,
+    form             TEXT NOT NULL,
+    signal_kind      TEXT NOT NULL,
+    filing_date      TEXT NOT NULL,
+    source_url       TEXT,
+    summary          TEXT,
+    first_seen_at    TEXT NOT NULL,
+    run_id           TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sec_signals_ticker_date ON sec_signals(ticker, filing_date);
 """
 
 def utcnow() -> str:
@@ -230,6 +269,39 @@ class EventReturn:
     ret: float | None = None
     benchmark: str | None = None
     benchmark_ret: float | None = None
+
+
+@dataclass
+class InsiderTrade:
+    """One SEC Form 4 open-market purchase (`transactionCode == 'P'`)."""
+
+    accession_number: str
+    cik: str
+    ticker: str
+    filing_date: str
+    trade_date: str
+    insider_name: str
+    insider_title: str = ""
+    is_officer: bool = False
+    is_director: bool = False
+    shares: float = 0.0
+    price: float = 0.0
+    value_usd: float = 0.0
+    source_url: str | None = None
+
+
+@dataclass
+class SecSignal:
+    """A structural SEC filing signal (Schedule 13D activist or S-3/424B5 dilution)."""
+
+    accession_number: str
+    cik: str
+    ticker: str
+    form: str
+    signal_kind: str          # "activist_13d" | "dilution_offering"
+    filing_date: str
+    source_url: str | None = None
+    summary: str | None = None
 
 
 class Store:
@@ -688,6 +760,77 @@ class Store:
         sql += " ORDER BY event_date, ticker"
         return self.conn.execute(sql, params).fetchall()
 
+    # ------------------------------------------------- insider & SEC signals
+
+    def insert_insider_trade(
+        self, trade: InsiderTrade, run_id: str | None = None, commit: bool = True
+    ) -> tuple[int, bool]:
+        """Store a Form 4 open-market purchase. Returns `(row_id, is_new)`."""
+        existing = self.conn.execute(
+            "SELECT id FROM insider_trades"
+            " WHERE accession_number=? AND insider_name=? AND trade_date=?",
+            (trade.accession_number, trade.insider_name, trade.trade_date),
+        ).fetchone()
+        if existing:
+            return existing["id"], False
+        cur = self.conn.execute(
+            "INSERT INTO insider_trades (accession_number, cik, ticker, filing_date,"
+            " trade_date, insider_name, insider_title, is_officer, is_director,"
+            " shares, price, value_usd, source_url, first_seen_at, run_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                trade.accession_number,
+                trade.cik,
+                trade.ticker,
+                trade.filing_date,
+                trade.trade_date,
+                trade.insider_name,
+                trade.insider_title,
+                1 if trade.is_officer else 0,
+                1 if trade.is_director else 0,
+                trade.shares,
+                trade.price,
+                trade.value_usd,
+                trade.source_url,
+                utcnow(),
+                run_id,
+            ),
+        )
+        if commit:
+            self.conn.commit()
+        return int(cur.lastrowid), True
+
+    def insert_sec_signal(
+        self, signal: SecSignal, run_id: str | None = None, commit: bool = True
+    ) -> tuple[int, bool]:
+        """Store a Schedule 13D or dilution filing signal. Returns `(row_id, is_new)`."""
+        existing = self.conn.execute(
+            "SELECT id FROM sec_signals WHERE accession_number=?",
+            (signal.accession_number,),
+        ).fetchone()
+        if existing:
+            return existing["id"], False
+        cur = self.conn.execute(
+            "INSERT INTO sec_signals (accession_number, cik, ticker, form, signal_kind,"
+            " filing_date, source_url, summary, first_seen_at, run_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (
+                signal.accession_number,
+                signal.cik,
+                signal.ticker,
+                signal.form,
+                signal.signal_kind,
+                signal.filing_date,
+                signal.source_url,
+                signal.summary,
+                utcnow(),
+                run_id,
+            ),
+        )
+        if commit:
+            self.conn.commit()
+        return int(cur.lastrowid), True
+
     # -------------------------------------------------------------- reads
 
     def counts(self) -> dict:
@@ -706,6 +849,8 @@ class Store:
             ),
             "prices": one("SELECT COUNT(*) FROM prices"),
             "event_returns": one("SELECT COUNT(*) FROM event_returns"),
+            "insider_trades": one("SELECT COUNT(*) FROM insider_trades"),
+            "sec_signals": one("SELECT COUNT(*) FROM sec_signals"),
         }
 
     def recent_filings(self, limit: int = 50) -> list[sqlite3.Row]:

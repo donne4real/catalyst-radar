@@ -131,6 +131,15 @@
     if (setup.has_sec_filing) {
       head.appendChild(el("span", "tag sec", "SEC 8-K"));
     }
+    if (setup.has_insider_cluster) {
+      head.appendChild(el("span", "tag up", "Form 4 Insider Cluster"));
+    }
+    if (setup.has_activist_13d) {
+      head.appendChild(el("span", "tag sec", "13D Activist"));
+    }
+    if (setup.has_dilution_risk) {
+      head.appendChild(el("span", "tag down", "Dilution Risk"));
+    }
     if (setup.story_count > 1) {
       head.appendChild(el("span", "tag",
         setup.story_count + " stories · " + setup.outlet_count + " outlet(s)"));
@@ -146,17 +155,28 @@
     }
 
     var m = setup.market;
-    if (m && m.last_close !== null && m.last_close !== undefined) {
+    var live = setup.live_quote;
+    if ((m && m.last_close !== null && m.last_close !== undefined) ||
+        (live && live.live_price !== null && live.live_price !== undefined)) {
       var strip = el("dl", "metrics-strip");
-      var cells = [
-        ["Close (" + (m.as_of_date || "") + ")", price(m.last_close), ""],
-        ["1d Move", signedPct(m.ret_1d), m.ret_1d > 0 ? "pos" : (m.ret_1d < 0 ? "neg" : "")],
-        ["5d vs SPY", signedPct(m.rs_5d_vs_spy), m.rs_5d_vs_spy > 0 ? "pos" : (m.rs_5d_vs_spy < 0 ? "neg" : "")],
-        ["Trend", m.trend_state || "—", m.trend_state === "uptrend" ? "pos" : (m.trend_state === "downtrend" ? "neg" : "")],
-        ["RVOL", m.rvol !== null && m.rvol !== undefined ? Number(m.rvol).toFixed(2) + "x" : "—", m.rvol >= 1.5 ? "pos" : ""],
-        ["ATR-14", m.atr_pct !== null && m.atr_pct !== undefined ? pct(m.atr_pct, 1) : "—", ""],
-        ["RSI-14", m.rsi_14 !== null && m.rsi_14 !== undefined ? Number(m.rsi_14).toFixed(0) : "—", ""]
-      ];
+      var cells = [];
+      if (live && live.live_price !== null && live.live_price !== undefined) {
+        var sessLabel = (live.session_state || "live");
+        cells.push([
+          "Live (" + sessLabel + ")",
+          price(live.live_price) + (live.gap_pct !== null && live.gap_pct !== undefined ? " " + signedPct(live.gap_pct) : ""),
+          live.gap_pct > 0 ? "pos" : (live.gap_pct < 0 ? "neg" : "")
+        ]);
+      }
+      if (m && m.last_close !== null && m.last_close !== undefined) {
+        cells.push(["Close (" + (m.as_of_date || "") + ")", price(m.last_close), ""]);
+        cells.push(["1d Move", signedPct(m.ret_1d), m.ret_1d > 0 ? "pos" : (m.ret_1d < 0 ? "neg" : "")]);
+        cells.push(["5d vs SPY", signedPct(m.rs_5d_vs_spy), m.rs_5d_vs_spy > 0 ? "pos" : (m.rs_5d_vs_spy < 0 ? "neg" : "")]);
+        cells.push(["Trend", m.trend_state || "—", m.trend_state === "uptrend" ? "pos" : (m.trend_state === "downtrend" ? "neg" : "")]);
+        cells.push(["RVOL", m.rvol !== null && m.rvol !== undefined ? Number(m.rvol).toFixed(2) + "x" : "—", m.rvol >= 1.5 ? "pos" : ""]);
+        cells.push(["ATR-14", m.atr_pct !== null && m.atr_pct !== undefined ? pct(m.atr_pct, 1) : "—", ""]);
+        cells.push(["RSI-14", m.rsi_14 !== null && m.rsi_14 !== undefined ? Number(m.rsi_14).toFixed(0) : "—", ""]);
+      }
       cells.forEach(function (c) {
         var box = el("div", "metric-cell");
         box.appendChild(el("dt", null, c[0]));
@@ -250,8 +270,73 @@
     return card;
   }
 
+  function renderSecSignals(board) {
+    var host = document.getElementById("sec-signals-panel");
+    if (!host) return;
+    host.textContent = "";
+
+    var sigs = (board && board.sec_signals) || {};
+    var clusters = sigs.insider_clusters || [];
+    var activists = sigs.activist_13d || [];
+    var dilutions = sigs.dilution_alerts || [];
+    if (!clusters.length && !activists.length && !dilutions.length) {
+      host.hidden = true;
+      return;
+    }
+
+    host.hidden = false;
+    host.className = "panel sec-signals-panel";
+    host.appendChild(el("h3", "sub", "SEC Structural Signals (Last 14 Days)"));
+
+    var ul = el("ul", "signal-list");
+    clusters.forEach(function (c) {
+      var li = el("li");
+      li.appendChild(el("strong", null, "Form 4 Insider Cluster — " + c.ticker + ": "));
+      li.appendChild(document.createTextNode(
+        c.distinct_insiders + " insider(s) bought $" + num(Math.round(c.total_value_usd)) +
+        " on the open market (latest " + c.latest_date + ") "
+      ));
+      if (c.source_url) {
+        var a = el("a", null, "Form 4");
+        a.href = c.source_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    activists.forEach(function (aItem) {
+      var li = el("li");
+      li.appendChild(el("strong", null, "Activist Stake — " + aItem.ticker + ": "));
+      li.appendChild(document.createTextNode((aItem.summary || aItem.form) + " "));
+      if (aItem.source_url) {
+        var a = el("a", null, aItem.form || "13D");
+        a.href = aItem.source_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    dilutions.forEach(function (dItem) {
+      var li = el("li");
+      li.appendChild(el("strong", null, "Dilution Alert — " + dItem.ticker + ": "));
+      li.appendChild(document.createTextNode((dItem.summary || dItem.form) + " "));
+      if (dItem.source_url) {
+        var a = el("a", null, dItem.form || "SEC");
+        a.href = dItem.source_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+    host.appendChild(ul);
+  }
+
   function renderActionBoard(board) {
     renderRegime(board);
+    renderSecSignals(board);
 
     var tabsHost = document.getElementById("board-tabs");
     var listHost = document.getElementById("action-board");

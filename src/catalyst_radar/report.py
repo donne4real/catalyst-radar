@@ -406,9 +406,14 @@ def _render_action_board(board: dict) -> list[str]:
     else:
         for setup in actionable:
             market = setup.get("market") or {}
+            live = setup.get("live_quote") or {}
             plan = setup.get("trade_plan") or {}
             close = market.get("last_close")
             price_bits = []
+            if live.get("live_price") is not None:
+                sess = live.get("session_state") or "live"
+                gap_txt = f" ({_fmt_pct(live.get('gap_pct'))} {sess})" if live.get("gap_pct") is not None else ""
+                price_bits.append(f"Live `${live['live_price']:.2f}`{gap_txt}")
             if close is not None:
                 price_bits.append(f"Close `${close:.2f}`")
             if market.get("ret_1d") is not None:
@@ -496,6 +501,30 @@ def _render_action_board(board: dict) -> list[str]:
             )
         lines.append("")
 
+    sec_sig = board.get("sec_signals") or {}
+    clusters = sec_sig.get("insider_clusters") or []
+    activists = sec_sig.get("activist_13d") or []
+    dilutions = sec_sig.get("dilution_alerts") or []
+    if clusters or activists or dilutions:
+        lines += ["### SEC Structural Signals (Last 14 Days)", ""]
+        for c in clusters[:8]:
+            link = f" ([Form 4]({c['source_url']}))" if c.get("source_url") else ""
+            lines.append(
+                f"- **Insider Cluster Buy — {c['ticker']}:** {c['distinct_insiders']} insider(s) "
+                f"bought **${c['total_value_usd']:,.0f}** on the open market (latest {c['latest_date']}){link}"
+            )
+        for a in activists[:5]:
+            link = f" ([{a['form']}]({a['source_url']}))" if a.get("source_url") else ""
+            lines.append(
+                f"- **Activist Stake — {a['ticker']}:** {a.get('summary') or a['form']}{link}"
+            )
+        for d in dilutions[:5]:
+            link = f" ([{d['form']}]({d['source_url']}))" if d.get("source_url") else ""
+            lines.append(
+                f"- **Dilution Alert — {d['ticker']}:** {d.get('summary') or d['form']}{link}"
+            )
+        lines.append("")
+
     if filtered:
         names = ", ".join(s["ticker"] for s in filtered[:12])
         lines += [
@@ -507,10 +536,10 @@ def _render_action_board(board: dict) -> list[str]:
 
 
 def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
-                  horizon: int = 1) -> str:
+                  horizon: int = 1, fetch_quotes: bool = False) -> str:
     """The daily digest, in plain English."""
     counts = store.counts()
-    board = build_action_board(store, since_days=since_days)
+    board = build_action_board(store, since_days=since_days, fetch_quotes=fetch_quotes)
     events = _flagged_events(store, limit, since_days, horizon)
     filings = _material_filings(store, limit, since_days)
     rejected = _rejected_examples(store)

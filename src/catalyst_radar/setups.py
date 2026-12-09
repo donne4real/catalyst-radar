@@ -23,7 +23,13 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .config import load_settings
+from .ingest.edgar_signals import (
+    InsiderClusterSummary,
+    recent_sec_signals,
+    summarize_insider_clusters,
+)
 from .market import MarketRegime, TickerContext, compute_market_regime, ticker_context_from_store
+from .premarket import LiveQuote, evaluate_gap_guard, fetch_live_quotes
 from .score import EventFeatures, severity_for
 from .sources import load_tiers, source_weight
 from .storage import Store
@@ -82,6 +88,8 @@ ARCHETYPE_LABELS = {
     "product": "Product / Commercial Catalyst",
     "management": "Leadership / Governance Shift",
     "financing": "Capital / Financing Catalyst",
+    "insider_cluster": "Form 4 Insider Cluster Buy",
+    "activist_13d": "Schedule 13D Activist Stake",
     "macro": "Macro Catalyst",
     "other": "Corporate Catalyst",
 }
@@ -182,12 +190,17 @@ class TickerSetup:
     best_source_weight: float
     priority_score: float
     has_sec_filing: bool = False
+    has_insider_cluster: bool = False
+    has_activist_13d: bool = False
+    has_dilution_risk: bool = False
     is_recap_only: bool = False
     is_distant_rumor: bool = False
     why_now: list[str] = field(default_factory=list)
     missing_confirmations: list[str] = field(default_factory=list)
     risk_flags: list[str] = field(default_factory=list)
     market: dict | None = None
+    live_quote: dict | None = None
+    insider_cluster: dict | None = None
     trade_plan: dict | None = None
     supporting: list[dict] = field(default_factory=list)
 
@@ -242,6 +255,37 @@ def _fetch_window_extractions(
     return store.conn.execute(sql, params).fetchall()
 
 
+def _fetch_window_filing_extractions(
+    store: Store,
+    since_days: int | None,
+) -> list:
+    """Passing LLM extractions of SEC 8-K filings (including Exhibit 99.1) in the window."""
+    cols = {
+        row["name"] for row in store.conn.execute("PRAGMA table_info(extractions)")
+    }
+    extra_select = ""
+    extra_select += ", e.materiality" if "materiality" in cols else ", NULL AS materiality"
+    extra_select += ", e.surprise" if "surprise" in cols else ", NULL AS surprise"
+    extra_select += ", e.time_horizon" if "time_horizon" in cols else ", NULL AS time_horizon"
+
+    sql = (
+        "SELECT e.source_id AS source_id, e.ticker, e.company, e.event_type, e.direction,"
+        " e.confidence, e.quoted_sentence, e.summary, e.extractor,"
+        " f.form, f.items, f.filing_date, f.source_url"
+        f"{extra_select}"
+        " FROM extractions e"
+        " JOIN filings f ON f.id = e.source_id AND e.source_kind = 'filing'"
+        " WHERE e.relevant = 1 AND e.guard_status = 'pass' AND e.ticker IS NOT NULL"
+    )
+    params: list = []
+    if since_days:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
+        sql += " AND f.filing_date >= ?"
+        params.append(cutoff)
+    sql += " ORDER BY f.filing_date DESC, e.id DESC"
+    return store.conn.execute(sql, params).fetchall()
+
+
 def _recent_material_filing_tickers(store: Store, since_days: int | None) -> set[str]:
     sql = (
         "SELECT DISTINCT ticker FROM filings"
@@ -260,11 +304,23 @@ def _build_trade_plan(
     event_type: str,
     archetype: str,
     ctx: TickerContext | None,
+    *,
+    live_quote: LiveQuote | None = None,
+    gap_state: str = "normal",
 ) -> TradePlan:
-    """Rules-based execution checklist derived from ATR and prior session levels."""
-    horizon = "3–5 trading days" if event_type in ("earnings", "guidance", "mna", "regulatory") else "1–3 trading days"
+    """Rules-based execution checklist derived from ATR, prior session levels, and live gap."""
+    horizon = (
+        "5–15 trading days"
+        if event_type in ("insider_cluster", "activist_13d")
+        else ("3–5 trading days" if event_type in ("earnings", "guidance", "mna", "regulatory") else "1–3 trading days")
+    )
 
-    if ctx is None or not ctx.last_close:
+    ref_price = (
+        live_quote.live_price
+        if (live_quote and live_quote.live_price > 0)
+        else (ctx.last_close if ctx else None)
+    )
+    if ref_price is None or ref_price <= 0:
         return TradePlan(
             setup_type=archetype,
             horizon=horizon,
@@ -277,27 +333,44 @@ def _build_trade_plan(
             target_label="N/A",
         )
 
-    close = ctx.last_close
-    atr = ctx.atr_14 if (ctx.atr_14 and ctx.atr_14 > 0) else round(close * 0.02, 2)
-    stop_dist = max(close * 0.015, min(close * 0.08, 1.5 * atr))
-    stop_level = round(close - stop_dist, 2)
-    stop_pct = round(stop_dist / close, 4)
+    atr = (
+        ctx.atr_14
+        if (ctx and ctx.atr_14 and ctx.atr_14 > 0)
+        else round(ref_price * 0.02, 2)
+    )
+    stop_dist = max(ref_price * 0.015, min(ref_price * 0.08, 1.5 * atr))
+    stop_level = round(ref_price - stop_dist, 2)
+    stop_pct = round(stop_dist / ref_price, 4)
 
     target_dist = 2.0 * stop_dist
-    target_level = round(close + target_dist, 2)
-    target_pct = round(target_dist / close, 4)
+    target_level = round(ref_price + target_dist, 2)
+    target_pct = round(target_dist / ref_price, 4)
 
-    ref_high = ctx.last_high if (ctx.last_high and ctx.last_high >= close) else close
-    if ctx.extension_state == "overextended":
+    ref_high = (
+        ctx.last_high
+        if (ctx and ctx.last_high and ctx.last_high >= ref_price)
+        else ref_price
+    )
+    if gap_state == "gap_extended":
         entry_trigger = (
-            f"Do not chase open; wait for pullback/hold near VWAP or prior close (${close:.2f})."
+            f"Extended live gap — do NOT chase open; wait for VWAP test or pullback near ${ref_price:.2f}."
         )
-    elif ctx.trend_state == "uptrend":
+    elif gap_state == "sell_the_news":
+        entry_trigger = (
+            f"Live sell-the-news drop — wait for full reclaim above prior close (${ctx.last_close:.2f}) on volume."
+            if ctx
+            else "Live sell-the-news drop — stand aside until buyers reclaim opening range."
+        )
+    elif ctx and ctx.extension_state == "overextended":
+        entry_trigger = (
+            f"Do not chase open; wait for pullback/hold near VWAP or prior close (${ctx.last_close:.2f})."
+        )
+    elif ctx and ctx.trend_state == "uptrend":
         entry_trigger = (
             f"Enter on hold above prior high (${ref_high:.2f}) or 15m Opening Range High with RVOL >= 1.5x."
         )
     else:
-        sma_ref = f" / 20-SMA (${ctx.sma_20:.2f})" if ctx.sma_20 else ""
+        sma_ref = f" / 20-SMA (${ctx.sma_20:.2f})" if (ctx and ctx.sma_20) else ""
         entry_trigger = (
             f"Enter on confirmed reclaim above prior high (${ref_high:.2f}){sma_ref} with RVOL >= 1.5x."
         )
@@ -323,6 +396,10 @@ def _score_and_classify(
     ctx: TickerContext | None,
     regime: MarketRegime,
     has_sec_filing: bool,
+    *,
+    insider: InsiderClusterSummary | None = None,
+    sec_sigs: list[dict] | None = None,
+    live_quote: LiveQuote | None = None,
 ) -> TickerSetup:
     """Aggregate one ticker's headlines into a single scored setup."""
     # Sort items so primary (non-recap), highest-weight, highest-confidence leads.
@@ -479,6 +556,45 @@ def _score_and_classify(
     else:
         risk_flags.append("Daily price bars unavailable — verify trend and volume before entering")
 
+    has_insider_cluster = bool(insider and insider.is_cluster)
+    sig_list = sec_sigs or []
+    has_activist_13d = any(s.get("signal_kind") == "activist_13d" for s in sig_list)
+    has_dilution_risk = any(s.get("signal_kind") == "dilution_offering" for s in sig_list)
+
+    if has_insider_cluster and insider:
+        score += 12.0
+        why_now.append(
+            f"Form 4 insider cluster buy: {insider.distinct_insiders} insider(s) bought "
+            f"${insider.total_value_usd:,.0f} on open market"
+        )
+    if has_activist_13d:
+        score += 10.0
+        why_now.append("Recent Schedule 13D activist ownership filing")
+    if has_dilution_risk:
+        score -= 22.0
+        missing.append("Recent SEC S-3/424B5 dilution/offering filing blocks long entry")
+        risk_flags.append("DILUTION RISK: Recent SEC S-3 / 424B5 shelf or offering filing")
+
+    gap_state = "normal"
+    live_quote_dict = None
+    if live_quote is not None:
+        gap_state, gap_note = evaluate_gap_guard(
+            live_quote.gap_pct,
+            direction=net_direction,
+            atr_pct=ctx.atr_pct if ctx else None,
+        )
+        live_quote_dict = {**live_quote.as_dict(), "gap_guard": gap_state, "gap_note": gap_note}
+        if gap_state == "breakaway_gap" and gap_note:
+            score += 5.0
+            why_now.append(gap_note)
+        elif gap_state == "gap_extended" and gap_note:
+            score -= 10.0
+            risk_flags.append(gap_note)
+        elif gap_state == "sell_the_news" and gap_note:
+            score -= 18.0
+            missing.append(gap_note)
+            risk_flags.append(gap_note)
+
     if regime.stance == "defensive":
         risk_flags.append("Defensive SPY regime — cut position size and tighten stops")
     elif regime.stance == "selective":
@@ -501,11 +617,17 @@ def _score_and_classify(
         net_direction == "positive"
         and not is_distant_rumor
         and not is_analyst_only
+        and not has_dilution_risk
+        and gap_state != "sell_the_news"
         and best_mat != "low"
         and max_conf >= 0.75
-        and (best_weight >= 0.65 or outlet_count >= 2 or has_sec_filing)
+        and (best_weight >= 0.65 or outlet_count >= 2 or has_sec_filing or has_insider_cluster or has_activist_13d)
         and conviction >= min_actionable
-        and (ctx is None or ctx.trend_state != "downtrend" or (best_mat == "high" and (ctx.rvol or 0) >= 1.3))
+        and (
+            ctx is None
+            or ctx.trend_state != "downtrend"
+            or (best_mat == "high" and ((ctx.rvol or 0) >= 1.3 or has_insider_cluster))
+        )
     ):
         bucket = "actionable_long"
     else:
@@ -516,7 +638,9 @@ def _score_and_classify(
             )
 
     trade_plan = (
-        _build_trade_plan(lead["event_type"], archetype, ctx).as_dict()
+        _build_trade_plan(
+            lead["event_type"], archetype, ctx, live_quote=live_quote, gap_state=gap_state
+        ).as_dict()
         if bucket in ("actionable_long", "watchlist")
         else None
     )
@@ -561,12 +685,17 @@ def _score_and_classify(
         best_source_weight=round(best_weight, 2),
         priority_score=priority_score,
         has_sec_filing=has_sec_filing,
+        has_insider_cluster=has_insider_cluster,
+        has_activist_13d=has_activist_13d,
+        has_dilution_risk=has_dilution_risk,
         is_recap_only=is_recap_only,
         is_distant_rumor=is_distant_rumor,
         why_now=why_now,
         missing_confirmations=missing,
         risk_flags=risk_flags,
         market=ctx.as_dict() if ctx else None,
+        live_quote=live_quote_dict,
+        insider_cluster=insider.as_dict() if insider else None,
         trade_plan=trade_plan,
         supporting=supporting,
     )
@@ -578,17 +707,22 @@ def build_action_board(
     since_days: int | None = 2,
     as_of_date: str | None = None,
     max_actionable: int = MAX_ACTIONABLE_LONGS,
+    live_quotes: dict[str, LiveQuote] | None = None,
+    fetch_quotes: bool = False,
 ) -> dict:
     """Build the complete daily Action Board from the SQLite store.
 
-    Returns a JSON-safe dictionary containing `regime`, `counts`, and the four
-    deduplicated ticker buckets: `actionable_long`, `watchlist`, `avoid`, and
-    `filtered_noise`.
+    Combines news extractions, SEC 8-K LLM extractions, Form 4 open-market
+    insider clusters, Schedule 13D activist stakes, S-3/424B5 dilution alerts,
+    OHLCV market structure, and optional live pre-market/intraday quotes.
     """
     tiers = load_tiers(load_settings().root / "config" / "source_tiers.txt")
     regime = compute_market_regime(store, as_of_date=as_of_date)
     filing_tickers = _recent_material_filing_tickers(store, since_days=since_days)
+    insider_clusters = summarize_insider_clusters(store, lookback_days=14, as_of_date=as_of_date)
+    sec_sigs = recent_sec_signals(store, lookback_days=14, as_of_date=as_of_date)
     rows = _fetch_window_extractions(store, since_days=since_days)
+    filing_ext_rows = _fetch_window_filing_extractions(store, since_days=since_days)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     companies: dict[str, str] = {}
@@ -641,6 +775,104 @@ def build_action_board(
             }
         )
 
+    # Fold in LLM-extracted SEC 8-K filings (including Exhibit 99.1 earnings/guidance).
+    for row in filing_ext_rows:
+        ticker = row["ticker"]
+        if not ticker:
+            continue
+        filing_tickers.add(ticker)
+        if row["company"] and ticker not in companies:
+            companies[ticker] = row["company"]
+        event_type = (row["event_type"] or "other").lower()
+        direction = (row["direction"] or "unclear").lower()
+        confidence = float(row["confidence"] or 0.85)
+        summary = row["summary"] or f"SEC {row['form']} filing ({row['items'] or event_type})"
+        headline = f"SEC {row['form']} ({row['items'] or event_type}): {summary}"
+        materiality = infer_materiality(event_type, headline, summary, explicit=row["materiality"])
+        feat = EventFeatures(
+            event_type=event_type,
+            direction=direction,
+            confidence=confidence,
+            severity=severity_for(event_type),
+            source_weight=0.95,
+            outlets=1,
+        )
+        grouped[ticker].append(
+            {
+                "published_at": row["filing_date"],
+                "headline": headline,
+                "summary": summary,
+                "publisher": "SEC EDGAR 8-K",
+                "url": row["source_url"],
+                "event_type": event_type,
+                "direction": direction,
+                "confidence": confidence,
+                "source_weight": 0.95,
+                "priority": feat.priority,
+                "is_recap": False,
+                "is_distant_rumor": False,
+                "is_analyst_chatter": False,
+                "materiality": materiality,
+            }
+        )
+
+    # Surface standalone Form 4 insider clusters & 13D activist stakes even on zero-news days.
+    for ticker, cluster in insider_clusters.items():
+        if not cluster.is_cluster:
+            continue
+        if ticker not in grouped:
+            summary = (
+                f"{cluster.distinct_insiders} insider(s) ({', '.join(cluster.titles[:2])}) "
+                f"purchased ${cluster.total_value_usd:,.0f} on the open market (Form 4)."
+            )
+            grouped[ticker].append(
+                {
+                    "published_at": cluster.latest_date,
+                    "headline": f"SEC Form 4 cluster purchase: ${cluster.total_value_usd:,.0f}",
+                    "summary": summary,
+                    "publisher": "SEC EDGAR Form 4",
+                    "url": cluster.source_url,
+                    "event_type": "insider_cluster",
+                    "direction": "positive",
+                    "confidence": 0.95,
+                    "source_weight": 0.95,
+                    "priority": 2.85,
+                    "is_recap": False,
+                    "is_distant_rumor": False,
+                    "is_analyst_chatter": False,
+                    "materiality": "high",
+                }
+            )
+
+    for ticker, sigs in sec_sigs.items():
+        activists = [s for s in sigs if s.get("signal_kind") == "activist_13d"]
+        if activists and ticker not in grouped:
+            top = activists[0]
+            grouped[ticker].append(
+                {
+                    "published_at": top["filing_date"],
+                    "headline": f"SEC {top['form']} activist stake disclosure",
+                    "summary": top["summary"],
+                    "publisher": "SEC EDGAR 13D",
+                    "url": top["source_url"],
+                    "event_type": "activist_13d",
+                    "direction": "positive",
+                    "confidence": 0.90,
+                    "source_weight": 0.95,
+                    "priority": 2.70,
+                    "is_recap": False,
+                    "is_distant_rumor": False,
+                    "is_analyst_chatter": False,
+                    "materiality": "high",
+                }
+            )
+
+    quotes_map: dict[str, LiveQuote] = dict(live_quotes or {})
+    if fetch_quotes and grouped:
+        missing_tickers = [t for t in grouped if t not in quotes_map]
+        if missing_tickers:
+            quotes_map.update(fetch_live_quotes(missing_tickers))
+
     setups: list[TickerSetup] = []
     for ticker, items in grouped.items():
         ctx = ticker_context_from_store(
@@ -653,6 +885,9 @@ def build_action_board(
             ctx=ctx,
             regime=regime,
             has_sec_filing=(ticker in filing_tickers),
+            insider=insider_clusters.get(ticker),
+            sec_sigs=sec_sigs.get(ticker),
+            live_quote=quotes_map.get(ticker),
         )
         setups.append(setup)
 
@@ -679,18 +914,38 @@ def build_action_board(
         key=lambda s: (s.ticker,),
     )
 
+    sec_summary = {
+        "insider_clusters": [c.as_dict() for c in insider_clusters.values() if c.is_cluster],
+        "activist_13d": [
+            {"ticker": t, **s}
+            for t, sigs in sec_sigs.items()
+            for s in sigs
+            if s.get("signal_kind") == "activist_13d"
+        ],
+        "dilution_alerts": [
+            {"ticker": t, **s}
+            for t, sigs in sec_sigs.items()
+            for s in sigs
+            if s.get("signal_kind") == "dilution_offering"
+        ],
+    }
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "since_days": since_days,
         "regime": regime.as_dict(),
         "counts": {
-            "raw_headlines": len(rows),
+            "raw_headlines": len(rows) + len(filing_ext_rows),
             "unique_tickers": len(setups),
             "actionable_long": len(actionable),
             "watchlist": len(watchlist),
             "avoid": len(avoid),
             "filtered_noise": len(filtered),
+            "insider_clusters": len(sec_summary["insider_clusters"]),
+            "activist_13d": len(sec_summary["activist_13d"]),
+            "dilution_alerts": len(sec_summary["dilution_alerts"]),
         },
+        "sec_signals": sec_summary,
         "actionable_long": [s.as_dict() for s in actionable],
         "watchlist": [s.as_dict() for s in watchlist],
         "avoid": [s.as_dict() for s in avoid],
