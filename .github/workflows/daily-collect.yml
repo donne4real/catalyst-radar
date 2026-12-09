@@ -68,6 +68,12 @@ jobs:
           python -m catalyst_radar sec-signals import
           python -m catalyst_radar paper import
 
+      - name: Market-wide SEC firehose & primary press-release wires
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: python -m catalyst_radar discover --since-days 2 --max-pages 2 --max-form4 50
+        continue-on-error: true
+
       - name: Collect
         env:
           # Overrides the contact address in config/settings.yaml when the
@@ -81,21 +87,25 @@ jobs:
         run: python -m catalyst_radar sec-signals collect --since-days 14
         continue-on-error: true
 
-      - name: Extract the new headlines and recent 8-K filings (including Exhibit 99.1)
+      - name: Extract the new headlines (with pre-LLM triage + market-wide tickers) and recent 8-K filings
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: |
-          python -m catalyst_radar extract --channel news --extractor gemini --workers 6
-          python -m catalyst_radar extract --channel filing --extractor gemini --since-days 3 --limit 25 --workers 2
+          python -m catalyst_radar extract --channel news --extractor gemini --triage --market-wide --limit 400 --workers 6
+          python -m catalyst_radar extract --channel filing --extractor gemini --since-days 2 --limit 25 --workers 2
         # Collecting is the irreplaceable half — a headline not collected
         # today is gone. Extraction is not: a headline with no extraction row
         # is simply picked up again tomorrow. So a failed model call must not
         # cost the day's headlines.
         continue-on-error: true
 
-      - name: Fetch the recent prices
+      - name: Fetch the recent prices (core universe + active market-wide catalysts)
         run: python -m catalyst_radar prices fetch --all --auto
+
+      - name: Fetch on-demand OHLCV prices for market-wide discovered catalyst tickers
+        run: python -m catalyst_radar prices fetch --active --since-days 3 --recent --days 120
+        continue-on-error: true
 
       - name: Measure what the flagged stocks did
         run: python -m catalyst_radar prices join --channel news --horizons 1,5
@@ -103,11 +113,23 @@ jobs:
       - name: Render the daily digest (with live pre-market/intraday quotes)
         run: python -m catalyst_radar report --since-days 2 --live-quotes --out digest.md
 
-      - name: Publish the dashboard's data
+      - name: Publish the dashboard's data (live quotes + Stage-2 Deep Catalyst Brief)
         # The events and the counts the dashboard shows. The measurement is a
         # separate file, written by the weekly job — a failed weekly run must
         # not take the day's events down with it.
-        run: python -m catalyst_radar publish --live-quotes --out site/data
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m catalyst_radar publish --live-quotes --deep-brief --max-actionable 8 --out site/data
+
+      - name: Send optional morning mobile push alert (silent if unconfigured or no setups)
+        env:
+          CATALYST_NOTIFY_URL: ${{ secrets.CATALYST_NOTIFY_URL }}
+          CATALYST_NTFY_URL: ${{ secrets.CATALYST_NTFY_URL }}
+          CATALYST_DISCORD_WEBHOOK: ${{ secrets.CATALYST_DISCORD_WEBHOOK }}
+          CATALYST_TELEGRAM_BOT_TOKEN: ${{ secrets.CATALYST_TELEGRAM_BOT_TOKEN }}
+          CATALYST_TELEGRAM_CHAT_ID: ${{ secrets.CATALYST_TELEGRAM_CHAT_ID }}
+        run: python -m catalyst_radar notify --board site/data/board.json
+        continue-on-error: true
 
       - name: Export the corpus and the records
         run: |

@@ -93,6 +93,21 @@ def build_parser() -> argparse.ArgumentParser:
     discover.add_argument("--json", action="store_true",
                           help="Print discovery stats as JSON.")
 
+    notify_cmd = sub.add_parser(
+        "notify",
+        help="Send morning mobile push alert (ntfy.sh / Telegram / Discord) when actionable setups or holdings risks appear.",
+    )
+    notify_cmd.add_argument("--board", type=Path, default=Path("site/data/board.json"),
+                            help="Path to published board.json (default: site/data/board.json).")
+    notify_cmd.add_argument("--site-url", default="https://radar.leyesapps.com",
+                            help="Dashboard URL linked in the push notification.")
+    notify_cmd.add_argument("--force", action="store_true",
+                            help="Send even on quiet mornings with 0 actionable setups.")
+    notify_cmd.add_argument("--dry-run", action="store_true",
+                            help="Print formatted notification without sending.")
+    notify_cmd.add_argument("--json", action="store_true",
+                            help="Print notification result as JSON.")
+
     sec_sig = sub.add_parser(
         "sec-signals",
         help="SEC Form 4 insider buys, Schedule 13D activists, and S-3/424B5 dilution alerts.",
@@ -471,6 +486,27 @@ def main(argv: list[str] | None = None) -> int:
                 f"{sf.get('dilution_alerts_inserted', 0)} dilution alerts, "
                 f"{wr.get('inserted', 0)} wire releases ({sf.get('discovered_count', 0)} SEC tickers)"
             )
+        return 0
+
+    if args.command == "notify":
+        from .notify import format_board_alert, send_board_notifications
+
+        board_path = args.board if args.board.is_absolute() else settings.root / args.board
+        if not board_path.exists():
+            print(f"board file not found: {board_path}", file=sys.stderr)
+            return 1
+        board_data = json.loads(board_path.read_text(encoding="utf-8"))
+        if args.dry_run:
+            title, body = format_board_alert(board_data, site_url=args.site_url)
+            print(f"=== {title} ===\n{body}")
+            return 0
+        res = send_board_notifications(
+            board_data, site_url=args.site_url, force=args.force
+        )
+        if args.json:
+            print(json.dumps(res.as_dict(), indent=2))
+        else:
+            print(f"Notify: sent={res.sent} reason={res.reason} channels={res.channels}")
         return 0
 
     if args.command == "sec-signals":

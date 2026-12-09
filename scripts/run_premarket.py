@@ -43,22 +43,25 @@ def main(argv: list[str] | None = None) -> int:
         env["CATALYST_UNIVERSE_FILE"] = args.universe
 
     py = sys.executable
+    _run([py, "-m", "catalyst_radar", "discover", "--since-days", str(args.since_days), "--max-pages", "2", "--max-form4", "50"], env, allow_fail=True)
     _run([py, "-m", "catalyst_radar", "collect", "--no-history", "--skip-gdelt"], env)
 
     if not args.quick:
         _run([py, "-m", "catalyst_radar", "sec-signals", "collect", "--since-days", "14"], env, allow_fail=True)
 
     if not args.skip_extract:
-        _run([py, "-m", "catalyst_radar", "extract", "--channel", "news", "--extractor", "gemini", "--workers", "6"], env, allow_fail=True)
-        _run([py, "-m", "catalyst_radar", "extract", "--channel", "filing", "--extractor", "gemini", "--since-days", "3", "--limit", "25", "--workers", "2"], env, allow_fail=True)
+        _run([py, "-m", "catalyst_radar", "extract", "--channel", "news", "--extractor", "gemini", "--triage", "--market-wide", "--limit", "400", "--workers", "6"], env, allow_fail=True)
+        _run([py, "-m", "catalyst_radar", "extract", "--channel", "filing", "--extractor", "gemini", "--since-days", "2", "--limit", "25", "--workers", "2"], env, allow_fail=True)
 
     if not args.quick:
         _run([py, "-m", "catalyst_radar", "prices", "fetch", "--all", "--auto"], env, allow_fail=True)
+        _run([py, "-m", "catalyst_radar", "prices", "fetch", "--active", "--since-days", "3", "--recent", "--days", "120"], env, allow_fail=True)
         _run([py, "-m", "catalyst_radar", "prices", "join", "--channel", "news", "--horizons", "1,5"], env, allow_fail=True)
 
     _run([py, "-m", "catalyst_radar", "report", "--since-days", str(args.since_days), "--live-quotes", "--out", "digest.md"], env)
-    _run([py, "-m", "catalyst_radar", "publish", "--since-days", str(args.since_days), "--live-quotes", "--out", "site/data"], env)
-    _run([py, "-m", "catalyst_radar", "board", "--since-days", str(args.since_days), "--live-quotes"], env)
+    _run([py, "-m", "catalyst_radar", "publish", "--since-days", str(args.since_days), "--live-quotes", "--deep-brief", "--max-actionable", "8", "--out", "site/data"], env)
+    _run([py, "-m", "catalyst_radar", "notify", "--board", "site/data/board.json"], env, allow_fail=True)
+    _run([py, "-m", "catalyst_radar", "board", "--since-days", str(args.since_days), "--live-quotes", "--max-actionable", "8"], env)
     return 0
 
 
