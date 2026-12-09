@@ -361,3 +361,76 @@ def test_my_watchlist_loader_and_cap_tier_index(tmp_path):
     assert cap_tier_for("PLTR", idx) == "large"
     assert cap_tier_for("BIOX", idx, market_cap_usd=400_000_000) == "small"
     assert cap_tier_for("BIOX", idx) == "discovery"
+
+
+def test_wire_ticker_candidate_injection_and_wire_first_ordering(tmp_path):
+    settings = load_settings()
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    earlier_iso = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat(timespec="seconds")
+
+    class _CapturePromptExtractor:
+        name = "stub:wire_inject"
+
+        def __init__(self):
+            self.prompts: list[str] = []
+
+        def extract(self, prompt: str, system: str = "") -> ProviderResult:
+            self.prompts.append(prompt)
+            return ProviderResult(
+                ok=True,
+                text=json.dumps(
+                    {
+                        "relevant": True,
+                        "ticker": "BIOX",
+                        "company": "BioX Therapeutics",
+                        "event_type": "regulatory",
+                        "direction": "positive",
+                        "confidence": 0.95,
+                        "quoted_sentence": "[BIOX] BioX Receives FDA Approval",
+                        "summary": "BioX received FDA approval.",
+                    }
+                ),
+            )
+
+    with Store(tmp_path / "wire_inj.sqlite") as store:
+        run_id = store.start_run()
+        # Newer regular Google News headline vs slightly older primary wire release
+        store.insert_article(
+            Article(
+                title="Apple opens retail store in Europe",
+                url="https://example.com/gn1",
+                domain="Reuters",
+                source="google_news",
+                published_at=now_iso,
+                collection="daily",
+            ),
+            run_id,
+        )
+        store.insert_article(
+            Article(
+                title="[BIOX] BioX Receives FDA Approval",
+                url="https://example.com/wire1",
+                domain="GlobeNewswire",
+                source="globenewswire_clinical",
+                published_at=earlier_iso,
+                collection="wire",
+            ),
+            run_id,
+        )
+        store.conn.commit()
+
+        stub = _CapturePromptExtractor()
+        stats = extract_news(
+            settings,
+            store,
+            stub,
+            limit=1,
+            max_workers=1,
+            extra_tickers={"BIOX"},
+            ticker_titles={"BIOX": "BioX Therapeutics"},
+        )
+        assert stats.usable == 1
+        assert len(stub.prompts) == 1
+        # Wire headline was processed FIRST despite earlier timestamp, and BIOX was injected as candidate!
+        assert "[BIOX]" in stub.prompts[0]
+        assert "BIOX" in stub.prompts[0] and "BioX Therapeutics" in stub.prompts[0]

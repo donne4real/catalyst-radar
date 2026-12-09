@@ -821,6 +821,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
         extra_tickers: set[str] | None = None
+        ticker_titles: dict[str, str] | None = None
         if args.market_wide:
             from .entities import fetch_ticker_map
 
@@ -830,6 +831,7 @@ def main(argv: list[str] | None = None) -> int:
                 user_agent=settings.user_agent,
             )
             extra_tickers = set(tmap.tickers)
+            ticker_titles = {sym: (tmap.title_for(sym) or sym) for sym in tmap.tickers}
 
         results: dict = {}
         with Store(settings.db_path()) as store:
@@ -843,6 +845,7 @@ def main(argv: list[str] | None = None) -> int:
                     keep_raw=args.keep_raw, max_workers=args.workers,
                     pre_triage=args.triage,
                     extra_tickers=extra_tickers,
+                    ticker_titles=ticker_titles,
                 ).as_dict()
             if args.channel in ("filing", "both"):
                 results["filing"] = extract_filings(
@@ -850,6 +853,8 @@ def main(argv: list[str] | None = None) -> int:
                     limit=args.limit, since_days=args.since_days or 7,
                     run_id=run_id, keep_raw=args.keep_raw,
                     max_workers=max(1, args.workers // 2),
+                    extra_tickers=extra_tickers,
+                    ticker_titles=ticker_titles,
                 ).as_dict()
             store.finish_run(
                 run_id, articles_new=0, articles_dupes=0, filings_new=0,

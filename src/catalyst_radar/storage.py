@@ -613,7 +613,10 @@ class Store:
             sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
             params.append(cutoff)
 
-        order = " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
+        order = (
+            " ORDER BY CASE WHEN a.collection = 'wire' THEN 0 ELSE 1 END,"
+            " COALESCE(a.published_at, a.first_seen_at) DESC, a.id DESC"
+        )
 
         if article_keys:
             rows: list[sqlite3.Row] = []

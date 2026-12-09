@@ -11,17 +11,21 @@ one of the numbers the ablation reports.
 """
 from __future__ import annotations
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import requests
 
-from ..candidates import load_aliases, match_candidates
-from ..config import Settings, load_combined_universe
+from ..candidates import Candidate, load_aliases, match_candidates
+from ..config import Settings, load_combined_universe, load_universe
 from ..filing_text import fetch_filing_text
+from ..ingest.wires import extract_exchange_tickers
 from ..sources import load_tiers
 from ..storage import ExtractionRecord, Store
 from ..triage import should_skip_before_llm
+
+_BRACKET_TICKER_RE = re.compile(r"\[([A-Z]{1,5}(?:[.-][A-Z])?)\]")
 from .guards import apply_guards, quote_is_whole_source
 from .prompts import FILING_SYSTEM, NEWS_SYSTEM, build_filing_prompt, build_news_prompt
 from .providers.base import ProviderResult
@@ -108,15 +112,28 @@ def extract_news(
     keep_raw: bool = False,
     pre_triage: bool = False,
     extra_tickers: set[str] | None = None,
+    ticker_titles: dict[str, str] | None = None,
 ) -> ExtractStats:
     """Run an extractor over the collected headlines."""
     universe = load_combined_universe(settings, include_my_watchlist=True)
+    # In market-wide mode, also match S&P 500 + S&P 400 MidCap company names
+    # (from config/universe-sp900.txt if present) so MidCap headlines propose candidates.
+    if extra_tickers:
+        sp900_path = settings.root / "config" / "universe-sp900.txt"
+        if sp900_path.exists():
+            seen_u = {e.ticker.upper() for e in universe}
+            for entry in load_universe(sp900_path):
+                if entry.ticker.upper() not in seen_u:
+                    seen_u.add(entry.ticker.upper())
+                    universe.append(entry)
     aliases = load_aliases(settings.root / "config" / "aliases.txt")
     tiers = load_tiers(settings.root / "config" / "source_tiers.txt") if pre_triage else None
-    watchlist = [entry.ticker for entry in universe]
+    watchlist_set: set[str] = {entry.ticker.upper() for entry in universe}
     if extra_tickers:
-        seen_wl = set(watchlist)
-        watchlist.extend(sorted(t for t in extra_tickers if t not in seen_wl))
+        watchlist_set.update(t.upper() for t in extra_tickers)
+    titles_map = {k.upper(): v for k, v in (ticker_titles or {}).items()}
+    for entry in universe:
+        titles_map.setdefault(entry.ticker.upper(), entry.name)
     stats = ExtractStats(extractor=extractor.name, channel="news")
 
     rows = store.pending_articles(
@@ -163,9 +180,26 @@ def extract_news(
         if not rows:
             return stats
 
+    def _wire_candidates(headline: str) -> list[Candidate]:
+        if not extra_tickers:
+            return []
+        found: list[Candidate] = []
+        seen_c: set[str] = set()
+        for sym in _BRACKET_TICKER_RE.findall(headline) + extract_exchange_tickers(headline):
+            up = sym.upper()
+            if up in watchlist_set and up not in seen_c:
+                seen_c.add(up)
+                found.append(Candidate(ticker=up, name=titles_map.get(up, up), matched_on=up))
+        return found
+
     def work(row):
         headline = row["title"]
         candidates = match_candidates(headline, universe, aliases)
+        existing_syms = {c.ticker.upper() for c in candidates}
+        for wc in _wire_candidates(headline):
+            if wc.ticker.upper() not in existing_syms:
+                existing_syms.add(wc.ticker.upper())
+                candidates.insert(0, wc)
         prompt = build_news_prompt(headline, candidates)
         try:
             result = extractor.extract(prompt, system=NEWS_SYSTEM)
@@ -223,7 +257,7 @@ def extract_news(
                     pending = 0
                 continue
 
-            outcome = apply_guards(extraction, row["title"], watchlist)
+            outcome = apply_guards(extraction, row["title"], watchlist_set)
             company = extraction.company or next(
                 (c.name for c in candidates if c.ticker == extraction.ticker), None
             )
@@ -291,12 +325,20 @@ def extract_filings(
     session: requests.Session | None = None,
     max_workers: int = 2,
     keep_raw: bool = False,
+    extra_tickers: set[str] | None = None,
+    ticker_titles: dict[str, str] | None = None,
 ) -> ExtractStats:
     """Run an extractor over recent 8-K filings."""
     universe = {
-        entry.ticker: entry.name for entry in load_universe(settings.universe_path())
+        entry.ticker.upper(): entry.name
+        for entry in load_combined_universe(settings, include_my_watchlist=True)
     }
-    watchlist = list(universe)
+    if ticker_titles:
+        for sym, title in ticker_titles.items():
+            universe.setdefault(sym.upper(), title)
+    watchlist: set[str] = set(universe)
+    if extra_tickers:
+        watchlist.update(t.upper() for t in extra_tickers)
     stats = ExtractStats(extractor=extractor.name, channel="filing")
     session = session or requests.Session()
 

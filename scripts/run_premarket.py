@@ -43,15 +43,18 @@ def main(argv: list[str] | None = None) -> int:
         env["CATALYST_UNIVERSE_FILE"] = args.universe
 
     py = sys.executable
-    _run([py, "-m", "catalyst_radar", "discover", "--since-days", str(args.since_days), "--max-pages", "2", "--max-form4", "50"], env, allow_fail=True)
+    _run([py, "-m", "catalyst_radar", "discover", "--since-days", str(args.since_days), "--max-pages", "3", "--max-form4", "100"], env, allow_fail=True)
     _run([py, "-m", "catalyst_radar", "collect", "--no-history", "--skip-gdelt"], env)
+    if not args.universe:
+        mid_env = dict(env, CATALYST_UNIVERSE_FILE="config/universe-sp400.txt")
+        _run([py, "-m", "catalyst_radar", "collect", "--no-history", "--skip-edgar", "--skip-gdelt"], mid_env, allow_fail=True)
 
     if not args.quick:
         _run([py, "-m", "catalyst_radar", "sec-signals", "collect", "--since-days", "14"], env, allow_fail=True)
 
     if not args.skip_extract:
-        _run([py, "-m", "catalyst_radar", "extract", "--channel", "news", "--extractor", "gemini", "--triage", "--market-wide", "--limit", "400", "--workers", "6"], env, allow_fail=True)
-        _run([py, "-m", "catalyst_radar", "extract", "--channel", "filing", "--extractor", "gemini", "--since-days", "2", "--limit", "25", "--workers", "2"], env, allow_fail=True)
+        _run([py, "-m", "catalyst_radar", "extract", "--channel", "news", "--extractor", "gemini", "--triage", "--market-wide", "--limit", "500", "--workers", "8"], env, allow_fail=True)
+        _run([py, "-m", "catalyst_radar", "extract", "--channel", "filing", "--extractor", "gemini", "--market-wide", "--since-days", "2", "--limit", "30", "--workers", "2"], env, allow_fail=True)
 
     if not args.quick:
         _run([py, "-m", "catalyst_radar", "prices", "fetch", "--all", "--auto"], env, allow_fail=True)

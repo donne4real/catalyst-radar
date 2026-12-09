@@ -329,11 +329,13 @@ def collect_market_wide_sec(
         stats.errors += 1
 
     # 4. Form 4 open-market purchases (`transactionCode == 'P'`)
+    # Note: SEC EFTS strips XML tags from full-text indexing, so we fetch recent
+    # Form 4 filings without XML-tag queries and filter `transactionCode == 'P'`
+    # directly inside `parse_form4_xml` (with issuer-CIK validation).
     try:
         pages_f4 = _efts_query(
             sess, limiter, settings.user_agent,
             forms="4",
-            query='"<transactionCode>P</transactionCode>"',
             start_date=start_date,
             end_date=end_date,
             max_pages=max_pages,

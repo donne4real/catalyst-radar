@@ -71,15 +71,22 @@ jobs:
       - name: Market-wide SEC firehose & primary press-release wires
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
-        run: python -m catalyst_radar discover --since-days 2 --max-pages 2 --max-form4 50
+        run: python -m catalyst_radar discover --since-days 2 --max-pages 3 --max-form4 100
         continue-on-error: true
 
-      - name: Collect
+      - name: Collect S&P 100 core news and 8-Ks
         env:
           # Overrides the contact address in config/settings.yaml when the
           # repository variable is set. The SEC wants a real contact.
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: python -m catalyst_radar collect --no-history --skip-gdelt
+
+      - name: Collect S&P 400 MidCap news (SEC filings covered by market-wide firehose)
+        env:
+          CATALYST_UNIVERSE_FILE: config/universe-sp400.txt
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: python -m catalyst_radar collect --no-history --skip-edgar --skip-gdelt
+        continue-on-error: true
 
       - name: Collect SEC Form 4 insider buys, 13D activists, and dilution alerts
         env:
@@ -87,13 +94,13 @@ jobs:
         run: python -m catalyst_radar sec-signals collect --since-days 14
         continue-on-error: true
 
-      - name: Extract the new headlines (with pre-LLM triage + market-wide tickers) and recent 8-K filings
+      - name: Extract the new headlines (wire-first, pre-LLM triage + market-wide) and recent 8-K filings
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: |
-          python -m catalyst_radar extract --channel news --extractor gemini --triage --market-wide --limit 400 --workers 6
-          python -m catalyst_radar extract --channel filing --extractor gemini --since-days 2 --limit 25 --workers 2
+          python -m catalyst_radar extract --channel news --extractor gemini --triage --market-wide --limit 500 --workers 8
+          python -m catalyst_radar extract --channel filing --extractor gemini --market-wide --since-days 2 --limit 30 --workers 2
         # Collecting is the irreplaceable half — a headline not collected
         # today is gone. Extraction is not: a headline with no extraction row
         # is simply picked up again tomorrow. So a failed model call must not
