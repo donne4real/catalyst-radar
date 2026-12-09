@@ -35,6 +35,7 @@ globe newswire	0.9
 tmx newsfile	0.9
 newswire	0.9
 sec	0.9
+fda	0.9
 
 # Company newsrooms carry the company s own announcement, which is a press
 # release by another name.

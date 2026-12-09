@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 
 from catalyst_radar.config import load_settings
@@ -28,7 +30,7 @@ def seed(store, title, ticker, relevant, summary, status="pass"):
             url="https://news.google.com/rss/articles/x",
             domain="Example Wire",
             source="google_news",
-            published_at="2026-12-06T14:00:00+00:00",
+            published_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         ),
         run_id,
     )

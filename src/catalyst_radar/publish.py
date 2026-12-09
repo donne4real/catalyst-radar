@@ -26,11 +26,13 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .brief import enrich_board_with_briefs
 from .eval.ablation import load_labels, precision_recall
 from .jsonio import write_json
+from .market import LiquidityFloor
 from .paper import mark_paper_trades, paper_ledger_payload, record_board_trades
 from .report import report_events, report_follow_through
-from .setups import build_action_board
+from .setups import MAX_ACTIONABLE_LONGS, build_action_board
 from .storage import Store
 
 EVENTS_FILE = "events.json"
@@ -195,6 +197,11 @@ def publish(
     labels_path: Path | str | None = None,
     channel: str = "news",
     fetch_quotes: bool = False,
+    max_actionable: int = MAX_ACTIONABLE_LONGS,
+    deep_brief: bool = False,
+    brief_model: str | None = None,
+    cache_dir: Path | str | None = None,
+    liquidity_floor: LiquidityFloor | None = None,
 ) -> dict:
     """Write the dashboard's data files.
 
@@ -219,7 +226,19 @@ def publish(
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     events = report_events(store, limit=limit, since_days=since_days, horizon=horizon)
-    action_board = build_action_board(store, since_days=since_days, fetch_quotes=fetch_quotes)
+    action_board = build_action_board(
+        store,
+        since_days=since_days,
+        max_actionable=max_actionable,
+        fetch_quotes=fetch_quotes,
+        liquidity_floor=liquidity_floor,
+    )
+    if deep_brief:
+        enrich_board_with_briefs(
+            action_board,
+            model=brief_model,
+            cache_dir=Path(cache_dir) if cache_dir else None,
+        )
     # The follow-through: the flagged events the market has already answered.
     # The window the cards above cover is a day or two old, so nothing in it
     # can be scored yet — without this the page shows a list of events and no

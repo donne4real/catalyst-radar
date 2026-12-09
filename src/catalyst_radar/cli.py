@@ -63,8 +63,35 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Maximum actionable long setups to surface.")
     board.add_argument("--live-quotes", action="store_true",
                        help="Fetch live pre-market/intraday quotes for shortlisted tickers.")
+    board.add_argument("--deep-brief", action="store_true",
+                       help="Run Stage-2 Gemini Deep Catalyst Brief on shortlisted setups only.")
+    board.add_argument("--brief-model", default=None,
+                       help="Model for Stage-2 Deep Catalyst Brief (default: gemini-3.8-flash).")
+    board.add_argument("--min-price", type=float, default=3.0,
+                       help="Minimum share price floor (default: $3.00).")
+    board.add_argument("--min-dollar-vol", type=float, default=2_000_000.0,
+                       help="Minimum 20d avg dollar volume floor (default: $2M).")
+    board.add_argument("--min-market-cap", type=float, default=150_000_000.0,
+                       help="Minimum market cap floor when known (default: $150M).")
     board.add_argument("--json", action="store_true",
                        help="Print the Action Board as JSON.")
+
+    discover = sub.add_parser(
+        "discover",
+        help="Market-wide event-first discovery (SEC EFTS 8-K/Form 4/13D/dilution firehose + primary wire RSS).",
+    )
+    discover.add_argument("--since-days", type=int, default=2,
+                          help="Lookback window in days for the SEC firehose (default: 2).")
+    discover.add_argument("--max-pages", type=int, default=3,
+                          help="Max EFTS pages (100 hits/page) per SEC stream (default: 3).")
+    discover.add_argument("--max-form4", type=int, default=80,
+                          help="Max Form 4 XML documents to parse per run (default: 80).")
+    discover.add_argument("--skip-sec", action="store_true",
+                          help="Skip the SEC EDGAR market-wide firehose.")
+    discover.add_argument("--skip-wires", action="store_true",
+                          help="Skip primary press-release RSS wires (GlobeNewswire + FDA).")
+    discover.add_argument("--json", action="store_true",
+                          help="Print discovery stats as JSON.")
 
     sec_sig = sub.add_parser(
         "sec-signals",
@@ -123,6 +150,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Keep the model's raw reply alongside the row.")
     extract.add_argument("--workers", type=int, default=4,
                          help="How many headlines to read at once.")
+    extract.add_argument("--triage", action="store_true",
+                         help="Run deterministic upstream pre-LLM triage (skip SEO churn/recaps/listicles).")
+    extract.add_argument("--market-wide", action="store_true",
+                         help="Accept any valid US exchange ticker from SEC company_tickers.json.")
     extract.add_argument("--json", action="store_true", help="Print the result as JSON.")
 
     sample = sub.add_parser(
@@ -205,6 +236,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="A ticker to fetch. Repeatable.")
     fetch.add_argument("--all", action="store_true",
                        help="Every watchlist ticker, plus the benchmarks.")
+    fetch.add_argument("--active", action="store_true",
+                       help="On-demand fetch ONLY for active catalyst tickers + SPY + config/my_watchlist.txt.")
+    fetch.add_argument("--since-days", type=int, default=3,
+                       help="Lookback window for --active catalyst tickers (default: 3).")
     fetch.add_argument("--limit", type=int, default=None,
                        help="Only fetch the first N tickers.")
     fetch.add_argument("--recent", action="store_true",
@@ -281,6 +316,12 @@ def build_parser() -> argparse.ArgumentParser:
                               "against. No labels, no extraction-quality file.")
     publish.add_argument("--live-quotes", action="store_true",
                          help="Fetch live pre-market/intraday quotes for Action Board tickers.")
+    publish.add_argument("--max-actionable", type=int, default=5,
+                         help="Maximum actionable long setups to surface (default: 5; use 8 for market-wide).")
+    publish.add_argument("--deep-brief", action="store_true",
+                         help="Run Stage-2 Gemini Deep Catalyst Brief on shortlisted setups only.")
+    publish.add_argument("--brief-model", default=None,
+                         help="Model for Stage-2 Deep Catalyst Brief (default: gemini-3.8-flash).")
 
     evaluate.add_argument("--horizon", default="1",
                           help="Trading-day horizons to measure over, e.g. 1 or 1,5.")
@@ -345,21 +386,91 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "board":
+        from .brief import enrich_board_with_briefs
+        from .market import LiquidityFloor
         from .report import _render_action_board
         from .setups import build_action_board
 
         since = args.since_days or None
+        floor = LiquidityFloor(
+            min_price=args.min_price,
+            min_avg_dollar_vol=args.min_dollar_vol,
+            min_market_cap=args.min_market_cap,
+        )
         with Store(settings.db_path()) as store:
             payload = build_action_board(
                 store,
                 since_days=since,
                 max_actionable=args.max_actionable,
                 fetch_quotes=args.live_quotes,
+                liquidity_floor=floor,
             )
+            if args.deep_brief:
+                enrich_board_with_briefs(
+                    payload,
+                    model=args.brief_model,
+                    cache_dir=settings.cache_dir(),
+                )
         if args.json:
             print(dump_json(payload), end="")
         else:
             print("\n".join(_render_action_board(payload)))
+        return 0
+
+    if args.command == "discover":
+        import requests
+        from .entities import fetch_ticker_map
+        from .ingest.sec_firehose import collect_market_wide_sec
+        from .ingest.wires import collect_wire_feeds
+
+        session = requests.Session()
+        ticker_map = fetch_ticker_map(
+            url=settings.sec["ticker_map_url"],
+            cache_dir=settings.cache_dir(),
+            user_agent=settings.user_agent,
+            session=session,
+        )
+        out: dict = {}
+        with Store(settings.db_path()) as store:
+            run_id = store.start_run()
+            if not args.skip_sec:
+                out["sec_firehose"] = collect_market_wide_sec(
+                    settings,
+                    store,
+                    since_days=args.since_days,
+                    max_pages=args.max_pages,
+                    max_form4_xml=args.max_form4,
+                    ticker_map=ticker_map,
+                    session=session,
+                    run_id=run_id,
+                ).as_dict()
+            if not args.skip_wires:
+                out["wires"] = collect_wire_feeds(
+                    settings,
+                    store,
+                    ticker_map=ticker_map,
+                    session=session,
+                    run_id=run_id,
+                ).as_dict()
+            store.finish_run(
+                run_id,
+                articles_new=out.get("wires", {}).get("inserted", 0),
+                articles_dupes=out.get("wires", {}).get("duplicates", 0),
+                filings_new=out.get("sec_firehose", {}).get("filings_8k_inserted", 0),
+                notes="discover market-wide",
+            )
+        if args.json:
+            print(json.dumps(out, indent=2, default=str))
+        else:
+            sf = out.get("sec_firehose") or {}
+            wr = out.get("wires") or {}
+            print(
+                f"Discovery: {sf.get('filings_8k_inserted', 0)} 8-Ks, "
+                f"{sf.get('insider_trades_inserted', 0)} Form 4 buys, "
+                f"{sf.get('activist_13d_inserted', 0)} 13Ds, "
+                f"{sf.get('dilution_alerts_inserted', 0)} dilution alerts, "
+                f"{wr.get('inserted', 0)} wire releases ({sf.get('discovered_count', 0)} SEC tickers)"
+            )
         return 0
 
     if args.command == "sec-signals":
@@ -465,48 +576,6 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, default=str))
         return 0
 
-    if args.command == "paper":
-        from .paper import (
-            export_paper_trades,
-            import_paper_trades,
-            mark_paper_trades,
-            paper_ledger_payload,
-            record_board_trades,
-            replay_paper_trades,
-        )
-        from .setups import build_action_board
-
-        default_path = settings.root / "corpus" / "paper_trades.jsonl"
-        with Store(settings.db_path()) as store:
-            if args.paper_command == "record":
-                board = build_action_board(store, since_days=args.since_days)
-                res = record_board_trades(store, board)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "mark":
-                res = mark_paper_trades(store)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "replay":
-                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "summary":
-                payload = paper_ledger_payload(store)
-                if args.json:
-                    print(dump_json(payload), end="")
-                else:
-                    s = payload["summary"]
-                    print(
-                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
-                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
-                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
-                    )
-            elif args.paper_command == "export":
-                res = export_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "import":
-                res = import_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
-        return 0
-
     if args.command == "extractions":
         from .corpus import export_extractions, extractions_path, import_extractions
 
@@ -517,48 +586,6 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = import_extractions(store, path)
         print(json.dumps(result, indent=2, default=str))
-        return 0
-
-    if args.command == "paper":
-        from .paper import (
-            export_paper_trades,
-            import_paper_trades,
-            mark_paper_trades,
-            paper_ledger_payload,
-            record_board_trades,
-            replay_paper_trades,
-        )
-        from .setups import build_action_board
-
-        default_path = settings.root / "corpus" / "paper_trades.jsonl"
-        with Store(settings.db_path()) as store:
-            if args.paper_command == "record":
-                board = build_action_board(store, since_days=args.since_days)
-                res = record_board_trades(store, board)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "mark":
-                res = mark_paper_trades(store)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "replay":
-                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "summary":
-                payload = paper_ledger_payload(store)
-                if args.json:
-                    print(dump_json(payload), end="")
-                else:
-                    s = payload["summary"]
-                    print(
-                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
-                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
-                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
-                    )
-            elif args.paper_command == "export":
-                res = export_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "import":
-                res = import_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
         return 0
 
     if args.command == "report":
@@ -722,6 +749,10 @@ def main(argv: list[str] | None = None) -> int:
                 corpus_path=corpus_path(settings),
                 labels_path=labels,
                 fetch_quotes=args.live_quotes,
+                max_actionable=args.max_actionable,
+                deep_brief=args.deep_brief,
+                brief_model=args.brief_model,
+                cache_dir=settings.cache_dir(),
             )
         print(dump_json(result), end="")
         behind = result.get("store_behind_corpus") or 0
@@ -753,6 +784,17 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
 
+        extra_tickers: set[str] | None = None
+        if args.market_wide:
+            from .entities import fetch_ticker_map
+
+            tmap = fetch_ticker_map(
+                url=settings.sec["ticker_map_url"],
+                cache_dir=settings.cache_dir(),
+                user_agent=settings.user_agent,
+            )
+            extra_tickers = set(tmap.tickers)
+
         results: dict = {}
         with Store(settings.db_path()) as store:
             run_id = store.start_run()
@@ -763,6 +805,8 @@ def main(argv: list[str] | None = None) -> int:
                     since_days=args.since_days, run_id=run_id,
                     article_keys=article_keys,
                     keep_raw=args.keep_raw, max_workers=args.workers,
+                    pre_triage=args.triage,
+                    extra_tickers=extra_tickers,
                 ).as_dict()
             if args.channel in ("filing", "both"):
                 results["filing"] = extract_filings(
@@ -959,15 +1003,26 @@ def main(argv: list[str] | None = None) -> int:
             import requests
             from .prices import BENCHMARKS, fetch_bars
 
-            if args.all:
-                universe = load_universe(settings.universe_path())
+            if args.active:
+                from .config import load_my_watchlist
+                from .market import active_catalyst_tickers
+
+                my_wl = [e.ticker for e in load_my_watchlist(settings.my_watchlist_path())]
+                with Store(settings.db_path()) as store:
+                    tickers = active_catalyst_tickers(
+                        store, since_days=args.since_days, extra_tickers=my_wl
+                    )
+            elif args.all:
+                from .config import load_combined_universe
+
+                universe = load_combined_universe(settings, include_my_watchlist=True)
                 tickers = [entry.ticker for entry in universe] + list(BENCHMARKS)
             else:
                 tickers = args.tickers or []
             if args.limit:
                 tickers = tickers[: args.limit]
             if not tickers:
-                print("Give --ticker TICKER (repeatable) or --all.")
+                print("Give --ticker TICKER (repeatable), --active, or --all.")
                 return 1
 
             session = requests.Session()
@@ -1069,48 +1124,6 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = import_returns(store, path)
         print(json.dumps(result, indent=2, default=str))
-        return 0
-
-    if args.command == "paper":
-        from .paper import (
-            export_paper_trades,
-            import_paper_trades,
-            mark_paper_trades,
-            paper_ledger_payload,
-            record_board_trades,
-            replay_paper_trades,
-        )
-        from .setups import build_action_board
-
-        default_path = settings.root / "corpus" / "paper_trades.jsonl"
-        with Store(settings.db_path()) as store:
-            if args.paper_command == "record":
-                board = build_action_board(store, since_days=args.since_days)
-                res = record_board_trades(store, board)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "mark":
-                res = mark_paper_trades(store)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "replay":
-                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "summary":
-                payload = paper_ledger_payload(store)
-                if args.json:
-                    print(dump_json(payload), end="")
-                else:
-                    s = payload["summary"]
-                    print(
-                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
-                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
-                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
-                    )
-            elif args.paper_command == "export":
-                res = export_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
-            elif args.paper_command == "import":
-                res = import_paper_trades(store, args.path or default_path)
-                print(json.dumps(res, indent=2))
         return 0
 
     if args.command == "counts":

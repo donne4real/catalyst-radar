@@ -17,9 +17,11 @@ from dataclasses import dataclass, field
 import requests
 
 from ..candidates import load_aliases, match_candidates
-from ..config import Settings, load_universe
+from ..config import Settings, load_combined_universe
 from ..filing_text import fetch_filing_text
+from ..sources import load_tiers
 from ..storage import ExtractionRecord, Store
+from ..triage import should_skip_before_llm
 from .guards import apply_guards, quote_is_whole_source
 from .prompts import FILING_SYSTEM, NEWS_SYSTEM, build_filing_prompt, build_news_prompt
 from .providers.base import ProviderResult
@@ -63,6 +65,7 @@ class ExtractStats:
     guard_rejected: int = 0
     invalid: int = 0
     errors: int = 0
+    triaged_noise: int = 0
     requests: int = 0
     prompt_tokens: int = 0
     output_tokens: int = 0
@@ -80,6 +83,7 @@ class ExtractStats:
             "guard_rejected": self.guard_rejected,
             "invalid": self.invalid,
             "errors": self.errors,
+            "triaged_noise": self.triaged_noise,
             "requests": self.requests,
             "prompt_tokens": self.prompt_tokens,
             "output_tokens": self.output_tokens,
@@ -102,11 +106,17 @@ def extract_news(
     progress=None,
     max_workers: int = 4,
     keep_raw: bool = False,
+    pre_triage: bool = False,
+    extra_tickers: set[str] | None = None,
 ) -> ExtractStats:
     """Run an extractor over the collected headlines."""
-    universe = load_universe(settings.universe_path())
+    universe = load_combined_universe(settings, include_my_watchlist=True)
     aliases = load_aliases(settings.root / "config" / "aliases.txt")
+    tiers = load_tiers(settings.root / "config" / "source_tiers.txt") if pre_triage else None
     watchlist = [entry.ticker for entry in universe]
+    if extra_tickers:
+        seen_wl = set(watchlist)
+        watchlist.extend(sorted(t for t in extra_tickers if t not in seen_wl))
     stats = ExtractStats(extractor=extractor.name, channel="news")
 
     rows = store.pending_articles(
@@ -115,6 +125,43 @@ def extract_news(
     )
     if not rows:
         return stats
+
+    if pre_triage:
+        kept_rows = []
+        pending_triage = 0
+        for row in rows:
+            skip, reason = should_skip_before_llm(row["title"], row["domain"], tiers)
+            if skip:
+                stats.attempted += 1
+                stats.triaged_noise += 1
+                stats.guard_breakdown["triaged_noise"] = (
+                    stats.guard_breakdown.get("triaged_noise", 0) + 1
+                )
+                store.insert_extraction(
+                    ExtractionRecord(
+                        source_kind="news",
+                        source_id=row["id"],
+                        extractor=extractor.name,
+                        run_id=run_id,
+                        relevant=False,
+                        guard_status="triaged_noise",
+                        guard_reason=(reason or "pre_triage")[:300],
+                    ),
+                    commit=False,
+                )
+                pending_triage += 1
+                if pending_triage >= COMMIT_EVERY:
+                    store.conn.commit()
+                    pending_triage = 0
+                if progress:
+                    progress(stats)
+            else:
+                kept_rows.append(row)
+        if pending_triage:
+            store.conn.commit()
+        rows = kept_rows
+        if not rows:
+            return stats
 
     def work(row):
         headline = row["title"]

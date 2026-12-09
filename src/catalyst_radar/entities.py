@@ -31,10 +31,17 @@ def sec_ticker_candidates(ticker: str) -> list[str]:
 
 
 class TickerMap:
-    """Ticker -> {"cik": int, "title": str}."""
+    """Ticker -> {"cik": int, "title": str}, plus O(1) reverse CIK lookup."""
 
     def __init__(self, entries: dict[str, dict]):
         self._entries = entries
+        self._by_cik: dict[int, tuple[str, str]] = {}
+        for ticker, info in entries.items():
+            cik_val = int(info["cik"])
+            # Keep the shortest / primary symbol when a CIK has multiple share classes
+            prev = self._by_cik.get(cik_val)
+            if prev is None or len(ticker) < len(prev[0]):
+                self._by_cik[cik_val] = (ticker, info.get("title", ""))
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -59,6 +66,14 @@ class TickerMap:
     def title_for(self, ticker: str) -> str | None:
         entry = self.get(ticker)
         return entry["title"] if entry else None
+
+    def lookup_cik(self, cik: int | str) -> tuple[str, str] | None:
+        """Return `(ticker, company_title)` for an SEC CIK, or None."""
+        try:
+            cik_int = int(str(cik).strip())
+        except (TypeError, ValueError):
+            return None
+        return self._by_cik.get(cik_int)
 
     @property
     def tickers(self) -> list[str]:

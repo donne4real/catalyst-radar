@@ -28,6 +28,7 @@ class LiveQuote:
     session_state: str = "unknown"  # premarket | regular | afterhours | closed | unknown
     intraday_volume: float | None = None
     as_of_epoch: int | None = None
+    market_cap_usd: float | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -93,6 +94,9 @@ def parse_live_quote(ticker: str, payload: dict, *, now_ts: int | None = None) -
         else (sum(float(v) for v in volumes if v is not None and v > 0) or None)
     )
 
+    mcap_raw = meta.get("marketCap")
+    market_cap_usd = float(mcap_raw) if mcap_raw and float(mcap_raw) > 0 else None
+
     return LiveQuote(
         ticker=ticker.upper(),
         live_price=round(live_price, 2),
@@ -101,6 +105,7 @@ def parse_live_quote(ticker: str, payload: dict, *, now_ts: int | None = None) -
         session_state=session_state,
         intraday_volume=round(intraday_vol, 0) if intraday_vol else None,
         as_of_epoch=as_of_epoch,
+        market_cap_usd=round(market_cap_usd, 0) if market_cap_usd else None,
     )
 
 
@@ -112,6 +117,9 @@ def evaluate_gap_guard(
 ) -> tuple[str, str | None]:
     """Classify a live pre-market/open gap into a guard state and actionable note.
 
+    Thresholds scale with `atr_pct` so high-volatility small-caps/biotechs are
+    judged relative to their normal daily range rather than mega-cap % bands.
+
     Returns `(state, note)` where state is one of:
     `normal`, `breakaway_gap`, `gap_extended`, `sell_the_news`.
     """
@@ -119,6 +127,9 @@ def evaluate_gap_guard(
         return "normal", None
 
     ext_thresh = max(0.08, (atr_pct * 2.5) if atr_pct else 0.08)
+    breakaway_thresh = max(0.015, min(0.04, (atr_pct * 0.5) if atr_pct else 0.015))
+    # Keep -2.5% for normal/large-cap volatility; widen up to -6% for >6% ATR small-caps.
+    stn_thresh = -max(0.025, min(0.06, (atr_pct * 0.75) if (atr_pct and atr_pct >= 0.06) else 0.025))
 
     if direction == "positive":
         if gap_pct >= ext_thresh:
@@ -126,12 +137,12 @@ def evaluate_gap_guard(
                 "gap_extended",
                 f"Extended live gap ({gap_pct * 100:+.1f}%) — do not chase open; wait for VWAP/pullback hold",
             )
-        if gap_pct <= -0.025:
+        if gap_pct <= stn_thresh:
             return (
                 "sell_the_news",
                 f"Sell-the-news live drop ({gap_pct * 100:+.1f}%) despite positive catalyst — wait for price reclaim",
             )
-        if gap_pct >= 0.015:
+        if gap_pct >= breakaway_thresh:
             return (
                 "breakaway_gap",
                 f"Constructive live gap ({gap_pct * 100:+.1f}%) confirming catalyst demand",

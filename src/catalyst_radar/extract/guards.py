@@ -43,10 +43,13 @@ def normalise_ticker(ticker: str) -> str:
 
 
 def ticker_on_watchlist(ticker: str, watchlist) -> bool:
-    """True when the ticker is one of the S&P 100 securities being watched."""
+    """True when the ticker is in the active watchlist (or market-wide SEC map)."""
     if not ticker:
         return False
     wanted = normalise_ticker(ticker)
+    if isinstance(watchlist, (set, frozenset)):
+        if wanted in watchlist or wanted.replace("-", ".") in watchlist:
+            return True
     return any(normalise_ticker(item) == wanted for item in watchlist)
 
 

@@ -30,7 +30,7 @@ from .edgar import ARCHIVE_BASE, RateLimiter, _get_json, _rows_from_columns
 FORM4_FORMS = frozenset({"4", "4/A"})
 ACTIVIST_FORMS = frozenset({"SC 13D", "SC 13D/A", "SCHEDULE 13D", "SCHEDULE 13D/A"})
 # Active equity offering / non-WKSI shelf filings (excludes routine WKSI S-3ASR renewals).
-DILUTION_FORMS = frozenset({"S-3", "424B5", "F-3"})
+DILUTION_FORMS = frozenset({"S-3", "424B5", "424B3", "S-1", "F-3"})
 
 _CSUITE_RE = re.compile(
     r"\b(ceo|chief\s+executive|cfo|chief\s+financial|president|coo|chief\s+operating|"
@@ -400,8 +400,8 @@ def summarize_insider_clusters(
             bool(_CSUITE_RE.search(r["insider_title"] or "")) for r in items
         )
         is_cluster = (
-            (len(insiders) >= 2 and total_value >= 100_000.0)
-            or (has_c_suite and total_value >= 250_000.0)
+            (len(insiders) >= 2 and total_value >= 75_000.0)
+            or (has_c_suite and total_value >= 100_000.0)
             or (total_value >= 1_000_000.0)
         )
         out[ticker] = InsiderClusterSummary(

@@ -22,13 +22,20 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from .config import load_settings
+from .config import cap_tier_for, load_cap_tier_index, load_my_watchlist, load_settings
 from .ingest.edgar_signals import (
     InsiderClusterSummary,
     recent_sec_signals,
     summarize_insider_clusters,
 )
-from .market import MarketRegime, TickerContext, compute_market_regime, ticker_context_from_store
+from .market import (
+    LiquidityFloor,
+    MarketRegime,
+    TickerContext,
+    check_liquidity,
+    compute_market_regime,
+    ticker_context_from_store,
+)
 from .premarket import LiveQuote, evaluate_gap_guard, fetch_live_quotes
 from .score import EventFeatures, severity_for
 from .sources import load_tiers, source_weight
@@ -78,6 +85,51 @@ _HIGH_MATERIALITY_PATTERNS = (
     re.compile(r"\b(cuts?\s+(its\s+)?guidance|revenue\s+down\s+\d+%|delivery\s+(miss|low|slump)|fewest\s+.+\s+deliveries)\b", re.I),
     re.compile(r"\b(billion\s+(contract|deal|order|buyback)|agreement\s+to\s+deliver\s+\d+\s+.*aircraft)\b", re.I),
 )
+
+# Direct share-offering / dilution headlines (small-cap & biotech trap guard).
+_OFFERING_PATTERNS = (
+    re.compile(r"\b(announces?|prices?|launches?|commences?|closes?)\s+.{0,40}\b(public\s+offering|registered\s+direct|secondary\s+offering|underwritten\s+offering|at-the-market\s+offering|atm\s+offering)\b", re.I),
+    re.compile(r"\b(pricing\s+of\s+\$[\d.,]+\s*(million|m|billion|b)?\s*(public|registered\s+direct|common\s+stock|secondary)\s+offering)\b", re.I),
+    re.compile(r"\b(proposed\s+public\s+offering\s+of\s+common\s+stock|files?\s+(for\s+)?(an?\s+)?s-3\s+shelf|424b5\s+prospectus)\b", re.I),
+)
+
+# High-alpha small-cap/biotech primary catalyst boosters.
+_FDA_CLINICAL_BOOST_RE = re.compile(
+    r"\b(fda\s+(approv|clear|grant)|breakthrough\s+therapy|phase\s*3\s+.{0,40}(met|positive|primary\s+endpoint|succeed)|pivotal\s+trial\s+.{0,30}(met|positive))\b",
+    re.I,
+)
+_MAJOR_CONTRACT_BOOST_RE = re.compile(
+    r"\b(awarded\s+\$[\d.,]+\s*(million|billion|m|b)|contract\s+(worth|valued\s+at)\s+\$[\d.,]+\s*(million|billion|m|b)|dod\s+contract|pentagon\s+contract|nasa\s+contract|multi-year\s+contract)\b",
+    re.I,
+)
+
+# Lightweight sector/theme classifier for Action Board concentration checks.
+_SECTOR_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Biotech / Healthcare", re.compile(r"\b(therapeutics|biotech|pharma|pharmaceutical|biosciences|oncology|medical|health|clinical|fda|phase\s*[123]|drug|lilly|pfizer|merck|abbvie|amgen|gilead|moderna|hims)\b", re.I)),
+    ("Semiconductors / AI", re.compile(r"\b(semiconductor|chip|chips|gpu|nvidia|amd|intel|broadcom|qualcomm|micron|tsmc|arm\s+holdings|ai\s+infrastructure|data\s+center)\b", re.I)),
+    ("Defense / Aerospace", re.compile(r"\b(aerospace|defense|rocket|space|boeing|lockheed|raytheon|rtx|northrop|general\s+dynamics|missile|pentagon|dod|nasa)\b", re.I)),
+    ("Energy", re.compile(r"\b(oil|gas|energy|petroleum|exxon|chevron|conocophillips|solar|nuclear|uranium|pipeline|refining)\b", re.I)),
+    ("Financials", re.compile(r"\b(bank|bancorp|financial|capital|insurance|jpmorgan|goldman|morgan\s+stanley|citigroup|wells\s+fargo|visa|mastercard|american\s+express|blackrock|berkshire)\b", re.I)),
+    ("Software / Cloud", re.compile(r"\b(software|cloud|saas|cybersecurity|microsoft|oracle|salesforce|palantir|servicenow|adobe|snowflake|crowdstrike|datadog|meta|alphabet|google|apple)\b", re.I)),
+    ("Consumer / Retail", re.compile(r"\b(retail|consumer|restaurant|apparel|walmart|costco|target|amazon|home\s+depot|nike|starbucks|mcdonald|coca-cola|pepsi|procter|disney|netflix)\b", re.I)),
+    ("Industrials / Transport", re.compile(r"\b(industrial|logistics|freight|fedex|ups|caterpillar|deere|union\s+pacific|honeywell|ge\s+aerospace|3m|manufacturing)\b", re.I)),
+    ("Telecom / Utilities", re.compile(r"\b(telecom|wireless|verizon|at&t|t-mobile|comcast|utility|utilities|electric|power\s+grid)\b", re.I)),
+)
+
+
+def detect_offering_headline(title: str, summary: str = "") -> bool:
+    """True when a headline/summary directly announces a dilutive stock offering."""
+    blob = f"{title or ''} {summary or ''}"
+    return any(pat.search(blob) for pat in _OFFERING_PATTERNS)
+
+
+def infer_sector(company: str, title: str = "", summary: str = "") -> str:
+    """Lightweight deterministic sector/theme tag for concentration alerts."""
+    blob = f"{company or ''} {title or ''} {summary or ''}"
+    for label, pattern in _SECTOR_PATTERNS:
+        if pattern.search(blob):
+            return label
+    return "Other"
 
 ARCHETYPE_LABELS = {
     "earnings": "Earnings / Guidance Catalyst",
@@ -195,6 +247,11 @@ class TickerSetup:
     has_dilution_risk: bool = False
     is_recap_only: bool = False
     is_distant_rumor: bool = False
+    cap_tier: str = "mega"             # mega | large | mid | small | discovery
+    sector: str = "Other"
+    signal_source: str = "news"        # news | 8k_ex99 | form4_cluster | activist_13d | wire
+    in_my_watchlist: bool = False
+    size_multiplier: float = 1.0       # 0.5 when Defensive SPY regime or high-ATR (>10%) biotech/small-cap
     why_now: list[str] = field(default_factory=list)
     missing_confirmations: list[str] = field(default_factory=list)
     risk_flags: list[str] = field(default_factory=list)
@@ -202,6 +259,7 @@ class TickerSetup:
     live_quote: dict | None = None
     insider_cluster: dict | None = None
     trade_plan: dict | None = None
+    deep_brief: dict | None = None
     supporting: list[dict] = field(default_factory=list)
 
     def as_dict(self) -> dict:
@@ -429,6 +487,9 @@ def _score_and_classify(
     insider: InsiderClusterSummary | None = None,
     sec_sigs: list[dict] | None = None,
     live_quote: LiveQuote | None = None,
+    cap_tier: str = "mega",
+    in_my_watchlist: bool = False,
+    liquidity_floor: LiquidityFloor | None = None,
 ) -> TickerSetup:
     """Aggregate one ticker's headlines into a single scored setup."""
     # Sort items so primary (non-recap), highest-weight, highest-confidence leads.
@@ -588,7 +649,11 @@ def _score_and_classify(
     has_insider_cluster = bool(insider and insider.is_cluster)
     sig_list = sec_sigs or []
     has_activist_13d = any(s.get("signal_kind") == "activist_13d" for s in sig_list)
-    has_dilution_risk = any(s.get("signal_kind") == "dilution_offering" for s in sig_list)
+    has_sec_dilution = any(s.get("signal_kind") == "dilution_offering" for s in sig_list)
+    has_offering_headline = any(
+        detect_offering_headline(it["headline"], it["summary"]) for it in active
+    )
+    has_dilution_risk = has_sec_dilution or has_offering_headline
 
     if has_insider_cluster and insider:
         score += 12.0
@@ -601,8 +666,18 @@ def _score_and_classify(
         why_now.append("Recent Schedule 13D activist ownership filing")
     if has_dilution_risk:
         score -= 22.0
-        missing.append("Recent SEC S-3/424B5 dilution/offering filing blocks long entry")
-        risk_flags.append("DILUTION RISK: Recent SEC S-3 / 424B5 shelf or offering filing")
+        missing.append("Recent SEC S-3/424B5/S-1 dilution or offering blocks long entry")
+        risk_flags.append("DILUTION RISK: Recent SEC S-3 / 424B5 / offering filing")
+
+    # Small-cap & biotech primary catalyst boosters (FDA/Phase 3 or major contract wins).
+    lead_blob = f"{lead['headline']} {lead['summary']}"
+    if net_direction == "positive":
+        if _FDA_CLINICAL_BOOST_RE.search(lead_blob):
+            score += 8.0
+            why_now.append("Primary clinical / FDA regulatory catalyst")
+        elif _MAJOR_CONTRACT_BOOST_RE.search(lead_blob):
+            score += 6.0
+            why_now.append("Material commercial / government contract award")
 
     gap_state = "normal"
     live_quote_dict = None
@@ -624,21 +699,42 @@ def _score_and_classify(
             missing.append(gap_note)
             risk_flags.append(gap_note)
 
+    size_multiplier = 1.0
     if regime.stance == "defensive":
-        risk_flags.append("Defensive SPY regime — cut position size and tighten stops")
+        size_multiplier = 0.5
+        risk_flags.append("Defensive SPY regime — cut position size (0.5x) and tighten stops")
     elif regime.stance == "selective":
         risk_flags.append("Selective SPY regime — favor confirmed breakouts only")
+    if ctx is not None and ctx.high_volatility:
+        size_multiplier = 0.5
+        risk_flags.append(
+            f"High volatility small-cap/biotech (ATR {(ctx.atr_pct or 0) * 100:.1f}% > 10%) — cap position size at 0.5x"
+        )
+
+    # Liquidity & market-cap guard (blocks penny stocks and illiquid micro-caps).
+    liq_ok, liq_reason = (True, None)
+    if liquidity_floor is not None:
+        liq_ok, liq_reason = check_liquidity(
+            ctx,
+            floor=liquidity_floor,
+            market_cap_usd=live_quote.market_cap_usd if live_quote else None,
+        )
+        if not liq_ok and liq_reason:
+            risk_flags.append(f"LIQUIDITY FILTER: {liq_reason}")
+            missing.append(liq_reason)
 
     conviction = int(max(0, min(100, round(score))))
 
     # ---- Bucket Assignment ----
     min_actionable = 70 if regime.stance == "defensive" else 62
 
-    if is_recap_only or net_direction == "neutral":
+    if not liq_ok:
+        bucket = "filtered_noise"
+    elif is_recap_only or net_direction == "neutral":
         bucket = "filtered_noise"
         if is_recap_only:
             missing.append("Retrospective price recap or ex-dividend notice, not a new catalyst")
-    elif net_direction == "negative":
+    elif net_direction == "negative" or has_offering_headline:
         bucket = "avoid"
         if ctx is not None and ctx.trend_state == "downtrend":
             risk_flags.append("Catalyst aligns with technical breakdown")
@@ -665,6 +761,21 @@ def _score_and_classify(
             missing.append(
                 f"Conviction {conviction}/100 below {min_actionable} threshold for {regime.stance_label} regime"
             )
+
+    # Classify primary signal source for dashboard filters & paper-trade attribution.
+    lead_pub_low = (lead.get("publisher") or "").lower()
+    if lead["event_type"] == "insider_cluster":
+        signal_source = "form4_cluster"
+    elif lead["event_type"] == "activist_13d":
+        signal_source = "activist_13d"
+    elif "sec edgar 8-k" in lead_pub_low:
+        signal_source = "8k_ex99"
+    elif any(w in lead_pub_low for w in ("globenewswire", "pr newswire", "business wire", "fda")):
+        signal_source = "wire"
+    else:
+        signal_source = "news"
+
+    sector = infer_sector(company or ticker, lead["headline"], lead["summary"])
 
     trade_plan = (
         _build_trade_plan(
@@ -719,6 +830,11 @@ def _score_and_classify(
         has_dilution_risk=has_dilution_risk,
         is_recap_only=is_recap_only,
         is_distant_rumor=is_distant_rumor,
+        cap_tier=cap_tier,
+        sector=sector,
+        signal_source=signal_source,
+        in_my_watchlist=in_my_watchlist,
+        size_multiplier=size_multiplier,
         why_now=why_now,
         missing_confirmations=missing,
         risk_flags=risk_flags,
@@ -738,14 +854,25 @@ def build_action_board(
     max_actionable: int = MAX_ACTIONABLE_LONGS,
     live_quotes: dict[str, LiveQuote] | None = None,
     fetch_quotes: bool = False,
+    liquidity_floor: LiquidityFloor | None = None,
+    my_watchlist: set[str] | None = None,
 ) -> dict:
     """Build the complete daily Action Board from the SQLite store.
 
-    Combines news extractions, SEC 8-K LLM extractions, Form 4 open-market
-    insider clusters, Schedule 13D activist stakes, S-3/424B5 dilution alerts,
-    OHLCV market structure, and optional live pre-market/intraday quotes.
+    Combines news extractions, primary wire releases, SEC 8-K LLM extractions,
+    Form 4 open-market insider clusters, Schedule 13D activist stakes,
+    S-3/424B5/S-1 dilution alerts, OHLCV market structure, liquidity/cap
+    guards, and optional live pre-market/intraday quotes.
     """
-    tiers = load_tiers(load_settings().root / "config" / "source_tiers.txt")
+    settings = load_settings()
+    tiers = load_tiers(settings.root / "config" / "source_tiers.txt")
+    tier_index = load_cap_tier_index(settings.root)
+    personal_wl = (
+        {t.upper() for t in my_watchlist}
+        if my_watchlist is not None
+        else {e.ticker.upper() for e in load_my_watchlist(settings.my_watchlist_path())}
+    )
+    active_floor = liquidity_floor if liquidity_floor is not None else LiquidityFloor()
     regime = compute_market_regime(store, as_of_date=as_of_date)
     filing_tickers = _recent_material_filing_tickers(store, since_days=since_days, as_of_date=as_of_date)
     insider_clusters = summarize_insider_clusters(store, lookback_days=14, as_of_date=as_of_date)
@@ -907,6 +1034,12 @@ def build_action_board(
         ctx = ticker_context_from_store(
             store, ticker, as_of_date=as_of_date, spy_ret_5d=regime.spy_ret_5d
         )
+        lq = quotes_map.get(ticker)
+        tier = cap_tier_for(
+            ticker,
+            tier_index,
+            market_cap_usd=lq.market_cap_usd if lq else None,
+        )
         setup = _score_and_classify(
             ticker=ticker,
             company=companies.get(ticker, ticker),
@@ -916,7 +1049,10 @@ def build_action_board(
             has_sec_filing=(ticker in filing_tickers),
             insider=insider_clusters.get(ticker),
             sec_sigs=sec_sigs.get(ticker),
-            live_quote=quotes_map.get(ticker),
+            live_quote=lq,
+            cap_tier=tier,
+            in_my_watchlist=(ticker.upper() in personal_wl),
+            liquidity_floor=active_floor,
         )
         setups.append(setup)
 
@@ -926,6 +1062,22 @@ def build_action_board(
     )
     overflow = actionable[max_actionable:]
     actionable = actionable[:max_actionable]
+
+    # Sector concentration warnings across Actionable Longs.
+    by_sector: dict[str, list[str]] = defaultdict(list)
+    for s in actionable:
+        if s.sector and s.sector != "Other":
+            by_sector[s.sector].append(s.ticker)
+    sector_warnings = [
+        {
+            "sector": sec,
+            "tickers": tks,
+            "count": len(tks),
+            "warning": f"Correlated exposure: {len(tks)} actionable setups in {sec} ({', '.join(tks)}) — split risk budget.",
+        }
+        for sec, tks in sorted(by_sector.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        if len(tks) >= 2
+    ]
 
     watchlist = [s for s in setups if s.bucket == "watchlist"]
     for extra in overflow:
@@ -959,10 +1111,17 @@ def build_action_board(
         ],
     }
 
+    cap_tier_counts: dict[str, int] = defaultdict(int)
+    for s in setups:
+        cap_tier_counts[s.cap_tier] += 1
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "since_days": since_days,
         "regime": regime.as_dict(),
+        "liquidity_floor": asdict(active_floor),
+        "sector_warnings": sector_warnings,
+        "my_watchlist": sorted(personal_wl),
         "counts": {
             "raw_headlines": len(rows) + len(filing_ext_rows),
             "unique_tickers": len(setups),
@@ -973,6 +1132,7 @@ def build_action_board(
             "insider_clusters": len(sec_summary["insider_clusters"]),
             "activist_13d": len(sec_summary["activist_13d"]),
             "dilution_alerts": len(sec_summary["dilution_alerts"]),
+            "by_cap_tier": dict(cap_tier_counts),
         },
         "sec_signals": sec_summary,
         "actionable_long": [s.as_dict() for s in actionable],

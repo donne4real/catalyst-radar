@@ -1,0 +1,9 @@
+# Personal priority watchlist (tracked alongside the active universe).
+# Format: one `TICKER<TAB>Company Name` (or bare `TICKER`) per line.
+# Tickers listed here are always included in price fetches, news collection,
+# and highlighted as `in_my_watchlist` on the Morning Action Board.
+#
+# Examples (uncomment or add your own):
+# PLTR	Palantir Technologies
+# HIMS	Hims & Hers Health
+# RKLB	Rocket Lab USA

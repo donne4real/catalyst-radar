@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -108,7 +109,7 @@ def seed(store, title=HEADLINE, ticker="AAPL"):
             url="https://news.google.com/rss/articles/x",
             domain="Example Wire",
             source="google_news",
-            published_at="2026-12-06T14:00:00+00:00",
+            published_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         ),
         run_id,
     )

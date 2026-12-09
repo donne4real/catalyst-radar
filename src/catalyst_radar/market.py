@@ -39,11 +39,46 @@ class TickerContext:
     rsi_14: float | None = None
     dist_52w_high_pct: float | None = None
     rs_5d_vs_spy: float | None = None
+    avg_dollar_vol_20d: float | None = None
+    high_volatility: bool = False
     trend_state: str = "unknown"       # uptrend | pullback | rebound | downtrend | unknown
     extension_state: str = "normal"    # overextended | normal | oversold
 
     def as_dict(self) -> dict:
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class LiquidityFloor:
+    """Minimum price, dollar-volume, and market-cap guard (aggressive small-cap/biotech defaults)."""
+
+    min_price: float = 3.0
+    min_avg_dollar_vol: float = 2_000_000.0
+    min_market_cap: float = 150_000_000.0
+
+
+def check_liquidity(
+    ctx: TickerContext | None,
+    *,
+    floor: LiquidityFloor | None = None,
+    market_cap_usd: float | None = None,
+) -> tuple[bool, str | None]:
+    """Check whether a ticker meets the minimum price, dollar-volume, and market-cap floor."""
+    fl = floor or LiquidityFloor()
+    if ctx is not None:
+        if ctx.last_close < fl.min_price:
+            return False, f"Price ${ctx.last_close:.2f} below ${fl.min_price:.2f} floor"
+        if ctx.avg_dollar_vol_20d is not None and ctx.avg_dollar_vol_20d < fl.min_avg_dollar_vol:
+            return (
+                False,
+                f"20d avg dollar volume ${ctx.avg_dollar_vol_20d / 1e6:.2f}M below ${fl.min_avg_dollar_vol / 1e6:.1f}M floor",
+            )
+    if market_cap_usd is not None and market_cap_usd > 0 and market_cap_usd < fl.min_market_cap:
+        return (
+            False,
+            f"Market cap ${market_cap_usd / 1e6:.0f}M below ${fl.min_market_cap / 1e6:.0f}M floor",
+        )
+    return True, None
 
 
 @dataclass(frozen=True)
@@ -211,6 +246,14 @@ def compute_ticker_context(
     rvol = _rvol(usable, 20)
     rsi_14 = _rsi_14(closes, 14)
 
+    dollar_vols = [
+        float(b.close) * float(b.volume)
+        for b in usable[-20:]
+        if b.close is not None and b.close > 0 and b.volume is not None and b.volume > 0
+    ]
+    avg_dollar_vol_20d = (sum(dollar_vols) / len(dollar_vols)) if len(dollar_vols) >= 3 else None
+    high_volatility = bool(atr_pct is not None and atr_pct > 0.10)
+
     window_52w = usable[-252:]
     highs_52w = [
         b.high if b.high is not None else b.close
@@ -271,6 +314,8 @@ def compute_ticker_context(
         rsi_14=_round_opt(rsi_14, 1),
         dist_52w_high_pct=_round_opt(dist_52w_high_pct, 4),
         rs_5d_vs_spy=_round_opt(rs_5d_vs_spy, 4),
+        avg_dollar_vol_20d=_round_opt(avg_dollar_vol_20d, 0),
+        high_volatility=high_volatility,
         trend_state=trend_state,
         extension_state=extension_state,
     )
@@ -387,3 +432,55 @@ def ticker_context_from_store(
     return compute_ticker_context(
         ticker, bars, as_of_date=as_of_date, spy_ret_5d=spy_ret_5d
     )
+
+
+def active_catalyst_tickers(
+    store: Store,
+    *,
+    since_days: int = 3,
+    extra_tickers: list[str] | None = None,
+) -> list[str]:
+    """Return tickers with recent catalysts/signals + SPY + optional personal watchlist.
+
+    Used by on-demand price fetching (`prices fetch --active`) so market-wide
+    discovery only downloads Yahoo OHLCV bars for tickers actually in play.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    cutoff_iso = (datetime.now(timezone.utc) - timedelta(days=max(1, since_days))).isoformat()
+    cutoff_date = cutoff_iso[:10]
+    found: set[str] = {"SPY"}
+
+    for query, params in (
+        (
+            "SELECT DISTINCT e.ticker FROM extractions e"
+            " LEFT JOIN articles a ON e.source_kind = 'news' AND e.source_id = a.id"
+            " LEFT JOIN filings f ON e.source_kind = 'filing' AND e.source_id = f.id"
+            " WHERE e.guard_status = 'pass' AND e.relevant = 1 AND e.ticker IS NOT NULL"
+            "   AND (COALESCE(a.published_at, a.first_seen_at) >= ? OR f.filing_date >= ?)",
+            (cutoff_iso, cutoff_date),
+        ),
+        (
+            "SELECT DISTINCT ticker FROM filings WHERE ticker IS NOT NULL AND filing_date >= ?",
+            (cutoff_date,),
+        ),
+        (
+            "SELECT DISTINCT ticker FROM insider_trades WHERE ticker IS NOT NULL AND filing_date >= ?",
+            ((datetime.now(timezone.utc) - timedelta(days=max(14, since_days))).date().isoformat(),),
+        ),
+        (
+            "SELECT DISTINCT ticker FROM sec_signals WHERE ticker IS NOT NULL AND filing_date >= ?",
+            ((datetime.now(timezone.utc) - timedelta(days=max(14, since_days))).date().isoformat(),),
+        ),
+    ):
+        for row in store.conn.execute(query, params).fetchall():
+            sym = (row["ticker"] or "").strip().upper()
+            if sym:
+                found.add(sym)
+
+    for sym in extra_tickers or ():
+        clean = (sym or "").strip().upper()
+        if clean:
+            found.add(clean)
+
+    return sorted(found)
