@@ -166,6 +166,7 @@ section { margin: 44px 0 0; }
   border-radius: var(--radius);
   padding: 20px 22px;
   box-shadow: var(--shadow);
+  overflow-x: auto;
 }
 .panel-quiet { background: transparent; box-shadow: none; border-style: dashed; }
 .panel-quiet h3 { margin: 0 0 8px; font-size: 15px; }
@@ -464,6 +465,6 @@ tr:last-child td { border-bottom: none; }
 .foot p { margin: 0; }
 
 @media (max-width: 560px) {
-  .conf { margin-left: 0; width: 100%; }
+  .conf, .conv-pill { margin-left: 0; }
   .masthead { padding: 32px 0 30px; }
 }

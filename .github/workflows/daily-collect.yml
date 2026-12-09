@@ -66,6 +66,7 @@ jobs:
           python -m catalyst_radar extractions import
           python -m catalyst_radar returns import
           python -m catalyst_radar sec-signals import
+          python -m catalyst_radar paper import
 
       - name: Collect
         env:
@@ -114,12 +115,13 @@ jobs:
           python -m catalyst_radar extractions export
           python -m catalyst_radar returns export
           python -m catalyst_radar sec-signals export
+          python -m catalyst_radar paper export
 
       - name: Commit the corpus
         run: |
           git config user.name "catalyst-radar-bot"
           git config user.email "catalyst-radar-bot@users.noreply.github.com"
-          git add corpus/ digest.md site/data/events.json site/data/board.json site/data/summary.json site/data/extraction.json
+          git add corpus/ digest.md site/data/events.json site/data/board.json site/data/paper.json site/data/summary.json site/data/extraction.json
           if git diff --cached --quiet; then
             echo "No new headlines today."
           else

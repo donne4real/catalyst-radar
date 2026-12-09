@@ -19,6 +19,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from ..candidates import load_aliases
 from ..config import load_settings, load_universe
 from ..mentions import build_index
@@ -33,10 +35,13 @@ from .backtest import (
     load_candidates,
     permutation_test,
     select,
+    select_with_scores,
     story_clusters,
     week_block,
 )
-from .metrics import DEFAULT_SEED, NOISE_BAND, Metrics, mean_bps
+from .boosted import DEFAULT_SLIPPAGE_BPS, atr_normalized_target, tune_boosted_ranker
+from .features import MarketFeatureCache
+from .metrics import DEFAULT_SEED, NOISE_BAND, Metrics, bootstrap_ci, hit_rate, mean_bps
 from .prices import PriceLookup
 from .splits import Split, split_for
 
@@ -84,6 +89,8 @@ class EvaluationResult:
     band: float = NOISE_BAND
     top_fraction: float = 0.1
     notes: list[str] = field(default_factory=list)
+    boosted_tuning: dict = field(default_factory=dict)
+    archetypes: list[dict] = field(default_factory=list)
 
     def by_name(self, name: str) -> SystemResult | None:
         for system in self.systems:
@@ -190,6 +197,60 @@ def _basket_note(profile: dict, members: int, picks: int = 0, days: int = 0) -> 
     )
 
 
+def _archetype_breakdown(
+    candidates: list[Candidate],
+    cache: MarketFeatureCache,
+    *,
+    channel: str,
+    band: float = NOISE_BAND,
+    slippage_bps: float = DEFAULT_SLIPPAGE_BPS,
+    min_count: int = 10,
+) -> list[dict]:
+    """Out-of-sample performance by (event_type x direction x trend_state) archetype."""
+    groups: dict[str, list[tuple[float, float]]] = {}
+    for cand in candidates:
+        as_of = cand.entry_date or cand.day
+        trend = cache.trend_state_on(cand.ticker, as_of)
+        atr_p = cache.atr_pct_on(cand.ticker, as_of)
+        atr_exc = cand.excess / max(atr_p, 0.005)
+        etype = cand.features.event_type or "other"
+        if channel == "news":
+            direction = cand.features.direction or "unclear"
+            key = f"{etype} · {direction} · {trend}"
+        else:
+            key = f"{etype} · {trend}"
+        groups.setdefault(key, []).append((cand.excess, atr_exc))
+
+    slip = slippage_bps / 10_000.0
+    rows: list[dict] = []
+    for key, pairs in groups.items():
+        if len(pairs) < min_count:
+            continue
+        excesses = [p[0] for p in pairs]
+        net_excesses = [ex - slip for ex in excesses]
+        atr_excs = [p[1] for p in pairs]
+        rate, _ = hit_rate(excesses, band)
+        gross_bps = mean_bps(excesses)
+        net_bps = mean_bps(net_excesses)
+        low, high = bootstrap_ci(net_excesses)
+        verified = bool(len(pairs) >= 20 and not math.isnan(low) and low > 0 and net_bps > 0)
+        rows.append(
+            {
+                "archetype": key,
+                "count": len(pairs),
+                "hit_rate": rate,
+                "gross_excess_bps": gross_bps,
+                "net_excess_bps": net_bps,
+                "ci_low_bps": low,
+                "ci_high_bps": high,
+                "mean_atr_excess": round(sum(atr_excs) / len(atr_excs), 3),
+                "verified": verified,
+            }
+        )
+    rows.sort(key=lambda r: (-r["net_excess_bps"], -r["count"]))
+    return rows
+
+
 def run_evaluation(
     store: Store,
     *,
@@ -217,8 +278,12 @@ def run_evaluation(
     tiers = load_tiers(settings.root / "config" / "source_tiers.txt")
     split = split_for(channel)
 
-    mentions = build_index(store, universe, aliases)
-    clusters = story_clusters(mentions)
+    if channel == "news":
+        mentions = build_index(store, universe, aliases)
+        clusters = story_clusters(mentions)
+    else:
+        mentions = None
+        clusters = {}
 
     candidates = load_candidates(
         store,
@@ -434,6 +499,130 @@ def run_evaluation(
                 seed=seed,
             )
         }
+
+    # --- Phase 3: Catalyst x OHLCV Boosted Ranker & Selective Abstention ----
+    all_tickers = {c.ticker for c in train_candidates} | {c.ticker for c in report_candidates}
+    price_min_date = "2002-01-01" if channel == "filing" else "2025-01-01"
+    feature_cache = MarketFeatureCache(store, all_tickers, min_date=price_min_date)
+
+    if report_candidates:
+        result.archetypes = _archetype_breakdown(
+            report_candidates,
+            feature_cache,
+            channel=channel,
+            band=band,
+            slippage_bps=DEFAULT_SLIPPAGE_BPS,
+        )
+
+    if len(train_candidates) >= MIN_TRAIN_ROWS and report_candidates:
+        X_train = np.vstack(
+            [
+                feature_cache.extended_row(c.features, c.ticker, c.entry_date or c.day)
+                for c in train_candidates
+            ]
+        )
+        atr_train = np.array(
+            [feature_cache.atr_pct_on(c.ticker, c.entry_date or c.day) for c in train_candidates],
+            dtype=float,
+        )
+        exc_train = np.array([c.excess for c in train_candidates], dtype=float)
+        y_train = atr_normalized_target(exc_train, atr_train)
+        days_train = [c.day for c in train_candidates]
+
+        boosted_model, boosted_info = tune_boosted_ranker(
+            X_train,
+            y_train,
+            exc_train,
+            days_train,
+            slippage_bps=DEFAULT_SLIPPAGE_BPS,
+        )
+        result.boosted_tuning = boosted_info
+
+        X_report = np.vstack(
+            [
+                feature_cache.extended_row(c.features, c.ticker, c.entry_date or c.day)
+                for c in report_candidates
+            ]
+        )
+        report_scores = boosted_model.predict_matrix(X_report).tolist()
+
+        # SYS-BOOSTED: Top decile ranked by Catalyst x OHLCV depth-2 trees (gross)
+        boosted_selection = select_with_scores(
+            report_candidates, report_scores, top_fraction=top_fraction, min_picks=1
+        )
+        boosted_metrics = evaluate(
+            boosted_selection,
+            report_candidates,
+            days,
+            name="SYS-BOOSTED",
+            band=band,
+            trading_days=trading_days,
+        )
+        result.systems.append(
+            SystemResult(
+                "SYS-BOOSTED",
+                f"Boosted Catalyst×Market ranker ({boosted_info['n_estimators']} trees, ATR-norm)",
+                "system",
+                boosted_metrics,
+            )
+        )
+        result.permutation["SYS-BOOSTED"] = permutation_test(
+            boosted_selection,
+            report_candidates,
+            observed=boosted_metrics.mean_excess_bps / 10_000.0,
+            seed=seed,
+        )
+        result.permutation_block["SYS-BOOSTED"] = block_permutation_test(
+            boosted_selection,
+            report_candidates,
+            observed=boosted_metrics.mean_excess_bps / 10_000.0,
+            block_of=week_block,
+            seed=seed,
+        )
+
+        # SYS-SELECTIVE: Conviction-gated abstention, net of 10 bps round-trip slippage
+        selective_selection = select_with_scores(
+            report_candidates,
+            report_scores,
+            top_fraction=top_fraction,
+            min_picks=0,
+            min_score=boosted_model.min_score_threshold,
+        )
+        selective_metrics = evaluate(
+            selective_selection,
+            report_candidates,
+            days,
+            name="SYS-SELECTIVE",
+            band=band,
+            trading_days=trading_days,
+            slippage_bps=DEFAULT_SLIPPAGE_BPS,
+        )
+        result.systems.append(
+            SystemResult(
+                "SYS-SELECTIVE",
+                f"Boosted + abstention (net of {DEFAULT_SLIPPAGE_BPS:g} bps slippage)",
+                "system",
+                selective_metrics,
+            )
+        )
+        if selective_metrics.picks >= 2:
+            gross_obs = (
+                selective_metrics.extras.get("gross_mean_excess_bps", selective_metrics.mean_excess_bps)
+                / 10_000.0
+            )
+            result.permutation["SYS-SELECTIVE"] = permutation_test(
+                selective_selection,
+                report_candidates,
+                observed=gross_obs,
+                seed=seed,
+            )
+            result.permutation_block["SYS-SELECTIVE"] = block_permutation_test(
+                selective_selection,
+                report_candidates,
+                observed=gross_obs,
+                block_of=week_block,
+                seed=seed,
+            )
 
     # --- the baselines -----------------------------------------------------
     if channel == "news":

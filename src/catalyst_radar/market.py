@@ -276,6 +276,39 @@ def compute_ticker_context(
     )
 
 
+def _recent_bars(
+    store: Store,
+    ticker: str,
+    *,
+    as_of_date: str | None = None,
+    limit: int = 300,
+) -> list[PriceBar]:
+    """Fetch only the most recent `limit` bars up to `as_of_date` (enough for 52w + 200-SMA)."""
+    if as_of_date:
+        rows = store.conn.execute(
+            "SELECT date, open, high, low, close, volume FROM prices"
+            " WHERE ticker = ? AND date <= ? ORDER BY date DESC LIMIT ?",
+            (ticker, as_of_date, int(limit)),
+        ).fetchall()
+    else:
+        rows = store.conn.execute(
+            "SELECT date, open, high, low, close, volume FROM prices"
+            " WHERE ticker = ? ORDER BY date DESC LIMIT ?",
+            (ticker, int(limit)),
+        ).fetchall()
+    return [
+        PriceBar(
+            date=r["date"],
+            open=r["open"],
+            high=r["high"],
+            low=r["low"],
+            close=r["close"],
+            volume=r["volume"],
+        )
+        for r in reversed(rows)
+    ]
+
+
 def compute_market_regime(
     store: Store,
     *,
@@ -283,10 +316,10 @@ def compute_market_regime(
     benchmark: str = "SPY",
 ) -> MarketRegime:
     """Assess broad market trend and realized volatility from SPY bars."""
-    bars = store.price_bars(benchmark)
+    bars = _recent_bars(store, benchmark, as_of_date=as_of_date, limit=120)
     used_benchmark = benchmark
     if not bars and benchmark == "SPY":
-        bars = store.price_bars("^GSPC")
+        bars = _recent_bars(store, "^GSPC", as_of_date=as_of_date, limit=120)
         used_benchmark = "^GSPC"
 
     usable = _clean_bars(bars, as_of_date=as_of_date)
@@ -349,8 +382,8 @@ def ticker_context_from_store(
     as_of_date: str | None = None,
     spy_ret_5d: float | None = None,
 ) -> TickerContext | None:
-    """Convenience helper loading bars for one ticker from the SQLite store."""
-    bars = store.price_bars(ticker)
+    """Convenience helper loading recent bars for one ticker from the SQLite store."""
+    bars = _recent_bars(store, ticker, as_of_date=as_of_date, limit=300)
     return compute_ticker_context(
         ticker, bars, as_of_date=as_of_date, spy_ret_5d=spy_ret_5d
     )

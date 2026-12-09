@@ -221,6 +221,7 @@ def _fetch_window_extractions(
     store: Store,
     since_days: int | None,
     extractor: str | None = None,
+    as_of_date: str | None = None,
 ) -> list:
     """All passing news extractions in the active window, with optional metadata columns."""
     cols = {
@@ -247,7 +248,16 @@ def _fetch_window_extractions(
     if chosen_extractor:
         sql += " AND e.extractor = ?"
         params.append(chosen_extractor)
-    if since_days:
+    if as_of_date:
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end_iso = f"{as_of_date}T23:59:59+00:00"
+        sql += " AND COALESCE(a.published_at, a.first_seen_at) <= ?"
+        params.append(end_iso)
+        if since_days:
+            cutoff = (end_dt - timedelta(days=int(since_days))).isoformat()
+            sql += " AND COALESCE(a.published_at, a.first_seen_at) >= ?"
+            params.append(cutoff)
+    elif since_days:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
         sql += " AND COALESCE(a.published_at, a.first_seen_at) >= ?"
         params.append(cutoff)
@@ -258,6 +268,7 @@ def _fetch_window_extractions(
 def _fetch_window_filing_extractions(
     store: Store,
     since_days: int | None,
+    as_of_date: str | None = None,
 ) -> list:
     """Passing LLM extractions of SEC 8-K filings (including Exhibit 99.1) in the window."""
     cols = {
@@ -278,7 +289,15 @@ def _fetch_window_filing_extractions(
         " WHERE e.relevant = 1 AND e.guard_status = 'pass' AND e.ticker IS NOT NULL"
     )
     params: list = []
-    if since_days:
+    if as_of_date:
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        sql += " AND f.filing_date <= ?"
+        params.append(as_of_date)
+        if since_days:
+            cutoff = (end_dt - timedelta(days=int(since_days))).date().isoformat()
+            sql += " AND f.filing_date >= ?"
+            params.append(cutoff)
+    elif since_days:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
         sql += " AND f.filing_date >= ?"
         params.append(cutoff)
@@ -286,14 +305,24 @@ def _fetch_window_filing_extractions(
     return store.conn.execute(sql, params).fetchall()
 
 
-def _recent_material_filing_tickers(store: Store, since_days: int | None) -> set[str]:
+def _recent_material_filing_tickers(
+    store: Store, since_days: int | None, as_of_date: str | None = None
+) -> set[str]:
     sql = (
         "SELECT DISTINCT ticker FROM filings"
         " WHERE ticker IS NOT NULL"
         " AND event_type IN ('earnings', 'guidance', 'mna', 'management', 'regulatory')"
     )
     params: list = []
-    if since_days:
+    if as_of_date:
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        sql += " AND filing_date <= ?"
+        params.append(as_of_date)
+        if since_days:
+            cutoff = (end_dt - timedelta(days=int(since_days))).date().isoformat()
+            sql += " AND filing_date >= ?"
+            params.append(cutoff)
+    elif since_days:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
         sql += " AND filing_date >= ?"
         params.append(cutoff)
@@ -718,11 +747,11 @@ def build_action_board(
     """
     tiers = load_tiers(load_settings().root / "config" / "source_tiers.txt")
     regime = compute_market_regime(store, as_of_date=as_of_date)
-    filing_tickers = _recent_material_filing_tickers(store, since_days=since_days)
+    filing_tickers = _recent_material_filing_tickers(store, since_days=since_days, as_of_date=as_of_date)
     insider_clusters = summarize_insider_clusters(store, lookback_days=14, as_of_date=as_of_date)
     sec_sigs = recent_sec_signals(store, lookback_days=14, as_of_date=as_of_date)
-    rows = _fetch_window_extractions(store, since_days=since_days)
-    filing_ext_rows = _fetch_window_filing_extractions(store, since_days=since_days)
+    rows = _fetch_window_extractions(store, since_days=since_days, as_of_date=as_of_date)
+    filing_ext_rows = _fetch_window_filing_extractions(store, since_days=since_days, as_of_date=as_of_date)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     companies: dict[str, str] = {}

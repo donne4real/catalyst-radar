@@ -610,7 +610,10 @@
   }
 
   function systemsTable(host, systems) {
-    var names = ["SYS-LEARNED", "SYS-FIXED", "B0", "B1", "B2", "B3", "B4"];
+    var names = [
+      "SYS-SELECTIVE", "SYS-BOOSTED", "SYS-LEARNED", "SYS-FIXED",
+      "B0", "B1", "B2", "B3", "B4"
+    ];
     var rows = names.filter(function (name) { return systems[name]; });
     if (!rows.length) return;
 
@@ -635,6 +638,89 @@
       tr.appendChild(el("td", "num",
         system.p_value === null || system.p_value === undefined
           ? "—" : Number(system.p_value).toFixed(2)));
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+  }
+
+  function archetypesTable(host, archetypes) {
+    if (!archetypes || !archetypes.length) return;
+    host.appendChild(el("h3", "sub", "Out-of-sample archetype breakdown (net of 10 bps slippage)"));
+    var table = el("table");
+    var head = el("tr");
+    ["Archetype", "Events", "Hit rate", "Net excess (bps)", "95% interval (net)", "Verified?"]
+      .forEach(function (label, index) {
+        head.appendChild(el("th", index === 0 ? null : "num", label));
+      });
+    table.appendChild(head);
+
+    archetypes.slice(0, 10).forEach(function (row) {
+      var tr = el("tr", row.verified ? "system" : null);
+      tr.appendChild(el("td", null, row.archetype));
+      tr.appendChild(el("td", "num", num(row.count)));
+      tr.appendChild(el("td", "num", pct(row.hit_rate)));
+      tr.appendChild(el("td", "num", bps(row.net_excess_bps)));
+      tr.appendChild(el("td", "num",
+        row.ci_low_bps === null || row.ci_low_bps === undefined
+          ? "—" : bps(row.ci_low_bps) + " to " + bps(row.ci_high_bps)));
+      tr.appendChild(el("td", "num", row.verified ? "yes" : "no"));
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+  }
+
+  function renderPaperLedger(payload) {
+    var host = document.getElementById("paper-ledger");
+    if (!host) return;
+    host.textContent = "";
+
+    var s = (payload && payload.summary) || null;
+    var trades = (payload && payload.trades) || [];
+    if (!s || !trades.length) {
+      host.appendChild(el("p", "empty",
+        "No simulated paper trades recorded yet. Actionable Long setups are logged daily and marked against subsequent OHLC bars."));
+      return;
+    }
+
+    var kpis = el("dl", "counts");
+    var entries = [
+      ["Closed / Open", num(s.closed_trades) + " / " + num(s.open_trades)],
+      ["Win Rate", s.win_rate !== null && s.win_rate !== undefined ? pct(s.win_rate) : "—"],
+      ["Avg Net Excess", s.avg_net_excess_bps !== null && s.avg_net_excess_bps !== undefined ? bps(s.avg_net_excess_bps) + " bps" : "—"],
+      ["Avg R-Multiple", s.avg_r_multiple !== null && s.avg_r_multiple !== undefined ? (s.avg_r_multiple >= 0 ? "+" : "") + Number(s.avg_r_multiple).toFixed(2) + "R" : "—"],
+      ["Targets / Stops", num(s.target_hits) + " / " + num(s.stop_hits)]
+    ];
+    entries.forEach(function (entry) {
+      var group = el("div");
+      group.appendChild(el("dt", null, entry[0]));
+      group.appendChild(el("dd", null, entry[1]));
+      kpis.appendChild(group);
+    });
+    host.appendChild(kpis);
+
+    var table = el("table");
+    table.style.marginTop = "16px";
+    var head = el("tr");
+    ["Signal", "Ticker", "Archetype", "Status", "Entry", "Exit", "Net vs SPY", "R"]
+      .forEach(function (label, index) {
+        head.appendChild(el("th", index >= 4 ? "num" : null, label));
+      });
+    table.appendChild(head);
+
+    trades.slice(0, 20).forEach(function (t) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, t.signal_date || "—"));
+      tr.appendChild(el("td", null, t.ticker || "—"));
+      tr.appendChild(el("td", null, t.archetype || "—"));
+      tr.appendChild(el("td", null, (t.status || "pending").replace("_", " ")));
+      tr.appendChild(el("td", "num", t.entry_price !== null && t.entry_price !== undefined ? price(t.entry_price) : "—"));
+      tr.appendChild(el("td", "num", t.exit_price !== null && t.exit_price !== undefined ? price(t.exit_price) : "—"));
+      tr.appendChild(el("td", "num",
+        t.net_excess_bps !== null && t.net_excess_bps !== undefined ? bps(t.net_excess_bps) + " bps" : "—"));
+      tr.appendChild(el("td", "num",
+        t.r_multiple !== null && t.r_multiple !== undefined
+          ? (t.r_multiple >= 0 ? "+" : "") + Number(t.r_multiple).toFixed(2) + "R"
+          : "—"));
       table.appendChild(tr);
     });
     host.appendChild(table);
@@ -671,6 +757,8 @@
     systemsTable(host, systems);
 
     dependenceTable(host, systems);
+
+    archetypesTable(host, channel.archetypes);
 
     var ahead = aheadOfBaselines(systems);
     if (ahead !== null) {
@@ -996,6 +1084,10 @@
 
     get("features.json").then(renderFeatures).catch(function () {
       renderFeatures(null);
+    });
+
+    get("paper.json").then(renderPaperLedger).catch(function () {
+      renderPaperLedger(null);
     });
   }
 

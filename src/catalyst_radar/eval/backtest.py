@@ -247,6 +247,54 @@ def select(
     return selection
 
 
+def select_with_scores(
+    candidates: list[Candidate],
+    scores: list[float],
+    *,
+    top_fraction: float = 0.1,
+    min_picks: int = 1,
+    min_score: float | None = None,
+) -> dict[str, list[Candidate]]:
+    """Rank each day's candidates from precomputed scores, with optional abstention.
+
+    When `min_score` is set and `min_picks == 0`, days where no candidate
+    clears the conviction threshold produce an empty pick list (abstention).
+    """
+    if len(candidates) != len(scores):
+        raise ValueError("candidates and scores must have the same length")
+
+    by_day: dict[str, list[tuple[Candidate, float]]] = defaultdict(list)
+    for candidate, raw_score in zip(candidates, scores):
+        by_day[candidate.day].append((candidate, float(raw_score)))
+
+    selection: dict[str, list[Candidate]] = {}
+    for day, rows in by_day.items():
+        best: dict[str, tuple[Candidate, float]] = {}
+        for candidate, sc in rows:
+            candidate.score = sc
+            candidate.predicted_sign = 1 if sc > 0 else (-1 if sc < 0 else 0)
+            current = best.get(candidate.ticker)
+            if current is None or sc > current[1]:
+                best[candidate.ticker] = (candidate, sc)
+
+        eligible = [
+            (cand, sc)
+            for cand, sc in best.values()
+            if min_score is None or sc >= min_score
+        ]
+        if not eligible:
+            if min_picks > 0:
+                eligible = list(best.values())
+            else:
+                selection[day] = []
+                continue
+
+        ranked = sorted(eligible, key=lambda pair: (-pair[1], pair[0].ticker))
+        keep = max(int(min_picks), math.ceil(top_fraction * len(best)))
+        selection[day] = [cand for cand, _ in ranked[:keep]]
+    return selection
+
+
 def evaluate(
     selection: dict[str, list[Candidate]],
     candidates: list[Candidate],
@@ -255,23 +303,22 @@ def evaluate(
     name: str = "",
     band: float = NOISE_BAND,
     trading_days: set[str] | None = None,
+    slippage_bps: float = 0.0,
 ) -> Metrics:
-    """Measure a selection over a window."""
+    """Measure a selection over a window (optionally net of round-trip slippage)."""
+    slip = float(slippage_bps) / 10_000.0
     picks = [candidate for day in sorted(selection) for candidate in selection[day]]
-    excesses = [candidate.excess for candidate in picks]
+    gross_excesses = [candidate.excess for candidate in picks]
+    excesses = [ex - slip for ex in gross_excesses]
 
     rate, _ = hit_rate(excesses, band)
     calls = [(candidate.predicted_sign, candidate.excess) for candidate in candidates]
     directional, call_count = directional_hit_rate(calls, band)
     mean, (low, high) = mean_bps(excesses), bootstrap_ci(excesses)
 
-    # The plain interval resamples picks one at a time; the clustered one
-    # resamples whole companies, because the same company files again next
-    # week and the picks are not independent. The clustered interval can only
-    # be wider, and it is the one to quote.
     by_company: dict[str, list[float]] = {}
     for candidate in picks:
-        by_company.setdefault(candidate.ticker or "", []).append(candidate.excess)
+        by_company.setdefault(candidate.ticker or "", []).append(candidate.excess - slip)
     cluster_low, cluster_high = cluster_bootstrap_ci(by_company)
 
     ic = spearman(
@@ -282,10 +329,8 @@ def evaluate(
     daily_picks = {
         day: {candidate.ticker for candidate in rows}
         for day, rows in selection.items()
+        if rows
     }
-    # Coverage counts trading days. A headline published on a Sunday is real
-    # information, but the portfolio it lands in is opened on the Monday, so
-    # a Sunday is not a day the system "covered".
     if trading_days is None:
         trading_days = set(days)
     days_with_picks = len([day for day in daily_picks if day in trading_days])
@@ -293,7 +338,7 @@ def evaluate(
     daily_means = []
     for rows in selection.values():
         if rows:
-            daily_means.append(sum(row.excess for row in rows) / len(rows))
+            daily_means.append(sum(row.excess - slip for row in rows) / len(rows))
 
     return Metrics(
         name=name,
@@ -311,7 +356,9 @@ def evaluate(
         turnover=turnover(daily_picks),
         extras={
             "daily_mean_excess_bps": mean_bps(daily_means),
-            "mean_return_bps": mean_bps([candidate.ret for candidate in picks]),
+            "mean_return_bps": mean_bps([candidate.ret - slip for candidate in picks]),
+            "gross_mean_excess_bps": mean_bps(gross_excesses),
+            "slippage_bps": float(slippage_bps),
             "ci_low_bps_clustered": cluster_low,
             "ci_high_bps_clustered": cluster_high,
             "clusters": len(by_company),

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T01:03:04+00:00",
+  "generated_at": "2026-12-09T11:52:25+00:00",
   "channels": [
     {
       "channel": "filing",
@@ -55,6 +55,44 @@
           "directional_hit_rate": 0.4308557371287999,
           "p_value": 0.2143928035982009,
           "p_value_block": 0.16891554222888555
+        },
+        "SYS-BOOSTED": {
+          "name": "SYS-BOOSTED",
+          "label": "Boosted Catalyst×Market ranker (60 trees, ATR-norm)",
+          "kind": "system",
+          "picks": 1609,
+          "hit_rate": 0.4002486016159105,
+          "mean_excess_bps": -3.3948740746303643,
+          "ci_low_bps": -12.902054788817185,
+          "ci_high_bps": 6.429136924601106,
+          "ci_low_bps_clustered": -13.14063917281677,
+          "ci_high_bps_clustered": 7.350077276995667,
+          "clusters": 100,
+          "ic": 0.003434538441201248,
+          "coverage": 0.8874856486796785,
+          "turnover": 0.9896774193548387,
+          "directional_hit_rate": 0.42945000878580214,
+          "p_value": 0.46276861569215394,
+          "p_value_block": 0.41329335332333833
+        },
+        "SYS-SELECTIVE": {
+          "name": "SYS-SELECTIVE",
+          "label": "Boosted + abstention (net of 10 bps slippage)",
+          "kind": "system",
+          "picks": 1060,
+          "hit_rate": 0.3754716981132076,
+          "mean_excess_bps": -11.436522459411128,
+          "ci_low_bps": -22.68013909902182,
+          "ci_high_bps": 0.24905180436984392,
+          "ci_low_bps_clustered": -23.28118394416815,
+          "ci_high_bps_clustered": 1.2285348558125746,
+          "clusters": 98,
+          "ic": 0.003434538441201248,
+          "coverage": 0.5803673938002296,
+          "turnover": 0.9856719367588933,
+          "directional_hit_rate": 0.42945000878580214,
+          "p_value": 0.8025987006496752,
+          "p_value_block": 0.8220889555222389
         },
         "B0": {
           "name": "B0",
@@ -133,6 +171,214 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {
+        "n_estimators": 60,
+        "l2": 5.0,
+        "abstention_quantile": 0.6,
+        "min_score_threshold": 0.0078,
+        "inner_val_net_bps": -6.7,
+        "top_features": [
+          [
+            "dist_52w_high",
+            0.26
+          ],
+          [
+            "ret_1d_atr",
+            0.2049
+          ],
+          [
+            "spy_vol_20d",
+            0.1573
+          ],
+          [
+            "rs_5d_vs_spy",
+            0.1139
+          ],
+          [
+            "atr_pct",
+            0.1103
+          ],
+          [
+            "trend_above_sma50",
+            0.0476
+          ],
+          [
+            "spy_above_sma50",
+            0.0456
+          ],
+          [
+            "rsi_centered",
+            0.039
+          ]
+        ]
+      },
+      "archetypes": [
+        {
+          "archetype": "regulatory · uptrend",
+          "count": 60,
+          "hit_rate": 0.4166666666666667,
+          "gross_excess_bps": 30.120275626580558,
+          "net_excess_bps": 20.120275626580547,
+          "ci_low_bps": -42.23692615086757,
+          "ci_high_bps": 88.8593895627216,
+          "mean_atr_excess": 0.1,
+          "verified": false
+        },
+        {
+          "archetype": "management · uptrend",
+          "count": 927,
+          "hit_rate": 0.42394822006472493,
+          "gross_excess_bps": 15.392135213708087,
+          "net_excess_bps": 5.392135213708078,
+          "ci_low_bps": -6.728152050170859,
+          "ci_high_bps": 17.794129971668163,
+          "mean_atr_excess": 0.04,
+          "verified": false
+        },
+        {
+          "archetype": "mna · uptrend",
+          "count": 296,
+          "hit_rate": 0.42567567567567566,
+          "gross_excess_bps": 9.2979924039234,
+          "net_excess_bps": -0.7020075960766092,
+          "ci_low_bps": -21.528083020437606,
+          "ci_high_bps": 20.213182210973052,
+          "mean_atr_excess": 0.032,
+          "verified": false
+        },
+        {
+          "archetype": "management · downtrend",
+          "count": 724,
+          "hit_rate": 0.42265193370165743,
+          "gross_excess_bps": 9.280724334665111,
+          "net_excess_bps": -0.7192756653348972,
+          "ci_low_bps": -16.197901126618408,
+          "ci_high_bps": 14.206834513040457,
+          "mean_atr_excess": 0.011,
+          "verified": false
+        },
+        {
+          "archetype": "management · rebound",
+          "count": 170,
+          "hit_rate": 0.43529411764705883,
+          "gross_excess_bps": 8.52328973274989,
+          "net_excess_bps": -1.4767102672501196,
+          "ci_low_bps": -28.43170237669897,
+          "ci_high_bps": 25.300635463293855,
+          "mean_atr_excess": 0.039,
+          "verified": false
+        },
+        {
+          "archetype": "management · pullback",
+          "count": 222,
+          "hit_rate": 0.43243243243243246,
+          "gross_excess_bps": 6.7419076035100725,
+          "net_excess_bps": -3.2580923964899355,
+          "ci_low_bps": -25.01801804649319,
+          "ci_high_bps": 18.91294581716545,
+          "mean_atr_excess": 0.013,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · downtrend",
+          "count": 989,
+          "hit_rate": 0.435793731041456,
+          "gross_excess_bps": 2.9583490041140106,
+          "net_excess_bps": -7.041650995885998,
+          "ci_low_bps": -20.364707003869377,
+          "ci_high_bps": 6.4784868546458565,
+          "mean_atr_excess": 0.02,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · uptrend",
+          "count": 1375,
+          "hit_rate": 0.408,
+          "gross_excess_bps": 1.5241627715398534,
+          "net_excess_bps": -8.475837228460156,
+          "ci_low_bps": -19.16820206765662,
+          "ci_high_bps": 2.8205087248727363,
+          "mean_atr_excess": 0.002,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · rebound",
+          "count": 230,
+          "hit_rate": 0.3652173913043478,
+          "gross_excess_bps": -10.454072312895915,
+          "net_excess_bps": -20.454072312895924,
+          "ci_low_bps": -42.3950337259791,
+          "ci_high_bps": 1.915938157885937,
+          "mean_atr_excess": -0.053,
+          "verified": false
+        },
+        {
+          "archetype": "mna · pullback",
+          "count": 71,
+          "hit_rate": 0.352112676056338,
+          "gross_excess_bps": -12.82002926804538,
+          "net_excess_bps": -22.82002926804539,
+          "ci_low_bps": -49.55213374446857,
+          "ci_high_bps": 3.776293607357537,
+          "mean_atr_excess": -0.064,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · downtrend",
+          "count": 40,
+          "hit_rate": 0.5,
+          "gross_excess_bps": -18.062822630560248,
+          "net_excess_bps": -28.06282263056026,
+          "ci_low_bps": -107.99082137422752,
+          "ci_high_bps": 45.84422714547259,
+          "mean_atr_excess": 0.019,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · pullback",
+          "count": 261,
+          "hit_rate": 0.3563218390804598,
+          "gross_excess_bps": -22.353704313372155,
+          "net_excess_bps": -32.35370431337216,
+          "ci_low_bps": -58.3715479979832,
+          "ci_high_bps": -6.592837029749233,
+          "mean_atr_excess": -0.087,
+          "verified": false
+        },
+        {
+          "archetype": "mna · downtrend",
+          "count": 228,
+          "hit_rate": 0.36403508771929827,
+          "gross_excess_bps": -26.70747131370436,
+          "net_excess_bps": -36.70747131370437,
+          "ci_low_bps": -65.01949832861222,
+          "ci_high_bps": -7.934676005669273,
+          "mean_atr_excess": -0.091,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · pullback",
+          "count": 19,
+          "hit_rate": 0.47368421052631576,
+          "gross_excess_bps": -42.71242468434998,
+          "net_excess_bps": -52.71242468434999,
+          "ci_low_bps": -194.99880686003615,
+          "ci_high_bps": 61.875511473973965,
+          "mean_atr_excess": -0.018,
+          "verified": false
+        },
+        {
+          "archetype": "mna · rebound",
+          "count": 68,
+          "hit_rate": 0.3088235294117647,
+          "gross_excess_bps": -64.30234098230875,
+          "net_excess_bps": -74.30234098230876,
+          "ci_low_bps": -135.46921926932242,
+          "ci_high_bps": -26.18539815162518,
+          "mean_atr_excess": -0.222,
+          "verified": false
+        }
+      ],
       "notes": [
         "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
@@ -195,6 +441,44 @@
           "directional_hit_rate": 0.4692334739803094,
           "p_value": 0.13193403298350825,
           "p_value_block": 0.057971014492753624
+        },
+        "SYS-BOOSTED": {
+          "name": "SYS-BOOSTED",
+          "label": "Boosted Catalyst×Market ranker (60 trees, ATR-norm)",
+          "kind": "system",
+          "picks": 1607,
+          "hit_rate": 0.4418170504044804,
+          "mean_excess_bps": 13.95827705305328,
+          "ci_low_bps": -7.841003868819503,
+          "ci_high_bps": 33.96079433054844,
+          "ci_low_bps_clustered": -5.837535449038763,
+          "ci_high_bps_clustered": 35.194473702382254,
+          "clusters": 100,
+          "ic": 0.01207116525381687,
+          "coverage": 0.886337543053961,
+          "turnover": 0.9906330749354005,
+          "directional_hit_rate": 0.4600914205344585,
+          "p_value": 0.5242378810594702,
+          "p_value_block": 0.3488255872063968
+        },
+        "SYS-SELECTIVE": {
+          "name": "SYS-SELECTIVE",
+          "label": "Boosted + abstention (net of 10 bps slippage)",
+          "kind": "system",
+          "picks": 490,
+          "hit_rate": 0.45102040816326533,
+          "mean_excess_bps": 29.967305050587026,
+          "ci_low_bps": -5.009161647782775,
+          "ci_high_bps": 64.64535196093873,
+          "ci_low_bps_clustered": -4.7072693892319135,
+          "ci_high_bps_clustered": 70.10074994567067,
+          "clusters": 93,
+          "ic": 0.01207116525381687,
+          "coverage": 0.27152698048220436,
+          "turnover": 0.9820295983086681,
+          "directional_hit_rate": 0.4600914205344585,
+          "p_value": 0.08395802098950525,
+          "p_value_block": 0.030984507746126936
         },
         "B0": {
           "name": "B0",
@@ -273,6 +557,214 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {
+        "n_estimators": 60,
+        "l2": 5.0,
+        "abstention_quantile": 0.85,
+        "min_score_threshold": 0.0422,
+        "inner_val_net_bps": 14.4,
+        "top_features": [
+          [
+            "dist_52w_high",
+            0.242
+          ],
+          [
+            "rs_5d_vs_spy",
+            0.1722
+          ],
+          [
+            "atr_pct",
+            0.1663
+          ],
+          [
+            "rsi_centered",
+            0.0948
+          ],
+          [
+            "ret_1d_atr",
+            0.0868
+          ],
+          [
+            "type_regulatory",
+            0.0633
+          ],
+          [
+            "trend_above_sma20",
+            0.0574
+          ],
+          [
+            "rvol_log",
+            0.0493
+          ]
+        ]
+      },
+      "archetypes": [
+        {
+          "archetype": "regulatory · uptrend",
+          "count": 60,
+          "hit_rate": 0.5,
+          "gross_excess_bps": 127.83508983485801,
+          "net_excess_bps": 117.835089834858,
+          "ci_low_bps": -8.912592435125129,
+          "ci_high_bps": 245.76759551079942,
+          "mean_atr_excess": 0.379,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · downtrend",
+          "count": 40,
+          "hit_rate": 0.6,
+          "gross_excess_bps": 79.29421183593128,
+          "net_excess_bps": 69.29421183593126,
+          "ci_low_bps": -88.66133589794083,
+          "ci_high_bps": 221.17227673061572,
+          "mean_atr_excess": 0.244,
+          "verified": false
+        },
+        {
+          "archetype": "mna · uptrend",
+          "count": 295,
+          "hit_rate": 0.4576271186440678,
+          "gross_excess_bps": 48.223311938750086,
+          "net_excess_bps": 38.22331193875008,
+          "ci_low_bps": -14.498950882567703,
+          "ci_high_bps": 91.30722659240078,
+          "mean_atr_excess": 0.187,
+          "verified": false
+        },
+        {
+          "archetype": "management · pullback",
+          "count": 222,
+          "hit_rate": 0.5045045045045045,
+          "gross_excess_bps": 41.435087622373686,
+          "net_excess_bps": 31.435087622373675,
+          "ci_low_bps": -18.86162923138773,
+          "ci_high_bps": 78.59991719746837,
+          "mean_atr_excess": 0.131,
+          "verified": false
+        },
+        {
+          "archetype": "management · uptrend",
+          "count": 927,
+          "hit_rate": 0.44983818770226536,
+          "gross_excess_bps": 30.38026378244432,
+          "net_excess_bps": 20.38026378244431,
+          "ci_low_bps": -4.362059425676005,
+          "ci_high_bps": 46.29364596515415,
+          "mean_atr_excess": 0.079,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · uptrend",
+          "count": 1375,
+          "hit_rate": 0.4632727272727273,
+          "gross_excess_bps": 14.506193300611733,
+          "net_excess_bps": 4.506193300611726,
+          "ci_low_bps": -16.641728085534034,
+          "ci_high_bps": 25.798045735996112,
+          "mean_atr_excess": 0.027,
+          "verified": false
+        },
+        {
+          "archetype": "management · downtrend",
+          "count": 723,
+          "hit_rate": 0.4426002766251729,
+          "gross_excess_bps": 9.176666656787873,
+          "net_excess_bps": -0.8233333432121361,
+          "ci_low_bps": -37.18423064510493,
+          "ci_high_bps": 36.59189793269132,
+          "mean_atr_excess": -0.03,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · downtrend",
+          "count": 988,
+          "hit_rate": 0.4271255060728745,
+          "gross_excess_bps": 8.340359750811466,
+          "net_excess_bps": -1.659640249188542,
+          "ci_low_bps": -28.11289349194759,
+          "ci_high_bps": 25.133763296735708,
+          "mean_atr_excess": -0.017,
+          "verified": false
+        },
+        {
+          "archetype": "mna · pullback",
+          "count": 71,
+          "hit_rate": 0.39436619718309857,
+          "gross_excess_bps": 5.7595989832489325,
+          "net_excess_bps": -4.240401016751076,
+          "ci_low_bps": -98.65637020574007,
+          "ci_high_bps": 86.51113027049507,
+          "mean_atr_excess": -0.118,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · pullback",
+          "count": 19,
+          "hit_rate": 0.42105263157894735,
+          "gross_excess_bps": 2.985749503815997,
+          "net_excess_bps": -7.014250496184012,
+          "ci_low_bps": -302.7893947022457,
+          "ci_high_bps": 299.9810165648289,
+          "mean_atr_excess": 0.043,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · pullback",
+          "count": 261,
+          "hit_rate": 0.41762452107279696,
+          "gross_excess_bps": -0.7560365877677735,
+          "net_excess_bps": -10.756036587767783,
+          "ci_low_bps": -64.93674865578079,
+          "ci_high_bps": 40.9822210277756,
+          "mean_atr_excess": -0.025,
+          "verified": false
+        },
+        {
+          "archetype": "management · rebound",
+          "count": 170,
+          "hit_rate": 0.38235294117647056,
+          "gross_excess_bps": -15.76339444889591,
+          "net_excess_bps": -25.763394448895916,
+          "ci_low_bps": -79.68386906343396,
+          "ci_high_bps": 31.673756597746518,
+          "mean_atr_excess": -0.024,
+          "verified": false
+        },
+        {
+          "archetype": "mna · downtrend",
+          "count": 228,
+          "hit_rate": 0.41228070175438597,
+          "gross_excess_bps": -23.30034782329568,
+          "net_excess_bps": -33.30034782329568,
+          "ci_low_bps": -94.23964226787268,
+          "ci_high_bps": 29.152113323806972,
+          "mean_atr_excess": -0.121,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · rebound",
+          "count": 230,
+          "hit_rate": 0.3739130434782609,
+          "gross_excess_bps": -43.19274124442507,
+          "net_excess_bps": -53.192741244425065,
+          "ci_low_bps": -97.65068443160148,
+          "ci_high_bps": -7.853161999599587,
+          "mean_atr_excess": -0.189,
+          "verified": false
+        },
+        {
+          "archetype": "mna · rebound",
+          "count": 68,
+          "hit_rate": 0.29411764705882354,
+          "gross_excess_bps": -91.43466756152141,
+          "net_excess_bps": -101.43466756152141,
+          "ci_low_bps": -179.9241312249813,
+          "ci_high_bps": -23.025133794784054,
+          "mean_atr_excess": -0.32,
+          "verified": false
+        }
+      ],
       "notes": [
         "The filings channel's events come from the SEC's own item codes, not from the language model. What this table measures is a statistical model over event types — it is **not** a measurement of the extraction.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
@@ -295,46 +787,84 @@
         "report_start": "2026-12-01",
         "report_end": "2026-12-31"
       },
-      "report_rows": 834,
+      "report_rows": 863,
       "report_days": 5,
       "systems": {
         "SYS-FIXED": {
           "name": "SYS-FIXED",
           "label": "Fixed priority score (nothing fitted)",
           "kind": "system",
-          "picks": 33,
-          "hit_rate": 0.5151515151515151,
-          "mean_excess_bps": -39.617990562261106,
-          "ci_low_bps": -161.20638590640897,
-          "ci_high_bps": 73.73782083611859,
-          "ci_low_bps_clustered": -186.6881939096856,
-          "ci_high_bps_clustered": 99.93948716058449,
-          "clusters": 24,
-          "ic": 0.07832747617550007,
+          "picks": 34,
+          "hit_rate": 0.5294117647058824,
+          "mean_excess_bps": -27.594131679428703,
+          "ci_low_bps": -144.3443026695215,
+          "ci_high_bps": 77.62044344928675,
+          "ci_low_bps_clustered": -168.74983288127444,
+          "ci_high_bps_clustered": 102.88501489822026,
+          "clusters": 25,
+          "ic": 0.08281298192168614,
           "coverage": 0.8,
-          "turnover": 0.9057264957264958,
-          "directional_hit_rate": 0.4909090909090909,
-          "p_value": 0.52023988005997,
-          "p_value_block": 0.5182408795602199
+          "turnover": 0.8877777777777778,
+          "directional_hit_rate": 0.49271137026239065,
+          "p_value": 0.6586706646676662,
+          "p_value_block": 0.6711644177911045
         },
         "SYS-LEARNED": {
           "name": "SYS-LEARNED",
-          "label": "Learned ranker (L2=10, fitted on the train window)",
+          "label": "Learned ranker (L2=0.1, fitted on the train window)",
           "kind": "system",
-          "picks": 33,
-          "hit_rate": 0.42424242424242425,
-          "mean_excess_bps": -39.330754771040795,
-          "ci_low_bps": -120.460161418052,
-          "ci_high_bps": 42.68757712145823,
-          "ci_low_bps_clustered": -154.3695620365319,
-          "ci_high_bps_clustered": 61.035601843341915,
+          "picks": 34,
+          "hit_rate": 0.4411764705882353,
+          "mean_excess_bps": -18.7340498640932,
+          "ci_low_bps": -94.15873219140484,
+          "ci_high_bps": 52.78126751486004,
+          "ci_low_bps_clustered": -115.07589405803522,
+          "ci_high_bps_clustered": 62.884482107106905,
           "clusters": 24,
-          "ic": -0.12318375419523146,
+          "ic": -0.10085775624784293,
           "coverage": 0.8,
-          "turnover": 0.9032467532467532,
-          "directional_hit_rate": 0.4184652278177458,
-          "p_value": 0.5152423788105946,
-          "p_value_block": 0.5217391304347826
+          "turnover": 0.9037878787878788,
+          "directional_hit_rate": 0.3847045191193511,
+          "p_value": 0.7616191904047976,
+          "p_value_block": 0.7641179410294853
+        },
+        "SYS-BOOSTED": {
+          "name": "SYS-BOOSTED",
+          "label": "Boosted Catalyst×Market ranker (60 trees, ATR-norm)",
+          "kind": "system",
+          "picks": 34,
+          "hit_rate": 0.17647058823529413,
+          "mean_excess_bps": -170.17865058125133,
+          "ci_low_bps": -270.8028706563765,
+          "ci_high_bps": -67.07284753423205,
+          "ci_low_bps_clustered": -291.5399801853303,
+          "ci_high_bps_clustered": -29.265951037691895,
+          "clusters": 18,
+          "ic": -0.37206448350954424,
+          "coverage": 0.8,
+          "turnover": 0.6354545454545455,
+          "directional_hit_rate": 0.2630359212050985,
+          "p_value": 0.0034982508745627187,
+          "p_value_block": 0.004497751124437781
+        },
+        "SYS-SELECTIVE": {
+          "name": "SYS-SELECTIVE",
+          "label": "Boosted + abstention (net of 10 bps slippage)",
+          "kind": "system",
+          "picks": 34,
+          "hit_rate": 0.17647058823529413,
+          "mean_excess_bps": -180.17865058125133,
+          "ci_low_bps": -280.8028706563765,
+          "ci_high_bps": -77.07284753423205,
+          "ci_low_bps_clustered": -301.5399801853303,
+          "ci_high_bps_clustered": -39.2659510376919,
+          "clusters": 18,
+          "ic": -0.37206448350954424,
+          "coverage": 0.8,
+          "turnover": 0.6354545454545455,
+          "directional_hit_rate": 0.2630359212050985,
+          "p_value": 0.0034982508745627187,
+          "p_value_block": 0.004497751124437781
         },
         "B0": {
           "name": "B0",
@@ -432,6 +962,335 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {
+        "n_estimators": 60,
+        "l2": 5.0,
+        "abstention_quantile": 0.6,
+        "min_score_threshold": 0.053,
+        "inner_val_net_bps": 424.8,
+        "top_features": [
+          [
+            "spy_vol_20d",
+            0.4049
+          ],
+          [
+            "atr_pct",
+            0.1922
+          ],
+          [
+            "rvol_log",
+            0.1844
+          ],
+          [
+            "ret_1d_atr",
+            0.1116
+          ],
+          [
+            "rs_5d_vs_spy",
+            0.0696
+          ],
+          [
+            "rsi_centered",
+            0.0256
+          ],
+          [
+            "log_outlets",
+            0.0045
+          ],
+          [
+            "pos_x_rvol",
+            0.0038
+          ]
+        ]
+      },
+      "archetypes": [
+        {
+          "archetype": "management · neutral · uptrend",
+          "count": 13,
+          "hit_rate": 0.8461538461538461,
+          "gross_excess_bps": 175.00227999888818,
+          "net_excess_bps": 165.00227999888816,
+          "ci_low_bps": 82.51821610594389,
+          "ci_high_bps": 235.3511977258301,
+          "mean_atr_excess": 0.716,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · pullback",
+          "count": 12,
+          "hit_rate": 0.5,
+          "gross_excess_bps": 90.8538742127806,
+          "net_excess_bps": 80.85387421278058,
+          "ci_low_bps": 25.172104679322317,
+          "ci_high_bps": 142.09432647354905,
+          "mean_atr_excess": 0.449,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · pullback",
+          "count": 32,
+          "hit_rate": 0.5625,
+          "gross_excess_bps": 79.49076626439272,
+          "net_excess_bps": 69.4907662643927,
+          "ci_low_bps": 26.013618659673366,
+          "ci_high_bps": 114.09321957890943,
+          "mean_atr_excess": 0.361,
+          "verified": true
+        },
+        {
+          "archetype": "guidance · positive · uptrend",
+          "count": 10,
+          "hit_rate": 0.6,
+          "gross_excess_bps": 66.96910104950682,
+          "net_excess_bps": 56.96910104950681,
+          "ci_low_bps": -34.680606860303115,
+          "ci_high_bps": 148.40310534005184,
+          "mean_atr_excess": 0.33,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · negative · uptrend",
+          "count": 15,
+          "hit_rate": 0.6,
+          "gross_excess_bps": 56.24806534332053,
+          "net_excess_bps": 46.24806534332052,
+          "ci_low_bps": -9.575705448062035,
+          "ci_high_bps": 96.30099840643703,
+          "mean_atr_excess": 0.266,
+          "verified": false
+        },
+        {
+          "archetype": "financing · positive · uptrend",
+          "count": 19,
+          "hit_rate": 0.631578947368421,
+          "gross_excess_bps": 50.69737343025112,
+          "net_excess_bps": 40.69737343025111,
+          "ci_low_bps": -56.780179072751906,
+          "ci_high_bps": 126.04004566425694,
+          "mean_atr_excess": 0.331,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · positive · uptrend",
+          "count": 20,
+          "hit_rate": 0.65,
+          "gross_excess_bps": 35.40795648623818,
+          "net_excess_bps": 25.40795648623817,
+          "ci_low_bps": -111.0373247477842,
+          "ci_high_bps": 116.836762846669,
+          "mean_atr_excess": 0.425,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · uptrend",
+          "count": 15,
+          "hit_rate": 0.4666666666666667,
+          "gross_excess_bps": 34.65862249103909,
+          "net_excess_bps": 24.658622491039083,
+          "ci_low_bps": -69.63461946805556,
+          "ci_high_bps": 131.24822231104895,
+          "mean_atr_excess": 0.291,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · positive · uptrend",
+          "count": 14,
+          "hit_rate": 0.5714285714285714,
+          "gross_excess_bps": 31.950651092934997,
+          "net_excess_bps": 21.95065109293499,
+          "ci_low_bps": -42.4221768559275,
+          "ci_high_bps": 86.34189194327956,
+          "mean_atr_excess": 0.161,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · uptrend",
+          "count": 78,
+          "hit_rate": 0.48717948717948717,
+          "gross_excess_bps": 24.805636309842473,
+          "net_excess_bps": 14.805636309842466,
+          "ci_low_bps": -36.667935273022756,
+          "ci_high_bps": 58.22214761581218,
+          "mean_atr_excess": 0.189,
+          "verified": false
+        },
+        {
+          "archetype": "guidance · negative · downtrend",
+          "count": 14,
+          "hit_rate": 0.21428571428571427,
+          "gross_excess_bps": 24.283606811257613,
+          "net_excess_bps": 14.283606811257604,
+          "ci_low_bps": -70.96500650159832,
+          "ci_high_bps": 112.69542316897517,
+          "mean_atr_excess": 0.008,
+          "verified": false
+        },
+        {
+          "archetype": "other · negative · uptrend",
+          "count": 16,
+          "hit_rate": 0.625,
+          "gross_excess_bps": 7.889771453298694,
+          "net_excess_bps": -2.1102285467013147,
+          "ci_low_bps": -179.74310676033107,
+          "ci_high_bps": 144.73049449375807,
+          "mean_atr_excess": 0.169,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · downtrend",
+          "count": 68,
+          "hit_rate": 0.4264705882352941,
+          "gross_excess_bps": 6.396551064866614,
+          "net_excess_bps": -3.603448935133395,
+          "ci_low_bps": -57.51049967744438,
+          "ci_high_bps": 47.920014267356144,
+          "mean_atr_excess": 0.109,
+          "verified": false
+        },
+        {
+          "archetype": "management · negative · pullback",
+          "count": 15,
+          "hit_rate": 0.0,
+          "gross_excess_bps": -24.554723907495912,
+          "net_excess_bps": -34.55472390749592,
+          "ci_low_bps": -40.374579009246894,
+          "ci_high_bps": -25.824941254869444,
+          "mean_atr_excess": -0.178,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · rebound",
+          "count": 54,
+          "hit_rate": 0.3148148148148148,
+          "gross_excess_bps": -65.16496649854065,
+          "net_excess_bps": -75.16496649854065,
+          "ci_low_bps": -157.42421663639948,
+          "ci_high_bps": 8.499482374902485,
+          "mean_atr_excess": -0.089,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · downtrend",
+          "count": 19,
+          "hit_rate": 0.3157894736842105,
+          "gross_excess_bps": -72.1718966308037,
+          "net_excess_bps": -82.1718966308037,
+          "ci_low_bps": -160.03398787961808,
+          "ci_high_bps": -13.126790327358567,
+          "mean_atr_excess": -0.103,
+          "verified": false
+        },
+        {
+          "archetype": "management · neutral · downtrend",
+          "count": 13,
+          "hit_rate": 0.3076923076923077,
+          "gross_excess_bps": -75.97396371703707,
+          "net_excess_bps": -85.97396371703707,
+          "ci_low_bps": -180.95530383599842,
+          "ci_high_bps": 16.268446637934154,
+          "mean_atr_excess": -0.14,
+          "verified": false
+        },
+        {
+          "archetype": "guidance · positive · downtrend",
+          "count": 16,
+          "hit_rate": 0.25,
+          "gross_excess_bps": -83.6482867443393,
+          "net_excess_bps": -93.64828674433932,
+          "ci_low_bps": -215.00230644125685,
+          "ci_high_bps": 51.59114084900085,
+          "mean_atr_excess": -0.212,
+          "verified": false
+        },
+        {
+          "archetype": "other · negative · downtrend",
+          "count": 10,
+          "hit_rate": 0.3,
+          "gross_excess_bps": -110.82186359574786,
+          "net_excess_bps": -120.82186359574787,
+          "ci_low_bps": -255.45702377368136,
+          "ci_high_bps": -8.403752773743548,
+          "mean_atr_excess": -0.146,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · positive · downtrend",
+          "count": 16,
+          "hit_rate": 0.3125,
+          "gross_excess_bps": -201.31383926904152,
+          "net_excess_bps": -211.31383926904155,
+          "ci_low_bps": -359.0822479740676,
+          "ci_high_bps": -62.38003935226235,
+          "mean_atr_excess": -0.078,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · negative · downtrend",
+          "count": 46,
+          "hit_rate": 0.17391304347826086,
+          "gross_excess_bps": -224.74680014068173,
+          "net_excess_bps": -234.74680014068176,
+          "ci_low_bps": -317.220548244585,
+          "ci_high_bps": -151.6662444185248,
+          "mean_atr_excess": -0.187,
+          "verified": false
+        },
+        {
+          "archetype": "management · negative · downtrend",
+          "count": 11,
+          "hit_rate": 0.36363636363636365,
+          "gross_excess_bps": -231.02034485264974,
+          "net_excess_bps": -241.02034485264974,
+          "ci_low_bps": -404.59355563099496,
+          "ci_high_bps": -75.41089597097178,
+          "mean_atr_excess": -0.206,
+          "verified": false
+        },
+        {
+          "archetype": "product · negative · rebound",
+          "count": 17,
+          "hit_rate": 0.058823529411764705,
+          "gross_excess_bps": -263.13728236170516,
+          "net_excess_bps": -273.13728236170516,
+          "ci_low_bps": -361.4806833336556,
+          "ci_high_bps": -162.93273121849776,
+          "mean_atr_excess": -0.416,
+          "verified": false
+        },
+        {
+          "archetype": "guidance · positive · rebound",
+          "count": 16,
+          "hit_rate": 0.375,
+          "gross_excess_bps": -292.69568673980893,
+          "net_excess_bps": -302.69568673980893,
+          "ci_low_bps": -530.2209860529067,
+          "ci_high_bps": -52.72108512911432,
+          "mean_atr_excess": -0.39,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · unclear · downtrend",
+          "count": 12,
+          "hit_rate": 0.0,
+          "gross_excess_bps": -314.4986059192636,
+          "net_excess_bps": -324.4986059192636,
+          "ci_low_bps": -437.7491699468424,
+          "ci_high_bps": -213.25225580116123,
+          "mean_atr_excess": -0.36,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · rebound",
+          "count": 10,
+          "hit_rate": 0.4,
+          "gross_excess_bps": -360.64052344561355,
+          "net_excess_bps": -370.6405234456136,
+          "ci_low_bps": -677.0725110903298,
+          "ci_high_bps": -58.66140819949513,
+          "mean_atr_excess": -0.3,
+          "verified": false
+        }
+      ],
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
@@ -462,38 +1321,76 @@
           "label": "Fixed priority score (nothing fitted)",
           "kind": "system",
           "picks": 26,
-          "hit_rate": 0.6153846153846154,
-          "mean_excess_bps": 37.19615825963999,
-          "ci_low_bps": -92.00331150899932,
-          "ci_high_bps": 157.6575977754742,
-          "ci_low_bps_clustered": -101.07056665212114,
-          "ci_high_bps_clustered": 158.85601214326653,
+          "hit_rate": 0.6538461538461539,
+          "mean_excess_bps": 57.78886087899752,
+          "ci_low_bps": -63.9654290235891,
+          "ci_high_bps": 170.091629117474,
+          "ci_low_bps_clustered": -83.72791811225464,
+          "ci_high_bps_clustered": 170.22210723962564,
           "clusters": 21,
-          "ic": 0.13951683917189708,
+          "ic": 0.13301861600102882,
           "coverage": 0.8,
           "turnover": 0.9636363636363636,
           "directional_hit_rate": 0.5526315789473685,
-          "p_value": 0.4912543728135932,
-          "p_value_block": 0.4927536231884058
+          "p_value": 0.2943528235882059,
+          "p_value_block": 0.28835582208895555
         },
         "SYS-LEARNED": {
           "name": "SYS-LEARNED",
-          "label": "Learned ranker (L2=10, fitted on the train window)",
+          "label": "Learned ranker (L2=1, fitted on the train window)",
           "kind": "system",
           "picks": 26,
           "hit_rate": 0.5769230769230769,
-          "mean_excess_bps": 52.022146640522145,
-          "ci_low_bps": -27.781503701607974,
-          "ci_high_bps": 123.89975015709065,
-          "ci_low_bps_clustered": -28.624578188305264,
-          "ci_high_bps_clustered": 124.95340023707301,
-          "clusters": 21,
-          "ic": -0.019032669302980504,
+          "mean_excess_bps": 40.22437405905594,
+          "ci_low_bps": -28.44714333690494,
+          "ci_high_bps": 104.29798906159765,
+          "ci_low_bps_clustered": -38.663425781462315,
+          "ci_high_bps_clustered": 106.15917726239961,
+          "clusters": 20,
+          "ic": 1.973712988102633e-05,
           "coverage": 0.8,
-          "turnover": 0.906969696969697,
-          "directional_hit_rate": 0.5018656716417911,
-          "p_value": 0.3458270864567716,
-          "p_value_block": 0.34132933533233384
+          "turnover": 0.9054545454545455,
+          "directional_hit_rate": 0.42350746268656714,
+          "p_value": 0.46026986506746626,
+          "p_value_block": 0.45827086456771615
+        },
+        "SYS-BOOSTED": {
+          "name": "SYS-BOOSTED",
+          "label": "Boosted Catalyst×Market ranker (20 trees, ATR-norm)",
+          "kind": "system",
+          "picks": 26,
+          "hit_rate": 0.3076923076923077,
+          "mean_excess_bps": -148.18162411788038,
+          "ci_low_bps": -282.0954896024689,
+          "ci_high_bps": -18.70462610859139,
+          "ci_low_bps_clustered": -297.2557909742904,
+          "ci_high_bps_clustered": 3.1792392087271537,
+          "clusters": 18,
+          "ic": -0.14623883905393917,
+          "coverage": 0.8,
+          "turnover": 0.8418181818181818,
+          "directional_hit_rate": 0.35074626865671643,
+          "p_value": 0.005997001499250375,
+          "p_value_block": 0.004497751124437781
+        },
+        "SYS-SELECTIVE": {
+          "name": "SYS-SELECTIVE",
+          "label": "Boosted + abstention (net of 10 bps slippage)",
+          "kind": "system",
+          "picks": 2,
+          "hit_rate": 0.0,
+          "mean_excess_bps": -4.7381728499684606,
+          "ci_low_bps": -4.7381728499684606,
+          "ci_high_bps": -4.7381728499684606,
+          "ci_low_bps_clustered": null,
+          "ci_high_bps_clustered": null,
+          "clusters": 1,
+          "ic": -0.14623883905393917,
+          "coverage": 0.4,
+          "turnover": 0.0,
+          "directional_hit_rate": 0.35074626865671643,
+          "p_value": 0.9725137431284357,
+          "p_value_block": 0.9735132433783108
         },
         "B0": {
           "name": "B0",
@@ -591,6 +1488,202 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {
+        "n_estimators": 20,
+        "l2": 5.0,
+        "abstention_quantile": 0.75,
+        "min_score_threshold": 0.0623,
+        "inner_val_net_bps": null,
+        "top_features": [
+          [
+            "spy_vol_20d",
+            0.6432
+          ],
+          [
+            "atr_pct",
+            0.1362
+          ],
+          [
+            "rvol_log",
+            0.1077
+          ],
+          [
+            "ret_1d_atr",
+            0.0822
+          ],
+          [
+            "rsi_centered",
+            0.0307
+          ]
+        ]
+      },
+      "archetypes": [
+        {
+          "archetype": "other · positive · pullback",
+          "count": 10,
+          "hit_rate": 0.6,
+          "gross_excess_bps": 111.91511405999643,
+          "net_excess_bps": 101.91511405999643,
+          "ci_low_bps": 42.83757273457744,
+          "ci_high_bps": 167.92794725913708,
+          "mean_atr_excess": 0.546,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · downtrend",
+          "count": 34,
+          "hit_rate": 0.6176470588235294,
+          "gross_excess_bps": 80.95466936394324,
+          "net_excess_bps": 70.95466936394322,
+          "ci_low_bps": 1.229300098658431,
+          "ci_high_bps": 145.41370856222574,
+          "mean_atr_excess": 0.314,
+          "verified": true
+        },
+        {
+          "archetype": "product · positive · uptrend",
+          "count": 49,
+          "hit_rate": 0.6122448979591837,
+          "gross_excess_bps": 74.32063443288845,
+          "net_excess_bps": 64.32063443288845,
+          "ci_low_bps": 17.583027315438436,
+          "ci_high_bps": 110.7493202560075,
+          "mean_atr_excess": 0.348,
+          "verified": true
+        },
+        {
+          "archetype": "product · positive · pullback",
+          "count": 26,
+          "hit_rate": 0.5769230769230769,
+          "gross_excess_bps": 68.28449332811242,
+          "net_excess_bps": 58.284493328112404,
+          "ci_low_bps": 14.061315385934119,
+          "ci_high_bps": 104.85071644894452,
+          "mean_atr_excess": 0.318,
+          "verified": true
+        },
+        {
+          "archetype": "financing · positive · uptrend",
+          "count": 17,
+          "hit_rate": 0.5882352941176471,
+          "gross_excess_bps": 34.52037046715118,
+          "net_excess_bps": 24.52037046715117,
+          "ci_low_bps": -77.4498061852502,
+          "ci_high_bps": 120.68916569810891,
+          "mean_atr_excess": 0.253,
+          "verified": false
+        },
+        {
+          "archetype": "earnings · positive · uptrend",
+          "count": 11,
+          "hit_rate": 0.45454545454545453,
+          "gross_excess_bps": 17.517522029422242,
+          "net_excess_bps": 7.517522029422231,
+          "ci_low_bps": -71.93777021542701,
+          "ci_high_bps": 88.36021298290868,
+          "mean_atr_excess": 0.112,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · uptrend",
+          "count": 11,
+          "hit_rate": 0.36363636363636365,
+          "gross_excess_bps": 9.822222879700997,
+          "net_excess_bps": -0.17777712029901335,
+          "ci_low_bps": -121.70130528716125,
+          "ci_high_bps": 140.89006484254614,
+          "mean_atr_excess": 0.216,
+          "verified": false
+        },
+        {
+          "archetype": "management · negative · pullback",
+          "count": 13,
+          "hit_rate": 0.0,
+          "gross_excess_bps": -30.374579009246894,
+          "net_excess_bps": -40.374579009246894,
+          "ci_low_bps": -40.374579009246894,
+          "ci_high_bps": -40.374579009246894,
+          "mean_atr_excess": -0.215,
+          "verified": false
+        },
+        {
+          "archetype": "product · positive · rebound",
+          "count": 32,
+          "hit_rate": 0.40625,
+          "gross_excess_bps": -32.04706431043369,
+          "net_excess_bps": -42.047064310433704,
+          "ci_low_bps": -161.89934201769293,
+          "ci_high_bps": 73.25753197071091,
+          "mean_atr_excess": -0.017,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · positive · uptrend",
+          "count": 11,
+          "hit_rate": 0.5454545454545454,
+          "gross_excess_bps": -37.04067941141279,
+          "net_excess_bps": -47.040679411412796,
+          "ci_low_bps": -295.3940850524086,
+          "ci_high_bps": 106.52000544783229,
+          "mean_atr_excess": 0.101,
+          "verified": false
+        },
+        {
+          "archetype": "other · negative · uptrend",
+          "count": 10,
+          "hit_rate": 0.5,
+          "gross_excess_bps": -37.68239539152485,
+          "net_excess_bps": -47.68239539152486,
+          "ci_low_bps": -331.2385661299789,
+          "ci_high_bps": 149.9033866808525,
+          "mean_atr_excess": 0.073,
+          "verified": false
+        },
+        {
+          "archetype": "guidance · positive · downtrend",
+          "count": 11,
+          "hit_rate": 0.2727272727272727,
+          "gross_excess_bps": -42.505937875992686,
+          "net_excess_bps": -52.50593787599269,
+          "ci_low_bps": -213.67333408982736,
+          "ci_high_bps": 133.22004760430315,
+          "mean_atr_excess": -0.193,
+          "verified": false
+        },
+        {
+          "archetype": "management · neutral · downtrend",
+          "count": 10,
+          "hit_rate": 0.3,
+          "gross_excess_bps": -52.10852688455702,
+          "net_excess_bps": -62.10852688455703,
+          "ci_low_bps": -160.35564658282678,
+          "ci_high_bps": 45.16657112821862,
+          "mean_atr_excess": -0.129,
+          "verified": false
+        },
+        {
+          "archetype": "other · positive · downtrend",
+          "count": 14,
+          "hit_rate": 0.35714285714285715,
+          "gross_excess_bps": -56.85394644449282,
+          "net_excess_bps": -66.85394644449283,
+          "ci_low_bps": -160.82864775093503,
+          "ci_high_bps": 16.371247325226573,
+          "mean_atr_excess": -0.078,
+          "verified": false
+        },
+        {
+          "archetype": "regulatory · negative · downtrend",
+          "count": 18,
+          "hit_rate": 0.2222222222222222,
+          "gross_excess_bps": -254.7385459833908,
+          "net_excess_bps": -264.7385459833908,
+          "ci_low_bps": -426.5217163361804,
+          "ci_high_bps": -96.73000586497729,
+          "mean_atr_excess": -0.162,
+          "verified": false
+        }
+      ],
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
@@ -731,6 +1824,8 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {},
+      "archetypes": [],
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",
@@ -870,6 +1965,8 @@
           "p_value_block": null
         }
       },
+      "boosted_tuning": {},
+      "archetypes": [],
       "notes": [
         "The news channel is where the language model sits. Its corpus now reaches back before its own train window, because the frozen November train window was **backfilled** per company from the feed's own history rather than collected — so the two windows were not gathered the same way. The channel is therefore measured twice: once on every headline collected, and once on the backfilled headlines alone, where both windows share one collection rule. The split was frozen before the backfill existed and has not been moved since.",
         "The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.",

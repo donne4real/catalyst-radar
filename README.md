@@ -92,17 +92,20 @@ Run it yourself:
 
 ```bash
 pip install -e .
-catalyst-radar collect        # pull filings and headlines into the store
-catalyst-radar extract        # read the headlines with a model, apply the guards
-catalyst-radar extract-status # what each extractor has produced
-catalyst-radar corpus export  # write new headlines to the durable file
-catalyst-radar prices fetch --all         # the daily price history
-catalyst-radar prices join --channel news # measure what the flagged stocks did
-catalyst-radar returns export # write the measured returns to the durable file
-catalyst-radar report         # render the daily digest
-catalyst-radar eval --channel both --horizon 1,5 --out results.md
+catalyst-radar collect                       # pull 8-K filings and headlines into the store
+catalyst-radar sec-signals collect           # pull Form 4 open-market buys, 13D activists & dilution alerts
+catalyst-radar extract --channel news        # read headlines with materiality/recap/surprise metadata
+catalyst-radar extract --channel filing      # read recent 8-K filings (including Exhibit 99.1)
+catalyst-radar prices fetch --all --auto     # daily OHLCV bars (120+ day technical lookback)
+catalyst-radar prices join --channel news    # measure forward returns
+catalyst-radar board --live-quotes           # Morning Action Board (Actionable / Watch / Avoid + pre-market gaps)
+catalyst-radar paper replay --days 30        # zero-lookahead paper-trade replay (next-open, 1.5x ATR stop, 10 bps slippage)
+catalyst-radar report --since-days 2 --live-quotes --out digest.md
+catalyst-radar publish --live-quotes --out site/data
+catalyst-radar eval --channel both --horizon 1,5 --out results.md --json-out site/data/evaluation.json
 catalyst-radar features --channel both --horizon 1,5 --out reports/features.md
-catalyst-radar counts         # what is in the store
+python scripts/run_premarket.py              # local 08:15 ET / 09:45 ET pre-market runner
+python scripts/snapshot_universe.py --index sp400 --out config/universe-sp400.txt
 ```
 
 Or from a clone without installing: `python scripts/cr.py collect`.

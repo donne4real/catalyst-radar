@@ -190,6 +190,37 @@ CREATE TABLE IF NOT EXISTS sec_signals (
     run_id           TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_sec_signals_ticker_date ON sec_signals(ticker, filing_date);
+
+-- Simulated paper-trade ledger for Action Board setups (net of slippage & ATR stops).
+CREATE TABLE IF NOT EXISTS paper_trades (
+    id              INTEGER PRIMARY KEY,
+    signal_date     TEXT NOT NULL,
+    ticker          TEXT NOT NULL,
+    company         TEXT,
+    archetype       TEXT,
+    conviction      INTEGER,
+    regime_stance   TEXT,
+    stop_pct        REAL,
+    horizon_days    INTEGER NOT NULL DEFAULT 5,
+    status          TEXT NOT NULL DEFAULT 'pending',
+    entry_date      TEXT,
+    entry_price     REAL,
+    stop_level      REAL,
+    target_level    REAL,
+    exit_date       TEXT,
+    exit_price      REAL,
+    gross_ret       REAL,
+    net_ret         REAL,
+    benchmark_ret   REAL,
+    net_excess_bps  REAL,
+    r_multiple      REAL,
+    lead_summary    TEXT,
+    lead_url        TEXT,
+    created_at      TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_paper_trades_unique
+    ON paper_trades(signal_date, ticker);
+CREATE INDEX IF NOT EXISTS idx_paper_trades_status ON paper_trades(status);
 """
 
 def utcnow() -> str:
@@ -851,6 +882,7 @@ class Store:
             "event_returns": one("SELECT COUNT(*) FROM event_returns"),
             "insider_trades": one("SELECT COUNT(*) FROM insider_trades"),
             "sec_signals": one("SELECT COUNT(*) FROM sec_signals"),
+            "paper_trades": one("SELECT COUNT(*) FROM paper_trades"),
         }
 
     def recent_filings(self, limit: int = 50) -> list[sqlite3.Row]:

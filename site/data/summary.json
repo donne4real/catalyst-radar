@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:26:31+00:00",
+  "generated_at": "2026-12-09T11:52:26+00:00",
   "counts": {
     "filings": 35982,
     "runs": 17,
@@ -36,6 +36,7 @@
     "prices": 1026850,
     "event_returns": 41063,
     "insider_trades": 0,
-    "sec_signals": 1
+    "sec_signals": 1,
+    "paper_trades": 66
   }
 }

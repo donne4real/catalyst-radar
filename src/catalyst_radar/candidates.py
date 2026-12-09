@@ -119,18 +119,16 @@ def load_aliases(path: Path | str | None) -> dict[str, list[str]]:
 
 
 def _matches(text: str, phrase: str) -> bool:
-    """Whole-word, whole-phrase match inside `text`."""
-    if not phrase:
+    """Whole-word, whole-phrase match inside already-folded `text`."""
+    if not phrase or not text:
         return False
-    words = [w for w in phrase.split() if w]
-    if not words:
+    # `fold()` collapses all non-[0-9a-z] characters to single spaces, so
+    # space-padded substring lookup is an exact O(N) whole-word match.
+    padded = f" {text} "
+    needle = f" {' '.join(phrase.split())} "
+    if needle == "  ":
         return False
-    pattern = (
-        r"(?<![0-9a-z])"
-        + r"\s+".join(re.escape(word) for word in words)
-        + r"(?![0-9a-z])"
-    )
-    return re.search(pattern, text) is not None
+    return needle in padded
 
 
 def match_candidates(

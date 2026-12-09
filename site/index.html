@@ -51,6 +51,20 @@
     <div id="sec-signals-panel" class="sec-signals-panel" hidden></div>
   </section>
 
+  <section id="paper-section">
+    <div class="section-head">
+      <h2>Simulated paper-trade ledger</h2>
+      <p class="note">
+        Tracks every <strong>Actionable Long</strong> setup with realistic execution: next-day open
+        entry, intraday <code>1.5× ATR</code> stop-out check, <code>2:1 R:R</code> target, 5-day
+        horizon exit, and <strong>10 bps round-trip slippage</strong> subtracted from every trade.
+      </p>
+    </div>
+    <div id="paper-ledger" class="panel">
+      <p class="empty">Loading paper-trade ledger…</p>
+    </div>
+  </section>
+
   <section id="events">
     <details class="raw-feed">
       <summary class="raw-summary">

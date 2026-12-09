@@ -82,6 +82,24 @@ def build_parser() -> argparse.ArgumentParser:
     sec_import = sec_sig_sub.add_parser("import", help="Import Form 4 & SEC signals from corpus/sec_signals.jsonl.")
     sec_import.add_argument("--path", type=Path, default=None)
 
+    paper = sub.add_parser(
+        "paper",
+        help="Simulated paper-trade ledger (next-open entry, 1.5x ATR stop, 2:1 target, 10 bps slippage).",
+    )
+    paper_sub = paper.add_subparsers(dest="paper_command", required=True)
+    paper_rec = paper_sub.add_parser("record", help="Record today's Action Board actionable longs.")
+    paper_rec.add_argument("--since-days", type=int, default=2)
+    paper_sub.add_parser("mark", help="Mark open/pending paper trades against subsequent OHLC bars.")
+    paper_rep = paper_sub.add_parser("replay", help="Zero-lookahead replay of Action Board setups over recent days.")
+    paper_rep.add_argument("--days", type=int, default=30)
+    paper_rep.add_argument("--horizon", type=int, default=5)
+    paper_sum = paper_sub.add_parser("summary", help="Print paper-trade ledger metrics.")
+    paper_sum.add_argument("--json", action="store_true")
+    paper_exp = paper_sub.add_parser("export", help="Export paper trades to corpus/paper_trades.jsonl.")
+    paper_exp.add_argument("--path", type=Path, default=None)
+    paper_imp = paper_sub.add_parser("import", help="Import paper trades from corpus/paper_trades.jsonl.")
+    paper_imp.add_argument("--path", type=Path, default=None)
+
     extract = sub.add_parser("extract", help="Run an extractor over the corpus.")
     extract.add_argument("--extractor", default="gemini",
                          help="gemini (extractor A) | hf-local | hf-zero (extractor B)")
@@ -393,6 +411,48 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, default=str))
         return 0
 
+    if args.command == "paper":
+        from .paper import (
+            export_paper_trades,
+            import_paper_trades,
+            mark_paper_trades,
+            paper_ledger_payload,
+            record_board_trades,
+            replay_paper_trades,
+        )
+        from .setups import build_action_board
+
+        default_path = settings.root / "corpus" / "paper_trades.jsonl"
+        with Store(settings.db_path()) as store:
+            if args.paper_command == "record":
+                board = build_action_board(store, since_days=args.since_days)
+                res = record_board_trades(store, board)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "mark":
+                res = mark_paper_trades(store)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "replay":
+                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "summary":
+                payload = paper_ledger_payload(store)
+                if args.json:
+                    print(dump_json(payload), end="")
+                else:
+                    s = payload["summary"]
+                    print(
+                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
+                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
+                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
+                    )
+            elif args.paper_command == "export":
+                res = export_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "import":
+                res = import_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+        return 0
+
     if args.command == "corpus":
         from .corpus import corpus_path, export_corpus, import_corpus
 
@@ -405,6 +465,48 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2, default=str))
         return 0
 
+    if args.command == "paper":
+        from .paper import (
+            export_paper_trades,
+            import_paper_trades,
+            mark_paper_trades,
+            paper_ledger_payload,
+            record_board_trades,
+            replay_paper_trades,
+        )
+        from .setups import build_action_board
+
+        default_path = settings.root / "corpus" / "paper_trades.jsonl"
+        with Store(settings.db_path()) as store:
+            if args.paper_command == "record":
+                board = build_action_board(store, since_days=args.since_days)
+                res = record_board_trades(store, board)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "mark":
+                res = mark_paper_trades(store)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "replay":
+                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "summary":
+                payload = paper_ledger_payload(store)
+                if args.json:
+                    print(dump_json(payload), end="")
+                else:
+                    s = payload["summary"]
+                    print(
+                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
+                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
+                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
+                    )
+            elif args.paper_command == "export":
+                res = export_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "import":
+                res = import_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+        return 0
+
     if args.command == "extractions":
         from .corpus import export_extractions, extractions_path, import_extractions
 
@@ -415,6 +517,48 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = import_extractions(store, path)
         print(json.dumps(result, indent=2, default=str))
+        return 0
+
+    if args.command == "paper":
+        from .paper import (
+            export_paper_trades,
+            import_paper_trades,
+            mark_paper_trades,
+            paper_ledger_payload,
+            record_board_trades,
+            replay_paper_trades,
+        )
+        from .setups import build_action_board
+
+        default_path = settings.root / "corpus" / "paper_trades.jsonl"
+        with Store(settings.db_path()) as store:
+            if args.paper_command == "record":
+                board = build_action_board(store, since_days=args.since_days)
+                res = record_board_trades(store, board)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "mark":
+                res = mark_paper_trades(store)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "replay":
+                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "summary":
+                payload = paper_ledger_payload(store)
+                if args.json:
+                    print(dump_json(payload), end="")
+                else:
+                    s = payload["summary"]
+                    print(
+                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
+                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
+                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
+                    )
+            elif args.paper_command == "export":
+                res = export_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "import":
+                res = import_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
         return 0
 
     if args.command == "report":
@@ -925,6 +1069,48 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = import_returns(store, path)
         print(json.dumps(result, indent=2, default=str))
+        return 0
+
+    if args.command == "paper":
+        from .paper import (
+            export_paper_trades,
+            import_paper_trades,
+            mark_paper_trades,
+            paper_ledger_payload,
+            record_board_trades,
+            replay_paper_trades,
+        )
+        from .setups import build_action_board
+
+        default_path = settings.root / "corpus" / "paper_trades.jsonl"
+        with Store(settings.db_path()) as store:
+            if args.paper_command == "record":
+                board = build_action_board(store, since_days=args.since_days)
+                res = record_board_trades(store, board)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "mark":
+                res = mark_paper_trades(store)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "replay":
+                res = replay_paper_trades(store, max_days=args.days, horizon_days=args.horizon)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "summary":
+                payload = paper_ledger_payload(store)
+                if args.json:
+                    print(dump_json(payload), end="")
+                else:
+                    s = payload["summary"]
+                    print(
+                        f"Paper Trades: {s['closed_trades']} closed, {s['open_trades']} open | "
+                        f"Win rate: {s['win_rate']} | Avg net excess: {s['avg_net_excess_bps']} bps | "
+                        f"Avg R: {s['avg_r_multiple']} | Targets: {s['target_hits']} / Stops: {s['stop_hits']}"
+                    )
+            elif args.paper_command == "export":
+                res = export_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
+            elif args.paper_command == "import":
+                res = import_paper_trades(store, args.path or default_path)
+                print(json.dumps(res, indent=2))
         return 0
 
     if args.command == "counts":

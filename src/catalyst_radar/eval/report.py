@@ -287,11 +287,41 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
             f"{_number(result.train_objective_bps)} bps — the gap between this and the "
             "report-window number is the size of the fitting."
         )
+    if result.boosted_tuning:
+        bt = result.boosted_tuning
+        top_feats = ", ".join(f"`{k}` ({v * 100:.0f}%)" for k, v in (bt.get("top_features") or [])[:5])
+        add(
+            f"- **Boosted Catalyst×Market ranker:** {bt.get('n_estimators')} depth-2 trees "
+            f"(L2={bt.get('l2')}, ATR-normalized target), abstention threshold "
+            f"{bt.get('min_score_threshold'):+.4f} (q={bt.get('abstention_quantile')}) chosen on a "
+            "chronological 75/25 inner split of the train window only."
+        )
+        if top_feats:
+            add(f"- Top boosted split-gain features (train window): {top_feats}.")
     add(
         "- The report window was never used to fit anything, to choose a hyper-parameter, "
         "or to choose a system."
     )
     add("")
+
+    if result.archetypes:
+        add("## Out-of-sample archetype breakdown (net of 10 bps slippage)")
+        add("")
+        add("| Archetype | Events | Hit rate | Gross (bps) | Net (bps) | 95% interval (net) | Mean ATR | Verified? |")
+        add("|---|---:|---:|---:|---:|---|---:|---|")
+        for row in result.archetypes[:12]:
+            add(
+                f"| {row['archetype']} | {row['count']:,} | {_percent(row['hit_rate'])} | "
+                f"{_number(row['gross_excess_bps'])} | {_number(row['net_excess_bps'])} | "
+                f"{_interval(row['ci_low_bps'], row['ci_high_bps'])} | "
+                f"{row['mean_atr_excess']:+.3f} | {'yes' if row['verified'] else 'no'} |"
+            )
+        add("")
+        add(
+            "*Verified* requires at least 20 out-of-sample events, positive net mean excess after "
+            "10 bps round-trip slippage, and a 95% bootstrap interval strictly above zero."
+        )
+        add("")
 
     if result.notes:
         add("## Notes")
@@ -362,6 +392,8 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
                 "report_rows": result.report_rows,
                 "report_days": result.report_days,
                 "systems": systems,
+                "boosted_tuning": result.boosted_tuning,
+                "archetypes": result.archetypes,
                 "notes": result.notes,
             }
         )

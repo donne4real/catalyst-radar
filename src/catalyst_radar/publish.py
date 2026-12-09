@@ -28,12 +28,14 @@ from pathlib import Path
 
 from .eval.ablation import load_labels, precision_recall
 from .jsonio import write_json
+from .paper import mark_paper_trades, paper_ledger_payload, record_board_trades
 from .report import report_events, report_follow_through
 from .setups import build_action_board
 from .storage import Store
 
 EVENTS_FILE = "events.json"
 BOARD_FILE = "board.json"
+PAPER_FILE = "paper.json"
 SUMMARY_FILE = "summary.json"
 EVALUATION_FILE = "evaluation.json"
 EXTRACTION_FILE = "extraction.json"
@@ -224,6 +226,10 @@ def publish(
     # idea whether any of them were right.
     follow_through = report_follow_through(store, limit=limit)
     board_bytes = write_json(out / BOARD_FILE, action_board)
+    record_board_trades(store, action_board)
+    mark_paper_trades(store)
+    paper_payload = paper_ledger_payload(store)
+    paper_bytes = write_json(out / PAPER_FILE, paper_payload)
     events_bytes = write_json(
         out / EVENTS_FILE,
         {
@@ -284,6 +290,7 @@ def publish(
         "events": len(events),
         "events_bytes": events_bytes,
         "board_bytes": board_bytes,
+        "paper_bytes": paper_bytes,
         "actionable_long": len(action_board.get("actionable_long") or []),
         "summary_bytes": summary_bytes,
         "evaluation_present": evaluation_path.exists(),
