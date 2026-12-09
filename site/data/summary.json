@@ -1,25 +1,42 @@
 {
-  "generated_at": "2026-12-08T23:55:17+00:00",
+  "generated_at": "2026-12-09T04:56:29+00:00",
   "counts": {
     "filings": 35982,
     "runs": 16,
-    "extractions": 10836,
-    "extractions_passed": 3976,
+    "extractions": 11161,
+    "extractions_passed": 4076,
     "prices": 1026850,
     "event_returns": 41014,
-    "articles": 11726,
-    "articles_unique": 10536,
-    "articles_syndicated": 1190
+    "articles": 12112,
+    "articles_unique": 10780,
+    "articles_syndicated": 1332
   },
   "news": {
-    "headlines": 10536,
-    "syndicated_copies": 1190,
-    "headlines_read": 10836,
-    "events_flagged": 3976
+    "headlines": 10780,
+    "syndicated_copies": 1332,
+    "headlines_read": 11161,
+    "events_flagged": 4076
   },
   "filings": {
     "filings": 35982,
     "measured_outcomes": 41014,
     "daily_price_bars": 1026850
+  },
+  "counts_carried_over": {
+    "filings": 35982,
+    "runs": 16,
+    "prices": 1026850,
+    "event_returns": 41014
+  },
+  "runner_counts": {
+    "articles": 12112,
+    "articles_unique": 10780,
+    "articles_syndicated": 1332,
+    "filings": 9615,
+    "runs": 2,
+    "extractions": 11161,
+    "extractions_passed": 4076,
+    "prices": 6386,
+    "event_returns": 5390
   }
 }
