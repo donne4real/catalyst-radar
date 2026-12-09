@@ -1,15 +1,19 @@
 # Catalyst Radar
 
-> **Status: the full daily setup pipeline, structural SEC signals, live pre-market gap guard,
+> **Status: full US market-wide discovery, Personal Trading Cockpit, Stage-2 Deep Catalyst Briefs,
 > paper-trade ledger, and walk-forward evaluation harness are live.**
-> As of 9 Dec 2026 the project holds 35,982 SEC 8-K filings going back to 1994, live Form 4
-> insider purchases, Schedule 13D activist stakes, S-3/424B5 dilution alerts, Exhibit 99.1
-> earnings press releases, and daily news headlines across the S&P 100 (with S&P 400 MidCap and
-> S&P 900 snapshots ready via `CATALYST_UNIVERSE_FILE`). Every market session it extracts
-> structured catalysts, joins OHLCV technical context and live pre-market quotes, builds a
-> conviction-ranked **Morning Action Board** (capped at 0–5 actionable setups with explicit entry,
-> `1.5× ATR` stop, and `2:1` target levels), tracks fills in a simulated **Paper-Trade Ledger**,
-> and measures its rankers against five baselines on a window never touched during fitting.
+> As of 9 Dec 2026 the project scans **all ~6,000+ US public companies** via an event-first SEC
+> EDGAR firehose (8-K/Exhibit 99.1, Form 4 open-market insider buys, Schedule 13D activist stakes,
+> and S-3/424B5/424B3/S-1 dilution alerts), GlobeNewswire & FDA primary wires, S&P 100 core news,
+> S&P 400 MidCap news, and a custom personal watchlist (`config/my_watchlist.txt`). Every session
+> it applies upstream pre-LLM noise triage, enforces a small-cap/biotech liquidity floor
+> (`$3 / $2M avg dollar vol / $150M cap`), joins OHLCV structure and live pre-market/after-hours
+> quotes, runs Stage-2 Gemini **Deep Catalyst Briefs** on shortlisted setups, renders plain-English
+> **BUY / WAIT / AVOID** verdicts in a browser-private **Personal Trading Cockpit**, tracks fills in
+> a simulated **Paper-Trade Ledger**, and measures its rankers against five baselines.
+>
+> **New here? Start with the plain-English [`USER-GUIDE.md`](USER-GUIDE.md)** for the 5-minute
+> morning checklist, metric decoder, private Position Sizer, My Holdings alerts, and phone push setup.
 >
 > **The 1-day result is still a null, and the 5-day selective result is the first real signal —
 > both are published with their limits.** On seven held-out years of filings (2020–2026: 5,691
@@ -67,29 +71,19 @@ Ledger**, **evaluation harness**, and **dashboard** are all built and running li
 
 | Piece | State |
 |---|---|
-| Watchlists | Default S&P 100 (`config/universe.txt`, 101 securities), plus S&P 400 MidCap (`config/universe-sp400.txt`, 400) and combined S&P 900 (`config/universe-sp900.txt`, 903) selectable via `CATALYST_UNIVERSE_FILE` and refreshed by `scripts/snapshot_universe.py --index sp100\|sp400\|sp500\|sp900` |
-| SEC filings & Exhibit 99.1 | **35,982** 8-K filings, 100 companies, **1994-01-10 → present**, with item codes plus automatic `index.json` discovery and extraction of **Exhibit 99.1** earnings/guidance press releases (`filing_text.py`) |
-| SEC structural signals | `ingest/edgar_signals.py` — **Form 4** XML parser for open-market insider buys (`transactionCode == 'P'`, `<issuerCik>`/`<issuerTradingSymbol>` guarded against bank/institution 10%-owner filings for closed-end funds), **Schedule 13D** activist stakes, and **S-3 / 424B5 / F-3** dilution alerts (excluding routine WKSI `S-3ASR` renewals), persisted in `corpus/sec_signals.jsonl` |
-| News headlines | **11,726+** distinct headlines — daily collection + November backfill — with syndicated copies flagged, generated quote pages filtered out, and SEO/retail-churn domains (`Motley Fool`, `Benzinga`, `Simply Wall St`, `TipRanks`, `Stocktwits`, `24/7 Wall St`, `Zacks`, `Trefis`, etc.) demoted to `0.2` in `config/source_tiers.txt` |
-| Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
-| Durable corpus | `corpus/headlines.jsonl`, `corpus/extractions.jsonl`, `corpus/returns.jsonl`, `corpus/sec_signals.jsonl`, and `corpus/paper_trades.jsonl` — committed and rebuilt into SQLite on demand so state survives across CI runs |
-| Automated schedule | GitHub Actions Mon–Fri market-aligned crons (`13:05 UTC` pre-market, `14:45 UTC` post-open, `21:15 UTC` post-close): restore corpus → collect news, 8-Ks & SEC signals → extract new items → fetch prices & join returns → replay/mark paper trades → publish with live quotes → commit & deploy. Plus `scripts/run_premarket.py` for zero-delay local `08:15 ET` / `09:45 ET` runs |
-| Incremental extraction | A headline or filing that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new item costs **1** |
-| Extraction | One schema (extended with optional `is_recap`, `materiality`, `surprise`, `time_horizon`), two extractors (Gemini on the AI Studio free tier + Qwen 7B on ZeroGPU), two deterministic guards, one row per source per extractor. **10,536+ unique headlines read with 0 guard rejections** |
-| Market context & pre-market quotes | `market.py` computes daily OHLCV indicators (`SMA20/50/200`, `ATR-14`, `RVOL` with partial-intraday-bar `<20%` fallback, `RSI-14`, 52w high proximity, 5d RS vs SPY, trend/extension state) and broad **SPY regime** (`Risk-On` / `Selective` / `Defensive`). `premarket.py` fetches keyless Yahoo Finance pre-market/intraday quotes (`--live-quotes`) and applies gap guards (`breakaway_gap`, `gap_extended`, `sell_the_news` blocking longs on `<= -2.5%` drops) |
-| Morning Action Board | `setups.py` / `catalyst-radar board` — clusters headlines, extracted 8-K filings, and SEC structural signals into **1 dossier per ticker**, filters recaps/transcripts/ex-dividends/distant rumors/analyst chatter, scores `0–100` conviction, and assigns 4 explicit buckets: `actionable_long` (0–5 max, each with entry trigger, `1.5× ATR` stop, `2:1` target, and sizing/regime notes), `watchlist`, `avoid`, and `filtered_noise` |
-| Paper-Trade Ledger | `paper.py` / `catalyst-radar paper` — zero-lookahead simulated forward audit (`record`, `mark`, `replay`, `summary`, `export`, `import`): next-open entry (+5 bps), open-position cooldown, intraday `1.5× ATR` stop-outs, `2:1` target hits, 5-day time exits (-5 bps). Live ledger (9 Dec 2026): **68 trades (55 closed, 13 open), +55.4 bps avg net excess vs SPY after 10 bps slippage**, 50.9% beat-SPY rate |
-| Price join | 103 tickers, **1,026,850+** daily bars, 1970 → present, from a keyless endpoint; entry chosen from publication timestamp with unfinished sessions excluded from measurements |
-| Ranking & boosted models | Four systems compared side by side: `SYS-FIXED` (fixed priority formula), `SYS-LEARNED` (L2-regularised logistic regression), `SYS-BOOSTED` (pure-NumPy Histogram Depth-2 GBDT over 34 Catalyst × OHLCV × SPY Regime features predicting ATR-normalized excess returns), and `SYS-SELECTIVE` (inner-train conviction-threshold abstention, evaluated net of 10 bps round-trip slippage) |
-| Evaluation harness | `B0`–`B4` baselines, walk-forward loop, plain & company-clustered bootstrap intervals, whole-window & weekly block-permutation tests, **Out-of-Sample Archetype Breakdown** (`event_type × trend_state`, net of 10 bps slippage), and planted-edge / planted-interaction synthetic power checks |
-| Feature decomposition | `catalyst-radar features` — leave-one-out feature contribution on the **train window only** with paired day-level confidence intervals |
-| Daily digest | [`digest.md`](digest.md) opens with the **Morning Action Board** (SPY regime, Actionable Longs with trade plans, Watchlist, Avoid/Risks), followed by the ranked event stream, realized market outcomes, and scorecard |
-| Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — static Cloudflare Pages site with no server, no database, and no build step. Reads **seven** JSON files (`board.json`, `paper.json`, `events.json`, `summary.json`, `evaluation.json`, `extraction.json`, `features.json`) and computes nothing itself. Opens with the SPY Regime Banner, Morning Action Board, and Paper-Trade Ledger above the full audit log. Published corpus counts use a monotonic floor so ephemeral CI runners never regress project totals |
-| Deploy | Both `daily-collect.yml` and `eval.yml` deploy directly to Cloudflare Pages at the end of the run that produced the data (`GITHUB_TOKEN` pushes do not trigger downstream workflows). Manual `deploy.yml` exists for hand edits |
-| Ablation & hand labels | `catalyst-radar ablate` & `score-labels` over 299 shared headlines and 50 hand-labelled headlines: Extractor A **90.9% precision / 90.9% recall** (10/11); Extractor B **44.4% precision / 36.4% recall** (4/11); direction agreement **97.6% (κ = 0.949)** |
-| Tests | **340 tests** (338 sandbox-runnable + 2 home-dir key tests), plus `scripts/mutation_check.py` checking the Space contract |
-| Extractor B | Private Hugging Face ZeroGPU Space (`donne4real/catalyst-radar-extractor`, `zero-a10g`, `Qwen/Qwen2.5-7B-Instruct`). Measured on the live endpoint: 12-headline pilot at 2.91 s/headline (0 errors); remaining 288 headlines at 3.03 s/headline (0 errors, 1 unusable reply, 14.6 min vs 40 GPU-min/day quota) |
-| Space contract | `tests/test_space_contract.py` parses `space/app.py` with `ast` to verify endpoint name (`predict`), parameter order, module-level model loading, and doc/code model-default parity |
+| Watchlists & Universe | S&P 100 core (`config/universe.txt`, 101) + **S&P 400 MidCap** (`config/universe-sp400.txt`, 400, swept daily in CI) + combined **S&P 900** (`config/universe-sp900.txt`, 903) + personal **`config/my_watchlist.txt`** + **market-wide SEC discovery** across all ~6,000+ US listed companies |
+| Market-wide SEC firehose & wires | `ingest/sec_firehose.py` (`catalyst-radar discover`) queries SEC EFTS across the entire US market for material 8-Ks, Form 4 open-market buys (`transactionCode == 'P'`, issuer-CIK guarded), Schedule 13D activists, and active dilution (`424B5`, `424B3`, `S-3`, `S-1`, `F-3`). `ingest/wires.py` ingests **GlobeNewswire** (Earnings, M&A, Clinical Studies, Contracts) & **FDA Press Releases** RSS with `[TICKER]` injection |
+| SEC filings & Exhibit 99.1 | **35,982+** 8-K filings (**1994-01-10 → present**) with item codes plus automatic `index.json` discovery and extraction of **Exhibit 99.1** earnings/guidance press releases (`filing_text.py`) |
+| Upstream pre-LLM triage | `triage.py` (`--triage`) deterministically skips SEO-churn domains (`weight <= 0.20`), listicles, price recaps, transcripts, and ex-dividend notices **before** calling Gemini (with high-materiality FDA/Phase 3/M&A/guidance/offering overrides), saving `triaged_noise` rows at 0 API cost |
+| Liquidity & small-cap guards | `market.py` + `premarket.py` + `setups.py`: `$3.00` price / `$2M` 20d avg dollar volume / `$150M` cap floor, hard offering-headline veto to `avoid`, ATR-relative gap guard (with session-aware regular-close anchoring), `0.5×` size scaling on `Defensive` SPY or `ATR > 10%` biotechs, FDA/contract boosters, and sector concentration warnings |
+| Stage-2 Deep Catalyst Brief | `brief.py` (`--deep-brief`) runs focused Gemini synthesis **only on shortlisted Actionable Longs** (and `my_watchlist` risk alerts) to generate `Why Now`, `Main Risk`, `Open Confirmation`, and `Quality A/B/C` with disk caching (`0` repeat calls) |
+| Personal Trading Cockpit | Live at [radar.leyesapps.com](https://radar.leyesapps.com) — browser-private (`localStorage`) **Position Size Calculator** (`Account $`, `Risk %`, `Max Pos %`), **My Holdings** Risk Alert banner, **Cap-Tier & Signal** filter pills, **Plain-English Buy / Wait / Avoid** verdict boxes, and collapsible on-site quick guide (plus [`USER-GUIDE.md`](USER-GUIDE.md)) |
+| Morning push alerts | `notify.py` (`catalyst-radar notify`) — silence-by-default mobile push alerts via **ntfy.sh**, **Discord**, or **Telegram** (only fires when ≥1 Actionable Long or Watchlist Risk Alert appears) |
+| Paper-Trade Ledger | `paper.py` / `catalyst-radar paper` — next-open entry (+5 bps), intraday `1.5× ATR` stop, `2:1` target, 5-day exit (-5 bps), segmented **By Cap Tier** and **By Signal Source**. Live ledger (9 Dec 2026): **76 trades (56 closed, 20 open), +57.3 bps avg net excess vs SPY**, 51.8% beat-SPY rate |
+| Automated schedule | GitHub Actions Mon–Fri market-aligned crons (`13:05`, `14:45`, `21:15 UTC`): restore corpus → market-wide `discover` → S&P 100 + S&P 400 collect → `sec-signals` → wire-first triaged `--market-wide` extraction → core + on-demand `--active` prices → `publish --live-quotes --deep-brief --max-actionable 8` → `notify` → commit & deploy. Plus `scripts/run_premarket.py` locally |
+| Ranking & evaluation harness | `SYS-FIXED`, `SYS-LEARNED`, `SYS-BOOSTED` (34 Catalyst×Market features, Histogram Depth-2 GBDT), `SYS-SELECTIVE` (inner-train abstention net of 10 bps slippage) vs `B0`–`B4`, clustered bootstrap, weekly block permutation, Out-of-Sample Archetype Breakdown, and synthetic power checks |
+| Extractor B & ablation | Private Hugging Face ZeroGPU Space (`donne4real/catalyst-radar-extractor`, `zero-a10g`, `Qwen/Qwen2.5-7B-Instruct`). Over 299 shared headlines & 50 hand labels: Extractor A **90.9% P / 90.9% R**; Extractor B **44.4% P / 36.4% R**; direction κ = **0.949** (`reports/ablation.md`) |
+| Tests & contracts | **349 tests** (347 sandbox-runnable + 2 home-dir key tests), plus `tests/test_space_contract.py` & `scripts/mutation_check.py` |
 
 **The daily output** is [`digest.md`](digest.md), regenerated by the scheduled job every day. It
 leads with the events the system flagged, **ranked by the system's own score** so the material
@@ -107,20 +101,20 @@ Run it yourself:
 
 ```bash
 pip install -e .
-catalyst-radar collect                       # pull 8-K filings and headlines into the store
-catalyst-radar sec-signals collect           # pull Form 4 open-market buys, 13D activists & dilution alerts
-catalyst-radar extract --channel news        # read headlines with materiality/recap/surprise metadata
-catalyst-radar extract --channel filing      # read recent 8-K filings (including Exhibit 99.1)
-catalyst-radar prices fetch --all --auto     # daily OHLCV bars (120+ day technical lookback)
-catalyst-radar prices join --channel news    # measure forward returns
-catalyst-radar board --live-quotes           # Morning Action Board (Actionable / Watch / Avoid + pre-market gaps)
-catalyst-radar paper replay --days 30        # zero-lookahead paper-trade replay (next-open, 1.5x ATR stop, 10 bps slippage)
-catalyst-radar report --since-days 2 --live-quotes --out digest.md
-catalyst-radar publish --live-quotes --out site/data
+catalyst-radar discover                                         # market-wide SEC EFTS firehose + GlobeNewswire/FDA wires
+catalyst-radar collect                                          # pull S&P 100 8-K filings and headlines
+catalyst-radar sec-signals collect                              # pull Form 4 open-market buys, 13D activists & dilution alerts
+catalyst-radar extract --channel news --triage --market-wide    # wire-first triaged extraction across US tickers
+catalyst-radar extract --channel filing --market-wide           # read recent 8-K filings (including Exhibit 99.1)
+catalyst-radar prices fetch --all --auto                        # core universe daily OHLCV bars
+catalyst-radar prices fetch --active --recent --days 120        # on-demand OHLCV for active discovered catalyst tickers
+catalyst-radar prices join --channel news                       # measure forward returns
+catalyst-radar board --live-quotes --deep-brief --max-actionable 8
+catalyst-radar publish --live-quotes --deep-brief --max-actionable 8 --out site/data
+catalyst-radar notify --dry-run                                 # preview morning mobile push alert (ntfy/Discord/Telegram)
+catalyst-radar paper replay --days 30                           # zero-lookahead paper-trade replay
 catalyst-radar eval --channel both --horizon 1,5 --out results.md --json-out site/data/evaluation.json
-catalyst-radar features --channel both --horizon 1,5 --out reports/features.md
-python scripts/run_premarket.py              # local 08:15 ET / 09:45 ET pre-market runner
-python scripts/snapshot_universe.py --index sp400 --out config/universe-sp400.txt
+python scripts/run_premarket.py                                 # local 08:15 ET / 09:45 ET full market-wide runner
 ```
 
 Or from a clone without installing: `python scripts/cr.py collect`.

@@ -559,6 +559,59 @@ tr:last-child td { border-bottom: none; }
 }
 .cockpit-btn:hover { background: #e9ecea; }
 
+.guide-drawer {
+  margin-top: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+}
+.guide-summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 13.5px;
+  color: var(--accent);
+  list-style: none;
+}
+.guide-summary::-webkit-details-marker { display: none; }
+.guide-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.guide-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px 22px;
+}
+.guide-body h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.guide-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.guide-body li {
+  margin-bottom: 5px;
+  line-height: 1.45;
+}
+.guide-foot {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
 .sector-warnings-banner {
   margin-bottom: 12px;
   background: #fffbeb;

@@ -21,7 +21,8 @@
     </p>
     <p class="stamp">
       <span id="published">Loading…</span>
-      &middot; <a href="https://github.com/donne4real/catalyst-radar">the code and the data</a>
+      &middot; <a href="https://github.com/donne4real/catalyst-radar/blob/main/USER-GUIDE.md" target="_blank" rel="noopener">User Guide</a>
+      &middot; <a href="https://github.com/donne4real/catalyst-radar" target="_blank" rel="noopener">Code &amp; Data</a>
     </p>
   </div>
 </header>
@@ -42,6 +43,40 @@
         <span class="cockpit-privacy">Saved privately in your browser only — never uploaded</span>
       </summary>
       <div id="cockpit-controls" class="cockpit-grid"></div>
+    </details>
+    <details class="guide-drawer">
+      <summary class="guide-summary">
+        <span>How to use this board (5-minute morning guide)</span>
+        <span class="cockpit-privacy">Verdicts · Metrics · Position sizing · Alerts</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-cols">
+          <div>
+            <h4>1. Reading the Verdict on Every Card</h4>
+            <ul>
+              <li><strong>BUY CANDIDATE:</strong> Potential buy today. Confirm the entry trigger after the 09:30 ET open, use the suggested share count, and set the stop-loss right away.</li>
+              <li><strong>BUY ON PULLBACK ONLY:</strong> Good news, but already spiked — wait for a dip to hold support/VWAP rather than chasing.</li>
+              <li><strong>WAIT / WATCH:</strong> Do not buy yet. Check the amber <em>Missing</em> line to see what confirmation is still needed.</li>
+              <li><strong>STAY AWAY / HOLDING ALERT:</strong> Negative news or share dilution — avoid buying, and review your stop if you already own it.</li>
+              <li><strong>SKIP:</strong> Already-priced-in move, routine notice, or below the $3 / $2M daily liquidity floor.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>2. Quick Metric Decoder &amp; Sizing Rules</h4>
+            <ul>
+              <li><strong>0.5× Size badge:</strong> Automatically halves your risk when SPY is <em>Defensive</em> or a small-cap/biotech has &gt;10% daily ATR swings.</li>
+              <li><strong>Volume vs Avg (RVOL):</strong> Above <code>1.5×</code> means real buyer participation, not thin retail noise.</li>
+              <li><strong>5d vs Market:</strong> Positive means the stock is already beating SPY over the past week.</li>
+              <li><strong>Daily Swing (ATR):</strong> Normal 1-day range; stops sit <code>~1.5× ATR</code> below entry so normal noise does not shake you out, with targets at <code>2:1</code> reward-to-risk.</li>
+              <li><strong>Position Sizer:</strong> Enter your <em>Account ($)</em>, <em>Risk %</em> (0.5–1.5% typical), and <em>My Holdings</em> above — stays 100% private in your browser.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="guide-foot">
+          Need mobile push alert setup (ntfy.sh / Telegram / Discord) or CLI commands? Read the full
+          <a href="https://github.com/donne4real/catalyst-radar/blob/main/USER-GUIDE.md" target="_blank" rel="noopener">USER-GUIDE.md</a>.
+        </p>
+      </div>
     </details>
   </section>
 
