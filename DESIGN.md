@@ -220,25 +220,33 @@ catalyst-radar/
 ├── DESIGN.md                    ← this document
 ├── LICENSE                      (MIT)
 ├── config/
-│   ├── universe.txt             S&P 100 tickers, versioned with an as-of date
+│   ├── universe.txt             S&P 100 tickers (101), versioned with an as-of date
+│   ├── universe-sp400.txt       S&P 400 MidCap tickers (400), selectable via CATALYST_UNIVERSE_FILE
+│   ├── universe-sp900.txt       Combined S&P 900 tickers (903), selectable via CATALYST_UNIVERSE_FILE
 │   ├── universe-snapshots/      archived watchlists, one per as-of date
+│   ├── source_tiers.txt         publisher tier weights (SEO/retail-churn domains demoted to 0.2)
 │   └── settings.yaml            rates, windows, form list, source list
 ├── src/catalyst_radar/
-│   ├── config.py                settings + universe loading
-│   ├── storage.py               SQLite schema, migrations, insert helpers
+│   ├── config.py                settings + universe loading (supports CATALYST_UNIVERSE_FILE)
+│   ├── storage.py               SQLite schema, migrations, insert helpers (incl. insider_trades, sec_signals, paper_trades)
 │   ├── dedupe.py                exact + near-duplicate detection, widget filter
 │   ├── entities.py              SEC ticker → CIK map, ticker spelling variants
 │   ├── candidates.py            which watched companies a headline names
-│   ├── corpus.py                the durable headline corpus (JSONL in, JSONL out)
-│   ├── filing_text.py           EDGAR HTML → plain text, cached on disk
+│   ├── corpus.py                durable JSONL corpus (headlines, extractions, returns, sec_signals, paper_trades)
+│   ├── filing_text.py           EDGAR HTML → plain text + Exhibit 99.1 press-release discovery, cached on disk
 │   ├── secrets.py               key from the environment or a key file
+│   ├── market.py                OHLCV technical context (SMA20/50/200, ATR-14, RVOL w/ partial-bar guard, RSI-14, 5d RS) + SPY regime
+│   ├── premarket.py             keyless Yahoo pre-market/intraday quotes (--live-quotes) + gap guards
+│   ├── setups.py                Morning Action Board: 1 dossier/ticker, noise filters, 0–100 conviction, trade plans
+│   ├── paper.py                 zero-lookahead Paper-Trade Ledger (next-open +5 bps, 1.5× ATR stop, 2:1 target, 5d exit)
 │   ├── ingest/
 │   │   ├── edgar.py             submissions + 8-K items, User-Agent, <10 req/s
+│   │   ├── edgar_signals.py     Form 4 open-market buys (issuer-CIK guarded), Schedule 13D, S-3/424B5/F-3 dilution alerts
 │   │   ├── google_news.py       RSS headlines, publisher-prefix stripping
 │   │   └── gdelt.py             ArtList, fail-fast on 429
-│   ├── extract/                 ← M4/M5, built 5 Dec 2026
-│   │   ├── schema.py            Pydantic Extraction model, lenient JSON parsing
-│   │   ├── prompts.py           news prompt + filing prompt
+│   ├── extract/                 ← M4/M5, built 5 Dec 2026; actionability fields added 9 Dec 2026
+│   │   ├── schema.py            Pydantic Extraction model (incl. is_recap, materiality, surprise, time_horizon), lenient JSON parsing
+│   │   ├── prompts.py           news prompt + filing prompt (8-K + Exhibit 99.1)
 │   │   ├── guards.py            ticker whitelist + verbatim quote checks
 │   │   ├── runner.py            the loop over the corpus, one per channel
 │   │   └── providers/
@@ -247,41 +255,53 @@ catalyst-radar/
 │   ├── score.py                 the fixed priority score + the fitted ranker
 │   ├── prices.py                daily bars + forward-return join
 │   ├── pipeline.py              daily run orchestration
-│   ├── report.py                Markdown digest + JSON feed
+│   ├── report.py                Morning Action Board + Markdown digest (`digest.md`)
+│   ├── publish.py               static dashboard exporter (7 JSON feeds: board, paper, events, summary, evaluation, extraction, features)
 │   ├── sources.py               publisher tier → source weight
 │   ├── coverage.py              how many outlets carried the same story
 │   ├── mentions.py              which companies a headline names, and when
-│   ├── eval/                    ← M6/M7, built 7 Dec 2026
+│   ├── eval/                    ← M6/M7, built 7 Dec 2026; Phase 3 boosted/selective added 9 Dec 2026
 │   │   ├── splits.py            train / report windows, and why they are there
 │   │   ├── metrics.py           hit rate, excess return, IC, coverage, turnover
 │   │   ├── baselines.py         B0 random, B1 mentioned-basket, B2 VADER, B3 index, B4 equal-weight watchlist
-│   │   ├── backtest.py          the walk-forward loop + the permutation tests
+│   │   ├── features.py          vectorised zero-lookahead 34-feature Catalyst × OHLCV × SPY Regime cache
+│   │   ├── boosted.py           pure-NumPy O(N) Histogram Depth-2 GBDT (ATR-norm target) + inner-train abstention
+│   │   ├── backtest.py          walk-forward loop, permutation tests, out-of-sample archetype breakdown
 │   │   ├── prices.py            price lookups for the baseline baskets
-│   │   ├── runner.py            fit on train, report on report
+│   │   ├── runner.py            fit on train, report on report (SYS-FIXED, SYS-LEARNED, SYS-BOOSTED, SYS-SELECTIVE)
 │   │   ├── decompose.py         what each feature is worth — train window only
 │   │   └── report.py            render results.md
-│   └── cli.py                   collect / extract / corpus / report / eval / counts
+│   └── cli.py                   collect / sec-signals / extract / prices / board / paper / corpus / report / publish / eval / features / ablate / counts
 ├── corpus/
-│   └── headlines.jsonl           the durable headline record, committed
+│   ├── headlines.jsonl          durable headline record, committed
+│   ├── extractions.jsonl        durable extraction record, committed
+│   ├── returns.jsonl            durable event-return record, committed
+│   ├── sec_signals.jsonl        durable Form 4 / 13D / dilution signal record, committed
+│   └── paper_trades.jsonl       durable Paper-Trade Ledger record, committed
+├── site/                        ← Cloudflare Pages static dashboard (no build step)
+│   ├── index.html, app.js, styles.css
+│   └── data/                    board.json, paper.json, events.json, summary.json, evaluation.json, extraction.json, features.json
 ├── data/                        ← git-ignored except data/labeled/
-│   ├── catalyst.sqlite          the store: articles, filings, extractions, runs
+│   ├── catalyst.sqlite          the store: articles, filings, extractions, sec_signals, paper_trades, runs
 │   ├── cache/                   cached API responses and filing text
 │   └── labeled/                 hand-labeled extraction sample (~200 articles, committed)
 ├── labels/                      ← the hand-labelled sample and the shared A/B sample
 │   ├── labelled.jsonl           50 headlines labelled by hand against a stated protocol
 │   ├── sample.txt               the shared sample both extractors read
 │   └── ab_sample.txt            the 300-headline sample the ablation runs on
-├── tests/                       289 tests
+├── tests/                       340 tests (338 offline/sandbox + 2 home-dir key tests)
 ├── scripts/
-│   ├── snapshot_universe.py     refresh the S&P 100 watchlist
+│   ├── snapshot_universe.py     refresh S&P 100 / S&P 400 / S&P 500 / S&P 900 watchlists
+│   ├── run_premarket.py         zero-delay local 08:15 ET / 09:45 ET pre-market runner
 │   ├── measure_candidates.py    how many headlines name a watched company
 │   ├── backfill_news.py         per-company news history, for the frozen train window
 │   ├── run_extractor_b.py       extractor B's pilot and full run
 │   ├── run_daily.py             collect, without installing
 │   └── cr.py                    any command, without installing
 └── .github/workflows/
-    ├── daily-collect.yml        three slots a day — collect, extract, publish, deploy
-    └── eval.yml                 on demand + twice a week
+    ├── daily-collect.yml        Mon–Fri market-aligned crons (13:05, 14:45, 21:15 UTC) — collect, signals, extract, paper, publish, deploy
+    ├── eval.yml                 on demand + twice a week
+    └── deploy.yml               manual Cloudflare Pages deploy for hand edits
 ```
 
 ### Hosting — Cloudflare only
@@ -303,12 +323,12 @@ A Pages project must exist before the deploy workflow can target it:
 
 ## 6. Extraction contract
 
-**As built (5 Dec 2026)** — `src/catalyst_radar/extract/schema.py`:
+**As built (5 Dec 2026; extended with optional actionability fields 9 Dec 2026)** — `src/catalyst_radar/extract/schema.py`:
 
 ```python
 class Extraction(BaseModel):
     relevant: bool = False
-    ticker: Optional[str] = None        # must exist in the S&P 100 whitelist
+    ticker: Optional[str] = None        # must exist in the active watchlist whitelist
     company: Optional[str] = None
     event_type: Literal["earnings", "guidance", "mna", "management", "regulatory",
                         "product", "litigation", "financing", "macro", "other"]
@@ -316,6 +336,11 @@ class Extraction(BaseModel):
     confidence: float = 0.0             # the model's own, recorded but not trusted
     quoted_sentence: str = ""           # must be a verbatim span of the source
     summary: str = ""
+    # Optional actionability metadata (backward-compatible defaults for older rows)
+    is_recap: Optional[bool] = None     # true if backward-looking recap / "why X moved"
+    materiality: Optional[Literal["high", "medium", "low"]] = None
+    surprise: Optional[Literal["beat", "miss", "in_line", "none", "unclear"]] = None
+    time_horizon: Optional[Literal["immediate", "near_term", "long_term", "unclear"]] = None
 ```
 
 **Two hard guards, both deterministic and cheap — applied after the model returns:**
@@ -355,7 +380,15 @@ of two models other than the one named.
 (`space/`) reached with `gradio_client`. The Space default is `Qwen/Qwen2.5-7B-Instruct`,
 set by the `MODEL_ID` Space variable — a 7B model rather than a 1.5B one, because a
 frontier model compared with a very small one would confound model family with model
-capability. Both paths are written; neither has been exercised against a live endpoint yet.
+capability. Exercised live on 8 Dec 2026 (`donne4real/catalyst-radar-extractor`, private,
+`zero-a10g`) over the full 300-headline shared sample (299 paired with Extractor A; see
+`reports/ablation.md`).
+
+**8-K filing extraction includes Exhibit 99.1** (added 9 Dec 2026): `filing_text.py` inspects the
+filing's EDGAR `index.json` directory to locate and append **Exhibit 99.1** earnings/guidance press
+releases to the cover 8-K text before LLM extraction, because Item 2.02 / 7.01 cover sheets rarely
+contain the actual financial numbers. Extracted 8-K filings feed directly into `setups.py` alongside
+news and SEC structural signals.
 
 **The extractor does not depend on native structured output.** JSON is prompted for, parsed leniently
 (fenced blocks and surrounding prose are tolerated), validated with Pydantic, and then handed to the
@@ -466,13 +499,12 @@ reads only the day's new headlines.
 
 ---
 
-## 8. Scoring
+## 8. Scoring, Morning Action Board, and Paper-Trade Ledger
 
-Two scorers are built, and they are reported side by side. A system that never learned anything
-cannot be said to have been tuned on anything, so the unfitted one is the control for the fitted
-one.
+Four backtest scorers are built and reported side by side, plus a conviction-ranked daily
+**Morning Action Board** and simulated **Paper-Trade Ledger** for live operation.
 
-**The fixed score** — the formula the design starts from:
+**1. The fixed score (`SYS-FIXED`)** — the formula the design starts from (unfitted control):
 
 ```
 priority = severity × direction_score × source_weight × log(1 + distinct_outlets)
@@ -482,26 +514,44 @@ priority = severity × direction_score × source_weight × log(1 + distinct_outl
 |---|---|
 | `severity` | 1, 2, 3, **derived from the event type** (earnings / a deal / regulatory → 3; guidance / management / product / financing → 2; macro / other → 1) |
 | `direction_score` | bullish `+1`, bearish `−1`, neutral `0`, uncertain `0.2` (discounted) |
-| `source_weight` | SEC 8-K `1.0`, tier-1 press release `0.9`, major outlet `0.7`, aggregator `0.3` — from `config/source_tiers.txt`, and an unlisted publisher gets `0.3` |
+| `source_weight` | SEC 8-K `1.0`, tier-1 press release `0.9`, major outlet `0.7`, aggregator `0.3`, demoted SEO/retail-churn outlets (`Motley Fool`, `Benzinga`, `Simply Wall St`, `TipRanks`, `Stocktwits`, `24/7 Wall St`, `Zacks`, `Trefis`, etc.) `0.2` — from `config/source_tiers.txt` |
 | `coverage` | `log(1 + n)` where n = distinct outlets covering the same story — clustered by title overlap, a shared company and a three-day window |
 
 **Severity is derived, not asked for.** The design originally had the extractor supply it. Deriving
 it from the event type costs nothing, is identical on both channels, and — the deciding argument —
 keeps the corpus stable, so the measurement does not move when the prompt changes. Asking the model
-for a severity number is a planned refinement, not a dependency.
+for optional `materiality` / `surprise` / `is_recap` metadata augments the daily Action Board
+without breaking backward compatibility on historical rows.
 
-**The learned score** — an L2-regularised logistic regression over the same features, fitted on
-the train window only, estimating the chance the stock beats the index by more than the noise band.
-The ranking is by how far that probability sits from a coin flip. The regularisation strength is
-chosen from `{0.1, 1, 10}` on the train window, by the objective the system is judged on.
+**2. The linear learned score (`SYS-LEARNED`)** — an L2-regularised logistic regression over the 18
+catalyst/source features, fitted on the train window only, estimating the chance the stock beats
+the index by more than the noise band. The regularisation strength is chosen from `{0.1, 1, 10}` on
+the train window.
 
-**Abstention.** *Not built.* There is no score floor below which the system declines to publish a
-pick. The selection is the top decile of the day's candidates, which is a selection but not an
-abstention rule. The coverage metric **is** built and reported, because a system that abstains 90%
-of the time is honest but useless — and that number is the one an abstention floor would move.
+**3. The boosted Catalyst × Market ranker (`SYS-BOOSTED`)** *(added 9 Dec 2026)* — a pure-NumPy
+O(N) Histogram Depth-2 GBDT (`eval/boosted.py`, 60 trees, L2 = 5.0) trained on **34 zero-lookahead
+features** (`eval/features.py`: catalyst fields × daily OHLCV indicators × SPY broad-market regime
+× pairwise interactions) predicting **ATR-normalized excess returns** instead of raw bps.
 
-**Both scorers are fitted, tuned and evaluated on the train window only.** The report window is
-never used to fit anything, to choose a hyper-parameter, or to choose a system.
+**4. Selective abstention (`SYS-SELECTIVE`)** *(built 9 Dec 2026)* — pairs `SYS-BOOSTED` with a
+conviction threshold tuned strictly on a chronological 75/25 inner split of the train window. Days
+where no candidate clears the threshold are skipped, and every executed pick is evaluated **net of
+10 bps round-trip slippage**. On the 2020–2026 5-day filings window, `SYS-SELECTIVE` trades 27.2%
+of days (490 picks) for **+30.0 bps net** (+40.0 bps gross, 95% CI [−5.0, +64.6], weekly
+block-permutation **p = 0.031** vs null mean +8.1 bps); on 1-day filings it remains a null
+(−11.4 bps net, p = 0.822). Every scorer is fitted, tuned, and thresholded on the train window
+only; the report window is never touched.
+
+**5. Morning Action Board (`setups.py`) & Paper-Trade Ledger (`paper.py`)** *(added 9 Dec 2026)* —
+for live daily decisions, headlines, extracted 8-K/Exhibit 99.1 filings, and SEC structural signals
+(Form 4 buys, 13D activists, S-3/424B5 dilution alerts) are clustered into **one dossier per
+ticker**, scrubbed by deterministic recap/transcript/ex-dividend/distant-rumor/chatter filters,
+joined with OHLCV technical context (`market.py`) and live pre-market quotes (`premarket.py`), and
+assigned to 4 buckets: `actionable_long` (0–5 max, each with entry trigger, `1.5× ATR` stop, `2:1`
+target, and gap guard blocking longs on `<= -2.5%` sell-the-news drops), `watchlist`, `avoid`, and
+`filtered_noise`. Every actionable setup is audited forward in `paper.py` (`next-open` +5 bps
+entry, intraday `1.5× ATR` stop-outs, `2:1` target exits, 5-day time exit -5 bps, persisted in
+`corpus/paper_trades.jsonl` and `site/data/paper.json`).
 
 ---
 
@@ -802,46 +852,17 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 
 ---
 
-## 14. Open items — not yet decided
+## 14. Open items — status & remaining decisions
 
-- **Repo name**: `catalyst-radar` vs `news-signal` (working title is Catalyst Radar).
-- **Local model for extractor B** — *decided 8 Dec 2026: the Space's default is `Qwen/Qwen2.5-7B-Instruct`.*
-- **API provider for extractor A** — *decided 5 Dec 2026: **Google AI Studio free tier**.* The desktop
-  app's `minimax` provider cannot be used from a standalone script: its configured `apiKey` is a
-  6-character placeholder and the real credential is injected at runtime by the
-  `agent.minimax.io/mavis` gateway, so the built-in `llm-call` skill and any project script get
-  `HTTP 401 — token is required`. A real provider key is needed.
-  The free tier publishes 200 requests/minute and 10,000 requests/day, which comfortably covers
-  ~900 headlines a day, needs no card, and supports native JSON schema output. Gemini 2.5 Flash and
-  2.5 Pro are deprecated and now route to Gemini 3.8 Flash and 3.5 Flash-Lite respectively, so
-  target the current Flash model rather than the 2.5 name in older examples. The key goes in as a
-  GitHub repo secret, never in the repo.
-  *The extractor does not depend on native structured output either way* — prompt for JSON, validate
-  with Pydantic, and let the two deterministic guards do the rest.
-  **Outstanding:** the key itself. It has to be created in AI Studio by the owner and reach the
-  project as `GEMINI_API_KEY` (environment variable or `~/.catalyst-radar/gemini_api_key.txt`).
-- **Where the collector's store lives** — *decided 5 Dec 2026: **a committed corpus file**, local-first.*
-  The SQLite store is a working copy that is rebuilt from `corpus/headlines.jsonl`; the JSONL is the
-  record, and it is committed so the GitHub Actions collection survives between runs and so the news
-  history stops decaying. Cloudflare D1 remains the better answer once the dashboard ships — the
-  account and the `bible-app` pattern already exist, and it matches the Cloudflare-only hosting
-  policy. D1 is not needed for the collector to keep running, which is why it waits.
-- **Extractor B's model and endpoint** — the endpoint is decided: a **HF ZeroGPU Space**
-  (`donne4real/catalyst-radar-extractor`), created private, with the model exposed as a
-  Space variable and the default `Qwen/Qwen2.5-7B-Instruct`. The Space and the runner are
-  written; the model has not run, because creating the Space needs a Hugging Face **write**
-  token and none is on this machine. The pilot (12 labelled headlines, so the run measures
-  on real events) then measures
-  seconds-per-headline, JSON validity and quota use, and the full sample is sized against
-  the 40 GPU-min/day PRO quota from that measurement rather than from an estimate.
-- **Actual free-tier quota** for Finnhub — published limits conflict across sources; verify with a
-  live key before relying on it. (Not currently needed — GDELT is the source that would have used
-  it, and it is throttled.)
-- **S&P 100 snapshot date** — taken at M0 and versioned. Current: 2026-12-05.
-- Whether to ever pay for deeper news history, once the 3-month window's results are known.
-- **Google News link resolution** — the RSS feed gives `news.google.com` redirect URLs, not the
-  publisher's own URL. Resolving them (one request each, with caching) would make the published
-  links land on the source article rather than a redirect.
+- **Repo name** — *decided:* `donne4real/catalyst-radar`, live at `radar.leyesapps.com`.
+- **API provider for extractor A** — *resolved 5 Dec 2026:* Google AI Studio free tier (`GEMINI_API_KEY` live locally and in GitHub Actions secrets).
+- **Extractor B's model and endpoint** — *resolved 8 Dec 2026:* private HF ZeroGPU Space (`donne4real/catalyst-radar-extractor`, `zero-a10g`, default `Qwen/Qwen2.5-7B-Instruct`) created and run over the full 300-headline shared sample (`reports/ablation.md`).
+- **Where the collector's store lives** — *resolved local-first:* committed JSONL corpus files (`corpus/{headlines,extractions,returns,sec_signals,paper_trades}.jsonl`) rebuilt into SQLite per CI run. Cloudflare D1 remains an optional future upgrade if multi-writer persistence is ever needed.
+- **Abstention & slippage** — *resolved 9 Dec 2026:* `SYS-SELECTIVE` built with inner-train conviction-threshold abstention and 10 bps round-trip slippage in `eval/boosted.py` and `eval/backtest.py`, plus live Paper-Trade Ledger in `paper.py`.
+- **Watchlist expansion** — *snapshots ready 9 Dec 2026:* S&P 100 (`101`) remains default; S&P 400 MidCap (`config/universe-sp400.txt`, 400) and combined S&P 900 (`config/universe-sp900.txt`, 903) are committed and selectable via `CATALYST_UNIVERSE_FILE`. *Open:* whether to switch the scheduled CI run to S&P 400/900 once news-channel quota and run-time budgets are measured.
+- **Actual free-tier quota** for Finnhub — not currently needed (Google News RSS + SEC EDGAR + Yahoo chart API cover the pipeline keyless).
+- **Whether to ever pay for deeper news history**, once the live multi-month news window accumulates enough trading days for a real held-out news backtest.
+- **Google News link resolution** — the RSS feed gives `news.google.com` redirect URLs, not the publisher's own URL. Resolving them (one request each, with caching) remains an open quality-of-life improvement.
 
 ---
 
@@ -867,3 +888,6 @@ deployed. Bump the `?v=` cache string whenever `projects.js` changes, including 
 | 8 Dec 2026 | **The news channel was measured for the first time, and the measurement is a null.** The backfill filled the frozen November train window — **1,896** measurable events, above the 200 the harness needs before it will fit anything — so a ranker was fitted for the first time on the channel where the language model actually sits. On the held-out December window, one day after the event: the learned ranker returned **−39.3 bps** on 33 picks (95% interval [−120.5, +42.7], permutation p = 0.515), behind the mentioned-basket's **+24.1 bps** on 546 picks. Measured on the backfilled headlines alone, so that the train window and the report window were gathered under one rule, the same ranking returns **+52.0 bps** on 26 picks (interval [−27.8, +123.9], p = 0.346). **The sign flips between the two collection rules and neither is established** — both intervals include zero, and the dependence-aware versions (clustering whole companies, permuting returns inside a trading week) are wider still. The honest reading is that a five-day report window cannot tell a ranking from a coin flip, and that the collection rule is not a detail. The news channel's 5-day horizon is empty for a stated reason: the report window is five trading days old and a five-day exit needs five trading days to exist, so this is the market not having got there yet rather than the pipeline producing nothing. **A second bug surfaced while publishing it: `eval --json-out` returned before writing `--out`, and the weekly job passes both** — so `results.md` had never been regenerated by the job that produces it, and the document a reader finds in the repository was months behind the numbers on the dashboard. Both are now written, with a regression test for each, and the published JSON carries the size of the train window so a reader can see *why* nothing was fitted. The corpus was exported in full: **11,726 headlines, 10,536 extractions, 41,014 measured returns**. |
 
 | 8 Dec 2026 (later) | **Extractor B ran. The Space is live, and the two extractors are not close.** The Space `donne4real/catalyst-radar-extractor` is **private**, on `zero-a10g`, running `Qwen/Qwen2.5-7B-Instruct`. **The pilot measured, and the sample size came from the measurement:** 12 hand-labelled headlines in 34.9 s (2.91 s a headline), 0 errors, 0 unusable replies; the remaining 288 headlines of the shared 300-headline sample in 873 s (**3.03 s a headline**), 0 errors, 1 unusable reply. The quota arithmetic is an upper bound — 14.6 minutes of wall clock against 40 GPU-minutes a day, and not every wall-clock second is billed as GPU time. **The ablation, over the 299 sources both answered:** they agree 73.2% on whether there is an event at all, 93.9% on which company (46 of 49), 70.9% on what kind of event, and 97.6% on the direction (40 of 41), with κ = 0.949 on the direction. **Against the same 50 hand labels, extractor A scores 90.9% precision and 90.9% recall and extractor B 44.4% and 36.4%** — both contract-perfect (99.8% and 99.7% schema-valid), both fast enough to run the sample. The report measures the gap and **does not declare a winner**; the choice has to follow from the measurement. Two bugs were found on the way: the Space was created **public**, because `main()` passed `private=args.private` to a `--private` flag that defaults to False — the flag is now `--public` and the privacy is verified after creation rather than assumed; and the measurement recorded `"model": null`, because the model was a command-line argument nobody passed, so it is now read from the Space's own `MODEL_ID` variable and cannot claim a model the Space was not running. One detail is worth not misreading: extractor B quotes the whole headline in 89% of its rows, and so does extractor A in 89% of the rows it passes — a property of single-line headlines, not a defect of one model. The reports are in `reports/ablation.md` and `measurement/`. |
+| 9 Dec 2026 (Phase 1) | **Morning Action Board & OHLCV Market Context (`f124a24`).** Transformed the daily output from a passive headline dump into an actionable ticker-level setup board. Added `market.py` (`SMA20/50/200`, `ATR-14`, `RVOL` with `<20%` partial-intraday-bar fallback to prior completed session, `RSI-14`, 52w high proximity, 5d RS vs SPY, SPY broad-market regime: `Risk-On` / `Selective` / `Defensive`) and `setups.py` (1 dossier per ticker from primary extractor, deterministic filters for recaps, transcripts, ex-dividends, distant rumors, and analyst chatter, `0–100` conviction scoring, 4 buckets: `actionable_long` 0–5 max with entry trigger / `1.5× ATR` stop / `2:1` target, `watchlist`, `avoid`, `filtered_noise`). Extended `Extraction` with backward-compatible `is_recap`, `materiality`, `surprise`, `time_horizon`; demoted SEO/retail-churn outlets (`Motley Fool`, `Benzinga`, `Simply Wall St`, `TipRanks`, `Stocktwits`, `24/7 Wall St`, `Zacks`, `Trefis`, etc.) to `0.2` in `config/source_tiers.txt`. Updated `digest.md`, `publish.py` (`board.json`), CLI (`catalyst-radar board`), and redesigned the Cloudflare Pages dashboard to lead with the SPY Regime Banner and Morning Action Board. |
+| 9 Dec 2026 (Phase 2) | **SEC Structural Signals, Exhibit 99.1, Pre-Market Gap Guard & Watchlist Expansion (`8462395`).** Added `ingest/edgar_signals.py` for Form 4 open-market insider purchases (`transactionCode == 'P'`, with `<issuerCik>`/`<issuerTradingSymbol>` guard preventing bank/institution 10%-owner filings for closed-end funds from attributing to the bank), Schedule 13D activist stakes, and active dilution alerts (`S-3`, `424B5`, `F-3`, excluding routine WKSI `S-3ASR` renewals), persisted to SQLite and `corpus/sec_signals.jsonl`. Updated `filing_text.py` to discover and include **Exhibit 99.1** earnings/guidance press releases on 8-K filings and wired extracted 8-K filings into `setups.py`. Added `premarket.py` for keyless Yahoo Finance pre-market/intraday quotes (`--live-quotes`) and gap guards (`breakaway_gap`, `gap_extended`, `sell_the_news` blocking longs on `<= -2.5%` drops). Expanded `scripts/snapshot_universe.py` to generate `config/universe-sp400.txt` (400 MidCaps) and `config/universe-sp900.txt` (903 combined) selectable via `CATALYST_UNIVERSE_FILE`. Shifted `.github/workflows/daily-collect.yml` to Mon–Fri market-aligned crons (`13:05`, `14:45`, `21:15 UTC`) and added `scripts/run_premarket.py` for zero-delay local runs. |
+| 9 Dec 2026 (Phase 3 & Live CI) | **Boosted Catalyst × Market Model, Selective Abstention, Archetype Audit, Paper-Trade Ledger & Live Verification (`726c170`, `f4e912f`).** Built vectorised zero-lookahead 34-feature `eval/features.py` and pure-NumPy O(N) Histogram Depth-2 GBDT `eval/boosted.py` predicting ATR-normalized excess returns with chronological 75/25 inner-train abstention tuning (`SYS-BOOSTED` and `SYS-SELECTIVE`, evaluated net of 10 bps round-trip slippage), plus Out-of-Sample Archetype Breakdown (`event_type × trend_state`). Full 22-year walk-forward run: 1-day filings remain a null (`SYS-LEARNED` +6.0 bps, p = 0.214; `SYS-SELECTIVE` −11.4 bps net); **5-day `SYS-SELECTIVE` returned +30.0 bps net (+40.0 bps gross, 490 picks, 27.2% coverage, 95% CI [−5.0, +64.6], whole-window p = 0.084, weekly block-permutation p = 0.031 vs +8.1 bps null)**, with every uptrend archetype beating its downtrend counterpart (`regulatory · uptrend` +117.8 bps net, `mna · uptrend` +38.2 bps vs pullback −4.2 bps). Added `paper.py` (`paper_trades` + `corpus/paper_trades.jsonl` + `site/data/paper.json`) for simulated forward auditing (`next-open` +5 bps, intraday `1.5× ATR` stop, `2:1` target, 5d exit -5 bps). Optimized `candidates.py`, `market.py`, and `eval/runner.py`. Triggered live CI workflow `daily-collect.yml` (Run `48296529064`, green in 8m 36s, commit `f4e912f`) and verified `https://radar.leyesapps.com/` serving all 7 JSON feeds: live Morning Action Board (5 Actionable Longs with live quotes under `Defensive` regime), Paper-Trade Ledger (68 trades: 55 closed, 13 open, +55.4 bps avg net excess vs SPY), and 8-system `evaluation.json`. **340 tests total** (338 offline/sandbox + 2 home-dir key tests). |

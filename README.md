@@ -1,80 +1,95 @@
 # Catalyst Radar
 
-> **Status: the collector, the extraction, the price join and the evaluation harness are built.**
-> As of 7 Dec 2026 the project holds a real corpus — 35,982 SEC filings going back to 1994, and
-> the last day's news headlines for every S&P 100 company. It reads those headlines with a language
-> model, checks what the model says against two deterministic rules, ranks what it finds, and
-> measures that ranking against five baselines on a window it was never tuned on.
+> **Status: the full daily setup pipeline, structural SEC signals, live pre-market gap guard,
+> paper-trade ledger, and walk-forward evaluation harness are live.**
+> As of 9 Dec 2026 the project holds 35,982 SEC 8-K filings going back to 1994, live Form 4
+> insider purchases, Schedule 13D activist stakes, S-3/424B5 dilution alerts, Exhibit 99.1
+> earnings press releases, and daily news headlines across the S&P 100 (with S&P 400 MidCap and
+> S&P 900 snapshots ready via `CATALYST_UNIVERSE_FILE`). Every market session it extracts
+> structured catalysts, joins OHLCV technical context and live pre-market quotes, builds a
+> conviction-ranked **Morning Action Board** (capped at 0–5 actionable setups with explicit entry,
+> `1.5× ATR` stop, and `2:1` target levels), tracks fills in a simulated **Paper-Trade Ledger**,
+> and measures its rankers against five baselines on a window never touched during fitting.
 >
-> **The result is a null, and it is published as such.** On seven held-out years of filings
-> (2020–2026: 5,691 measurable events, 1,609 top-decile picks) the learned ranking returned
-> **+6.0 basis points** against the index over one day — inside its own confidence interval
-> [−3.0, +15.4] — while the naive "every name mentioned" basket returned +2.1 bps and a random
-> pick returned +1.1 bps. A permutation test puts the learned system's result at **p = 0.21**
-> against a random selection of the same size. The market moves; the ranking does not yet know
-> which way. Full numbers in [`results.md`](results.md).
+> **The 1-day result is still a null, and the 5-day selective result is the first real signal —
+> both are published with their limits.** On seven held-out years of filings (2020–2026: 5,691
+> measurable events, 1,609 top-decile picks) the 1-day learned ranker returned **+6.0 bps** against
+> SPY (95% CI [−3.0, +15.4], p = 0.214), while the boosted model (`SYS-BOOSTED`) returned −3.4 bps
+> and selective abstention (`SYS-SELECTIVE`) returned −11.4 bps net of 10 bps slippage.
 >
-> **And a control says most of what looked like a lead was the watchlist.** The fifth baseline,
-> B4, is the watchlist's own return: an equal-weighted basket of the same 101 names, held over
-> the same window. On the five-day filings horizon the learned ranking returned +24.3 bps —
-> and B4, which reads nothing and picks no names, returned **+9.7 bps** over the same window.
-> What is left that could be about event selection is the ranking's **+10.5 bps over a random
-> mentioned name**, at a block-permutation p of 0.058 — not established. Both numbers are
-> published side by side.
+> **Over five days, combining catalysts with OHLCV market context and abstention changes the
+> picture.** On 5,688 held-out 5-day filings, `SYS-SELECTIVE` (a 60-tree depth-2 GBDT trained on
+> ATR-normalized excess returns that abstains on 72.8% of days → 490 picks) returned **+30.0 bps
+> net of 10 bps round-trip slippage** (+40.0 bps gross, 95% CI [−5.0, +64.6], whole-window
+> p = 0.084, **weekly block-permutation p = 0.031** against a +8.1 bps null mean) — ahead of the
+> linear learned ranker (+24.3 bps gross, block p = 0.058), `B1` (+14.2 bps), `B0` (+13.7 bps),
+> and the equal-weight watchlist control `B4` (+9.7 bps). The 95% confidence interval still crosses
+> zero and abstention trades coverage (27.2%) for selectivity, so it is published as a measured
+> finding rather than a guarantee. Full numbers in [`results.md`](results.md).
 >
-> What is *not* built yet: nothing in the measurement. Extractor B has run — the Space answered
-> 300 headlines, and the ablation is in [`reports/ablation.md`](reports/ablation.md).
+> **Extractor B has run** — the private ZeroGPU Space answered 300 shared headlines, and the
+> ablation is in [`reports/ablation.md`](reports/ablation.md).
 >
-> The dashboard is live at [radar.leyesapps.com](https://radar.leyesapps.com).
+> The live Morning Action Board, Paper-Trade Ledger, and audit dashboard are at
+> [radar.leyesapps.com](https://radar.leyesapps.com).
 >
 > The design and every decision behind it are in [`DESIGN.md`](DESIGN.md).
 
-**What it will do:** read the previous day's financial news and SEC filings, work out what
-happened and which company it affects, then check on a backtest whether the stocks it flagged
-actually moved.
+**What it does:** read the day's financial news, SEC 8-K filings (including Exhibit 99.1 press
+releases), Form 4 open-market insider buys, Schedule 13D activist stakes, and dilution filings;
+extract structured catalysts; join OHLCV technical context, SPY market regime, and live pre-market
+quotes; surface a tight Morning Action Board with explicit trade plans; audit every setup in a
+paper-trade ledger; and measure the ranking on a walk-forward backtest against five baselines.
 
-Three things in that sentence do the work:
+Four things in that pipeline do the work:
 
-1. **It reads two kinds of source.** Financial news headlines (Google News RSS, with GDELT as a
-   backup), and official SEC filings (EDGAR). Filings are free, official, precisely timestamped, and
-   — importantly — the SEC already classifies what each filing is about, so the system only has to
-   *interpret* them, not classify them.
+1. **It reads primary filings and filtered news.** Official SEC filings (8-K item codes + Exhibit
+   99.1 press releases, Form 4 open-market buys, 13D activist stakes, S-3/424B5 dilution alerts)
+   paired with Google News RSS headlines (GDELT as backup), with SEO/retail-churn domains demoted
+   and recap/transcript/ex-dividend chatter filtered out before scoring.
 2. **It turns prose into structured data.** A language model pulls out which company is involved,
-   what kind of event it is, whether it looks good or bad for the business, and how serious it
-   is. Two different models do this so they can be compared against each other.
-3. **It measures itself.** The part that makes it trustworthy: a backtest harness that checks the
-   system's top picks against five baselines, on a window the scoring was never tuned on.
+   event type, direction, materiality, surprise, time horizon, and whether the headline is a recap.
+   Two deterministic guards check every reply, and two models are compared head-to-head.
+3. **It joins market structure and pre-market tape.** Every candidate ticker gets daily OHLCV
+   context (`SMA20/50/200`, `ATR-14`, `RVOL`, `RSI-14`, 52-week proximity, 5d relative strength vs
+   SPY, broad SPY regime) plus live pre-market/intraday quotes (`--live-quotes`) to block extended
+   gaps or sell-the-news drops (`<= -2.5%`).
+4. **It measures itself.** A zero-lookahead Paper-Trade Ledger (`next-open` entry, intraday
+   `1.5× ATR` stop, `2:1` target, `10 bps` slippage) plus a 22-year walk-forward backtest harness
+   comparing four systems (`SYS-FIXED`, `SYS-LEARNED`, `SYS-BOOSTED`, `SYS-SELECTIVE`) against five
+   baselines (`B0`–`B4`) on a held-out window.
 
 ## What is built right now
 
-The **collector**, the **extraction stage**, the **price join**, the **evaluation harness** and the
-**dashboard** are built. **Extractor B's Space** is written; it has not been run yet.
+The **collector**, **SEC structural signals**, **extraction stage** (both Extractor A and Extractor
+B), **OHLCV market context**, **pre-market gap guard**, **Morning Action Board**, **Paper-Trade
+Ledger**, **evaluation harness**, and **dashboard** are all built and running live.
 
 | Piece | State |
 |---|---|
-| Watchlist | 101 S&P 100 securities, snapshotted with an as-of date, refreshed by a script |
-| SEC filings | **35,982** 8-K filings, 100 companies, **1994-01-10 → 2026-12-04**, every one carrying its item codes |
-| News headlines | **11,726** distinct headlines — 3,405 collected daily, 8,321 backfilled per company so the frozen November train window has data in it — with syndicated copies flagged and generated quote pages filtered out |
+| Watchlists | Default S&P 100 (`config/universe.txt`, 101 securities), plus S&P 400 MidCap (`config/universe-sp400.txt`, 400) and combined S&P 900 (`config/universe-sp900.txt`, 903) selectable via `CATALYST_UNIVERSE_FILE` and refreshed by `scripts/snapshot_universe.py --index sp100\|sp400\|sp500\|sp900` |
+| SEC filings & Exhibit 99.1 | **35,982** 8-K filings, 100 companies, **1994-01-10 → present**, with item codes plus automatic `index.json` discovery and extraction of **Exhibit 99.1** earnings/guidance press releases (`filing_text.py`) |
+| SEC structural signals | `ingest/edgar_signals.py` — **Form 4** XML parser for open-market insider buys (`transactionCode == 'P'`, `<issuerCik>`/`<issuerTradingSymbol>` guarded against bank/institution 10%-owner filings for closed-end funds), **Schedule 13D** activist stakes, and **S-3 / 424B5 / F-3** dilution alerts (excluding routine WKSI `S-3ASR` renewals), persisted in `corpus/sec_signals.jsonl` |
+| News headlines | **11,726+** distinct headlines — daily collection + November backfill — with syndicated copies flagged, generated quote pages filtered out, and SEO/retail-churn domains (`Motley Fool`, `Benzinga`, `Simply Wall St`, `TipRanks`, `Stocktwits`, `24/7 Wall St`, `Zacks`, `Trefis`, etc.) demoted to `0.2` in `config/source_tiers.txt` |
 | Dedupe | Exact-duplicate hashing plus near-duplicate detection, tuned against real pairs from the first collection |
-| Durable corpus | `corpus/headlines.jsonl` and `corpus/extractions.jsonl` — committed, rebuilt into the store on demand, so the collection survives between runs |
-| Daily collection | GitHub Actions, 06:17 UTC: restore both files → collect → extract the new headlines → measure → export → commit |
-| Incremental extraction | A headline that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new headline costs **1** |
-| Extraction | One schema, two extractors (a hosted model on the Gemini free tier, and a small open model locally or on ZeroGPU), two deterministic guards, one row per source per extractor so the two can be compared. **Running against the live model** — the whole corpus has now been read: **10,536 unique headlines, 0 errors, 0 guard rejections**; the last run read 5,274 of them and flagged 2,264 events |
-| Price join | 103 tickers, **1,026,850** daily bars, 1970 → 2026-12-07, from a keyless endpoint; the entry is chosen from the publication timestamp |
-| Measured | **41,014** event-returns — what each flagged stock did next, against the index over the same window |
-| Ranking | A fixed priority score (the design's formula) **and** a fitted ranker — an L2-regularised logistic regression over the same features, fitted on the train window only |
-| Evaluation harness | B0–B4 baselines, a walk-forward loop, a bootstrap interval, a permutation test, **and two dependence-aware versions of both** — a clustered bootstrap that resamples whole companies, and a block permutation that shuffles returns inside a trading week so the market's runs stay intact. Both are harder to beat than the plain versions, and both are published beside them. **Plus a power check**: the same harness recovers a planted edge in synthetic data and reports a null when there is not one |
-| Feature decomposition | `catalyst-radar features` — each of the ranker's eighteen features measured by **leaving it out** and refitting, on the **train window only**, with a paired day-level interval on every contribution. The report window is never touched. It is checked against planted data the same way the harness is: the same code recovers a feature it planted, and reports null when there is nothing to find |
-| Daily digest | The one thing a reader meets every day, so it is the part that has to say something: the flagged events **ranked by the system's own score**, the events the market has **already answered** with their one-day and five-day move against the index, and a **scorecard** that counts how many beat the index by more than the noise band. The scorecard's own limits are printed with it — every flagged event counts separately, so a story several headlines carried is counted several times |
-| Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — a static Cloudflare Pages site with no server, no database and no build step. It reads three JSON files the pipeline writes and **computes nothing itself**: the events and the counts come from the daily job, the measurement from the weekly one. The verdict it shows is read off the interval and the p-value, so the page cannot claim a result the numbers do not support. **The published counts never go down**: only the headlines, the extractions and the returns are in the durable corpus, so a runner that restores it holds a fraction of the filing history and the price history — the published summary is the floor, and the difference between the runner's own view and the project's is recorded in the file rather than hidden |
-| Deploy | The daily job and the weekly evaluation **each deploy the site themselves**, at the end of the job that produced the data. A push made with `GITHUB_TOKEN` does not start a workflow run, so the commits these jobs make never reached the deploy workflow — the page was only ever refreshed when someone pushed from a laptop. The separate deploy workflow is manual, for a change made by hand |
-| Ablation report | `catalyst-radar ablate` — two extractors on the sources they both read: schema-validity rate, guard-acceptance rate, agreement on company / event type / direction (with κ, the agreement beyond chance), and precision and recall against the hand-labelled sample. **Run against the live Space.** Over the 299 sources both extractors answered, they agree on 73.2% on whether there is an event at all, 93.9% on which company (46 of 49), 70.9% on what kind of event, and 97.6% on the direction (40 of 41), with κ = 0.949 on the direction. Against the same 50 hand labels, extractor A scores 90.9% precision and 90.9% recall, and extractor B 44.4% and 36.4%. **The report does not declare a winner** — it measures the gap |
-| Hand-labelled sample | **50 headlines, hand-labelled** against a stated protocol — a discrete event about exactly one watchlist company, specific enough to plausibly move that stock. 11 are events. The draw was seeded and taken from headline text alone, so the labelling could not be anchored on what any model had said |
-| Label score | `catalyst-radar score-labels` — one extractor against those 50 labels: precision, recall and whether it named the right company, with the count behind every rate. **Needs no second model**, so extractor A's own accuracy is measurable now: precision **90.9%** (10/11), recall **90.9%** (10/11), right company **90.9%** (10/11). Eleven true events is a small sample — one headline moves the rate by several points. Extractor B is scored on the same 50 labels: precision **44.4%** (4/9), recall **36.4%** (4/11), right company **36.4%** (4/11). Both are published side by side on the dashboard |
-| Tests | **322 passing** |
-| Extractor B | **The Space is written** (`space/`) — a Gradio app on Hugging Face ZeroGPU that answers the same prompt as extractor A with the same JSON contract, with the model placed on CUDA at module level, which is where ZeroGPU wants it. **And it has now run against the live endpoint**: `donne4real/catalyst-radar-extractor`, private, on `zero-a10g`, running `Qwen/Qwen2.5-7B-Instruct`. It read the whole 300-headline shared sample — 288 headlines, **0 errors, 1 unusable reply**, and 3.03 seconds a headline, which is 14.6 minutes against a 40 GPU-minute-a-day quota |
-| Pilot | `python scripts/run_extractor_b.py --dry-run` shows exactly which headlines a run would read, with no call and no quota spent. Measured on the real store: the 300-headline sample resolves to **300 real headlines**, all **50** of the hand labels are inside it, so the ablation's precision and recall are computable on the same 50. The pilot itself is sized from a measurement — seconds per headline, JSON-validity rate and quota use — never from an estimate. **Measured on the live Space**: 12 hand-labelled headlines in **34.9 s (2.91 s a headline)**, 0 errors, 0 unusable replies; the full run of the remaining 288 took 873 s (**3.03 s a headline**) |
-| Space contract | The two halves are checked against each other in the test suite, by reading the Space's own source: the endpoint name the Space declares is the one the client asks for, the components are wired in the order the client sends them, the model is loaded at module level and never inside the GPU call, and the model default in the code is the one the docs name. `python scripts/mutation_check.py` breaks the Space four ways on purpose and confirms the suite notices each one |
+| Durable corpus | `corpus/headlines.jsonl`, `corpus/extractions.jsonl`, `corpus/returns.jsonl`, `corpus/sec_signals.jsonl`, and `corpus/paper_trades.jsonl` — committed and rebuilt into SQLite on demand so state survives across CI runs |
+| Automated schedule | GitHub Actions Mon–Fri market-aligned crons (`13:05 UTC` pre-market, `14:45 UTC` post-open, `21:15 UTC` post-close): restore corpus → collect news, 8-Ks & SEC signals → extract new items → fetch prices & join returns → replay/mark paper trades → publish with live quotes → commit & deploy. Plus `scripts/run_premarket.py` for zero-delay local `08:15 ET` / `09:45 ET` runs |
+| Incremental extraction | A headline or filing that has already been read is never read again — verified: a full rerun over a settled store costs **0 requests**, one new item costs **1** |
+| Extraction | One schema (extended with optional `is_recap`, `materiality`, `surprise`, `time_horizon`), two extractors (Gemini on the AI Studio free tier + Qwen 7B on ZeroGPU), two deterministic guards, one row per source per extractor. **10,536+ unique headlines read with 0 guard rejections** |
+| Market context & pre-market quotes | `market.py` computes daily OHLCV indicators (`SMA20/50/200`, `ATR-14`, `RVOL` with partial-intraday-bar `<20%` fallback, `RSI-14`, 52w high proximity, 5d RS vs SPY, trend/extension state) and broad **SPY regime** (`Risk-On` / `Selective` / `Defensive`). `premarket.py` fetches keyless Yahoo Finance pre-market/intraday quotes (`--live-quotes`) and applies gap guards (`breakaway_gap`, `gap_extended`, `sell_the_news` blocking longs on `<= -2.5%` drops) |
+| Morning Action Board | `setups.py` / `catalyst-radar board` — clusters headlines, extracted 8-K filings, and SEC structural signals into **1 dossier per ticker**, filters recaps/transcripts/ex-dividends/distant rumors/analyst chatter, scores `0–100` conviction, and assigns 4 explicit buckets: `actionable_long` (0–5 max, each with entry trigger, `1.5× ATR` stop, `2:1` target, and sizing/regime notes), `watchlist`, `avoid`, and `filtered_noise` |
+| Paper-Trade Ledger | `paper.py` / `catalyst-radar paper` — zero-lookahead simulated forward audit (`record`, `mark`, `replay`, `summary`, `export`, `import`): next-open entry (+5 bps), open-position cooldown, intraday `1.5× ATR` stop-outs, `2:1` target hits, 5-day time exits (-5 bps). Live ledger (9 Dec 2026): **68 trades (55 closed, 13 open), +55.4 bps avg net excess vs SPY after 10 bps slippage**, 50.9% beat-SPY rate |
+| Price join | 103 tickers, **1,026,850+** daily bars, 1970 → present, from a keyless endpoint; entry chosen from publication timestamp with unfinished sessions excluded from measurements |
+| Ranking & boosted models | Four systems compared side by side: `SYS-FIXED` (fixed priority formula), `SYS-LEARNED` (L2-regularised logistic regression), `SYS-BOOSTED` (pure-NumPy Histogram Depth-2 GBDT over 34 Catalyst × OHLCV × SPY Regime features predicting ATR-normalized excess returns), and `SYS-SELECTIVE` (inner-train conviction-threshold abstention, evaluated net of 10 bps round-trip slippage) |
+| Evaluation harness | `B0`–`B4` baselines, walk-forward loop, plain & company-clustered bootstrap intervals, whole-window & weekly block-permutation tests, **Out-of-Sample Archetype Breakdown** (`event_type × trend_state`, net of 10 bps slippage), and planted-edge / planted-interaction synthetic power checks |
+| Feature decomposition | `catalyst-radar features` — leave-one-out feature contribution on the **train window only** with paired day-level confidence intervals |
+| Daily digest | [`digest.md`](digest.md) opens with the **Morning Action Board** (SPY regime, Actionable Longs with trade plans, Watchlist, Avoid/Risks), followed by the ranked event stream, realized market outcomes, and scorecard |
+| Dashboard | **Live** at [radar.leyesapps.com](https://radar.leyesapps.com) — static Cloudflare Pages site with no server, no database, and no build step. Reads **seven** JSON files (`board.json`, `paper.json`, `events.json`, `summary.json`, `evaluation.json`, `extraction.json`, `features.json`) and computes nothing itself. Opens with the SPY Regime Banner, Morning Action Board, and Paper-Trade Ledger above the full audit log. Published corpus counts use a monotonic floor so ephemeral CI runners never regress project totals |
+| Deploy | Both `daily-collect.yml` and `eval.yml` deploy directly to Cloudflare Pages at the end of the run that produced the data (`GITHUB_TOKEN` pushes do not trigger downstream workflows). Manual `deploy.yml` exists for hand edits |
+| Ablation & hand labels | `catalyst-radar ablate` & `score-labels` over 299 shared headlines and 50 hand-labelled headlines: Extractor A **90.9% precision / 90.9% recall** (10/11); Extractor B **44.4% precision / 36.4% recall** (4/11); direction agreement **97.6% (κ = 0.949)** |
+| Tests | **340 tests** (338 sandbox-runnable + 2 home-dir key tests), plus `scripts/mutation_check.py` checking the Space contract |
+| Extractor B | Private Hugging Face ZeroGPU Space (`donne4real/catalyst-radar-extractor`, `zero-a10g`, `Qwen/Qwen2.5-7B-Instruct`). Measured on the live endpoint: 12-headline pilot at 2.91 s/headline (0 errors); remaining 288 headlines at 3.03 s/headline (0 errors, 1 unusable reply, 14.6 min vs 40 GPU-min/day quota) |
+| Space contract | `tests/test_space_contract.py` parses `space/app.py` with `ast` to verify endpoint name (`predict`), parameter order, module-level model loading, and doc/code model-default parity |
 
 **The daily output** is [`digest.md`](digest.md), regenerated by the scheduled job every day. It
 leads with the events the system flagged, **ranked by the system's own score** so the material
@@ -308,6 +323,51 @@ The basket's own profile is published with it, so the series can be checked rath
 trust — its annualised volatility against the index's, its correlation with the index, and how many
 of the 101 names are present on each day of the window.
 
+### What adding OHLCV market context, boosted interactions, and abstention changed
+
+The baseline learned ranker (`SYS-LEARNED`) is linear and blind to price structure — it sees event
+type and source metadata, not whether the stock is breaking out near 52-week highs or falling below
+its 50-day moving average, and it is forced to pick on every trading day.
+
+Two models were added to test whether **Catalyst × Market Context** interactions and **selective
+abstention** add real out-of-sample edge (`src/catalyst_radar/eval/features.py`, `boosted.py`):
+
+- **`SYS-BOOSTED`**: a pure-NumPy Histogram Depth-2 GBDT (60 trees, L2 = 5.0) trained on 34
+  zero-lookahead features (catalyst fields × daily OHLCV indicators × SPY regime × pairwise
+  interactions) predicting **ATR-normalized excess returns** instead of raw bps.
+- **`SYS-SELECTIVE`**: adds a conviction threshold tuned strictly on a chronological 75/25 inner
+  split of the train window, declining to trade low-conviction days, and evaluates every pick
+  **net of 10 bps round-trip slippage**.
+
+On the 2020–2026 held-out filings window:
+
+| Horizon | System | Picks | Coverage | Mean excess | 95% interval | Block-perm p |
+|---|---|---:|---:|---:|---|---:|
+| 1-day | `SYS-BOOSTED` | 1,609 | 88.7% | −3.4 bps | [−12.9, +6.4] | 0.413 |
+| 1-day | `SYS-SELECTIVE` (net of 10 bps) | 1,060 | 58.0% | −11.4 bps | [−22.7, +0.2] | 0.822 |
+| 5-day | `SYS-BOOSTED` | 1,607 | 88.6% | +14.0 bps | [−7.8, +34.0] | 0.349 |
+| 5-day | **`SYS-SELECTIVE` (net of 10 bps)** | **490** | **27.2%** | **+30.0 bps** | **[−5.0, +64.6]** | **0.031** |
+
+- **1-day filings remain a null.** Overnight filing drift is dominated by noise and slippage even
+  with market features and abstention.
+- **5-day filings respond to selectivity.** Trading only on the highest-conviction 27.2% of days
+  delivers **+30.0 bps net** (+40.0 bps gross) with a weekly block-permutation **p = 0.031**
+  (263 weeks, null mean +8.1 bps) and whole-window p = 0.084 — beating `SYS-LEARNED` (+24.3 bps
+  gross, block p = 0.058), `B1` (+14.2 bps), `B0` (+13.7 bps), and `B4` (+9.7 bps). The 95%
+  bootstrap interval still crosses zero ([−5.0, +64.6]), so it is reported transparently as a
+  selective edge under continued forward verification rather than a proven guarantee.
+- **Out-of-sample archetype breakdown (5-day, net of 10 bps slippage):** Every uptrend category
+  outperformed its downtrend/pullback counterpart on the 2020–2026 held-out window —
+  `regulatory · uptrend` **+117.8 bps** (+0.379 ATR, 60 events), `mna · uptrend` **+38.2 bps**
+  (+0.187 ATR) vs `mna · pullback` −4.2 bps, `management · uptrend` **+20.4 bps** vs
+  `management · downtrend` −0.8 bps, and `earnings · uptrend` **+4.5 bps** vs `earnings · downtrend`
+  −1.7 bps.
+- **Live Paper-Trade Ledger (`site/data/paper.json`):** Running the Morning Action Board's setups
+  forward with next-open entry (+5 bps), intraday `1.5× ATR` stop-outs, `2:1` target exits, and
+  5-day time exits (-5 bps) stands at **68 trades (55 closed, 13 open)** with **+55.4 bps average
+  net excess vs SPY** and a **50.9% beat-SPY rate** as of 9 Dec 2026 (3 target hits, 19 stop-outs,
+  33 time exits).
+
 ### What the learned ranker is actually doing
 
 The learned ranker has eighteen features. `catalyst-radar features` decomposes them by **leaving
@@ -357,8 +417,9 @@ sits. On the held-out December window, one day after the event:
 
 | | System | Picks | Hit rate | Mean excess | 95% interval | p-value |
 |---|---|---:|---:|---:|---|---:|
-| | **Learned ranker** (fitted on November) | 33 | 42.4% | **−39.3 bps** | [−120.5, +42.7] | 0.515 |
-| | Fixed priority score (nothing fitted) | 33 | 51.5% | −39.6 bps | [−161.2, +73.7] | 0.520 |
+| | **Learned ranker** (fitted on November) | 34 | 44.1% | **−18.7 bps** | [−94.2, +52.8] | 0.762 |
+| | Fixed priority score (nothing fitted) | 34 | 52.9% | −27.6 bps | [−144.3, +77.6] | 0.785 |
+| | Boosted Catalyst×Market (`SYS-BOOSTED`) | 34 | 17.6% | −170.2 bps | [−270.8, −67.1] | 0.996 |
 | B1 | Every name mentioned, equally weighted | 546 | 55.3% | +24.1 bps | [2.2, 45.9] | — |
 | B2 | VADER sentiment, top decile | 57 | 52.6% | +3.9 bps | [−61.5, +62.7] | — |
 | B4 | The watchlist itself, equally weighted, held | 4 | 75.0% | +34.1 bps | [5.1, 63.8] | — |
@@ -367,16 +428,17 @@ B4's four picks are a placeholder, not a measurement: the news channel's report 
 trading days long, so a basket held over it has four measurable days in it. The number is shown
 because it is what the pipeline produces, and it will grow into a measurement as the window does.
 
-The learned ranking is **behind** the mentioned-basket by 63.4 bps, its interval includes zero, and
-the permutation test puts it at p = 0.515. On 33 picks over five trading days that is a placeholder
-for a measurement rather than a measurement — and it is the first number published for this channel,
-so it is published rather than withheld.
+The learned ranking is **behind** the mentioned-basket by 42.8 bps, its interval includes zero, and
+the permutation test puts it at p = 0.762 (and the 60-tree boosted ranker overfits badly on just
+one month of November training data: −170.2 bps). On 34 picks over five trading days that is a
+placeholder for a measurement rather than a measurement — and it is the first number published for
+this channel, so it is published rather than withheld.
 
 **The two collection rules disagree, and that disagreement is the finding.** The channel is
 measured twice: once on every headline collected, and once on the backfilled headlines alone, so
 that the train window and the report window were gathered the same way. On the whole corpus the
-ranking returns −39.3 bps; on the backfilled headlines alone it returns **+52.0 bps** (26 picks,
-interval [−27.8, +123.9], p = 0.346). **The sign flips.** Neither version is established — both
+ranking returns −18.7 bps; on the backfilled headlines alone it returns **+40.2 bps** (26 picks,
+interval [−28.4, +104.3], p = 0.460). **The sign flips.** Neither version is established — both
 intervals include zero, and the dependence-aware versions (clustering whole companies, permuting
 returns inside a trading week) are wider still — so the honest reading is not that either number
 is the answer, but that **a five-day window is too short to tell a ranking from a coin flip**, and
@@ -466,45 +528,46 @@ plus two decisions the harness makes for itself:
 
 If the system does not beat the naive baseline, that gets published too.
 
-## How it will work
+## How it works
 
 ```
-06:17 UTC cron (GitHub Actions)
+Mon–Fri market-aligned crons (13:05, 14:45, 21:15 UTC) + local run_premarket.py
      │
-     ├── Google News RSS   → headlines        (free, no key)  ← primary
-     ├── GDELT DOC 2.0     → headlines        (free, no key)  ← backup
-     └── SEC EDGAR         → 8-K filings      (free, no key)
+     ├── Google News RSS   → headlines                    (free, no key)  ← primary
+     ├── GDELT DOC 2.0     → headlines                    (free, no key)  ← backup
+     ├── SEC EDGAR 8-K     → filings + Exhibit 99.1 text  (free, no key)
+     └── SEC EDGAR signals → Form 4 buys, 13D, S-3/424B5  (free, no key)
               │
-     ingest → dedupe → filter quote pages → match company names
+     ingest → dedupe → filter quote pages → demote SEO churn → match watchlist
               │
-     corpus/headlines.jsonl  ← the durable record, committed to the repo
+     corpus/{headlines,extractions,returns,sec_signals,paper_trades}.jsonl
               │
-     extract (two models, one schema, compared head-to-head)
-              │   guards: ticker on the watchlist · quotation verbatim
+     extract (Gemini + Qwen 7B ZeroGPU, one schema with materiality/recap/surprise)
+              │   guards: ticker on watchlist · quotation verbatim
               │
-     corpus/extractions.jsonl  ← the extraction record, committed
+     market context (daily OHLCV: SMA20/50/200, ATR-14, RVOL, RSI-14, 5d RS, SPY regime)
+     + live pre-market/intraday quotes (--live-quotes) & gap guards
               │
-     score: severity × direction × source weight × coverage
-     │          + the fitted ranker (logistic regression, train window only)
+     Morning Action Board (1 dossier/ticker → Actionable Longs / Watchlist / Avoid / Noise)
+     + Paper-Trade Ledger (next-open +5 bps, intraday 1.5× ATR stop, 2:1 target, 5d exit)
               │
-     prices → join: what did the flagged stock do next, and the index?
+     SQLite → Cloudflare Pages dashboard (7 JSON feeds) + digest.md        ← live
               │
-     SQLite → dashboard (Cloudflare Pages) + JSON feed          ← live
-              │
-     eval harness: backtest vs B0–B4, train/report split      ← built
+     eval harness: SYS-FIXED / LEARNED / BOOSTED / SELECTIVE vs B0–B4      ← live
 ```
 
 Two guards stop the model from making things up, and both are deterministic rather than
-trust-based: a ticker must exist in the S&P 100 list the system holds, and any sentence the model
-quotes must appear **verbatim** in the source text. The prompt asks for that quotation on purpose —
-a model that has to produce a span of the source has to have read it.
+trust-based: a ticker must exist in the active watchlist (`config/universe.txt`, or `sp400`/`sp900`
+via `CATALYST_UNIVERSE_FILE`), and any sentence the model quotes must appear **verbatim** in the
+source text. The prompt asks for that quotation on purpose — a model that has to produce a span of
+the source has to have read it.
 
 **Why the extraction record matters.** A headline window of one day means roughly 900 new headlines a
 day. Reading every headline every day would mean asking for ~900 requests a day *per day of
 history* — against a free tier that allows 10,000 a day. So each extraction row is filed against
-the headline's `title_hash` and the extractor's name, and the daily job restores that record before
-it starts. A headline that has already been read is not offered again: a full rerun over a settled
-store costs **zero** requests, and one new headline costs exactly one.
+the headline's `title_hash` (or filing accession number) and the extractor's name, and every CI run
+restores that record before it starts. A source that has already been read is not offered again: a
+full rerun over a settled store costs **zero** requests, and one new item costs exactly one.
 
 ## Data sources (all free, no API key required)
 
@@ -513,23 +576,28 @@ store costs **zero** requests, and one new headline costs exactly one.
 | **Google News RSS** | Headlines, publisher, timestamp | Links are `news.google.com` redirects, not the publisher's own URL; titles carry a publisher prefix that is stripped |
 | GDELT DOC 2.0 | Headlines, URLs, timestamps, source domain | No article body; history reaches back ~3 months; **currently refuses this address with HTTP 429** |
 | GDELT Context 2.0 | The sentence matching the query | Rolling 72 hours |
-| SEC `data.sec.gov` | Filing history, 8-K item codes, ticker mapping | Needs a `User-Agent` with a contact; under 10 req/s |
+| SEC `data.sec.gov` | Filing history, 8-K item codes, **Exhibit 99.1** press releases, **Form 4** XML insider buys, **Schedule 13D** activist stakes, **S-3/424B5/F-3** dilution alerts, ticker mapping | Needs a `User-Agent` with a contact; under 10 req/s |
 | SEC full-text search | Full text of filings since 2001 | 2001 onward |
 | `company_tickers.json` | Company name → ticker → CIK | Updated periodically, not guaranteed complete |
-| Yahoo chart API | Daily bars: open, high, low, close, volume | **Unofficial and keyless.** One request per ticker returns the whole history; the day's bar is published as the session runs, so an unfinished bar must be excluded from a measurement |
-| yfinance | Daily price bars | Unofficial |
+| Yahoo chart API (`includePrePost=true`) | Daily OHLCV bars (1970 → present) **and live pre-market/intraday quotes** | **Unofficial and keyless.** One request per ticker returns the full daily history; unfinished daily bars are excluded from return measurements, and partial intraday volume bars (`<20%` of 20d avg) fall back to the prior completed session for RVOL |
+| yfinance | Optional fallback for daily price bars | Unofficial |
 
 ## What it will not do
 
-- It is **not investment advice** and will not print buy or sell calls. Output is a ranked list of
-  news-derived candidates, each one linking to its source so a human can check it in seconds.
+- It is **not investment advice** and does not place live trades. Output is a conviction-ranked
+  research dossier (Morning Action Board + Paper-Trade Ledger) where every setup links to its
+  primary source, technical context, and explicit invalidation level so a human can verify it in
+  seconds.
 - It will not redistribute article text — only titles, links, and the system's own extraction.
-- It will not claim to produce returns. The published numbers are what the ranking actually
-  achieved, whatever they are.
+- It will not claim to guarantee returns. The published backtest numbers and simulated paper-trade
+  ledger report what the system actually achieved — including nulls, slippage, stop-outs, and wide
+  confidence intervals.
 
 ## Scope
 
-S&P 100 · US equities · news plus filings · daily batch · two LLMs · one evaluation harness ·
+S&P 100 default (S&P 400 MidCap & S&P 900 ready) · US equities · news + 8-K/Ex-99.1 + Form 4/13D/dilution ·
+OHLCV technicals + live pre-market quotes · Morning Action Board + Paper-Trade Ledger · two LLMs ·
+walk-forward evaluation harness (`SYS-FIXED`/`LEARNED`/`BOOSTED`/`SELECTIVE` vs `B0`–`B4`) ·
 hosted on **Cloudflare Pages** (no Netlify).
 
 ## Further reading
