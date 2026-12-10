@@ -217,31 +217,38 @@ the whole corpus. If the two disagree, the disagreement is the finding.
 catalyst-radar/
 ├── pyproject.toml
 ├── README.md
+├── USER-GUIDE.md                plain-English morning routine, verdict/metric guide & push setup
 ├── DESIGN.md                    ← this document
 ├── LICENSE                      (MIT)
 ├── config/
 │   ├── universe.txt             S&P 100 tickers (101), versioned with an as-of date
-│   ├── universe-sp400.txt       S&P 400 MidCap tickers (400), selectable via CATALYST_UNIVERSE_FILE
+│   ├── universe-sp400.txt       S&P 400 MidCap tickers (400), swept daily in CI
 │   ├── universe-sp900.txt       Combined S&P 900 tickers (903), selectable via CATALYST_UNIVERSE_FILE
+│   ├── my_watchlist.txt         personal priority tickers tracked alongside active universe
 │   ├── universe-snapshots/      archived watchlists, one per as-of date
 │   ├── source_tiers.txt         publisher tier weights (SEO/retail-churn domains demoted to 0.2)
 │   └── settings.yaml            rates, windows, form list, source list
 ├── src/catalyst_radar/
-│   ├── config.py                settings + universe loading (supports CATALYST_UNIVERSE_FILE)
+│   ├── config.py                settings + universe/personal-watchlist loading + cap-tier tagging
 │   ├── storage.py               SQLite schema, migrations, insert helpers (incl. insider_trades, sec_signals, paper_trades)
 │   ├── dedupe.py                exact + near-duplicate detection, widget filter
-│   ├── entities.py              SEC ticker → CIK map, ticker spelling variants
+│   ├── triage.py                deterministic upstream pre-LLM noise triage (with high-signal FDA/M&A/offering override)
+│   ├── entities.py              SEC ticker → CIK map + O(1) reverse CIK lookup
 │   ├── candidates.py            which watched companies a headline names
 │   ├── corpus.py                durable JSONL corpus (headlines, extractions, returns, sec_signals, paper_trades)
 │   ├── filing_text.py           EDGAR HTML → plain text + Exhibit 99.1 press-release discovery, cached on disk
 │   ├── secrets.py               key from the environment or a key file
-│   ├── market.py                OHLCV technical context (SMA20/50/200, ATR-14, RVOL w/ partial-bar guard, RSI-14, 5d RS) + SPY regime
-│   ├── premarket.py             keyless Yahoo pre-market/intraday quotes (--live-quotes) + gap guards
-│   ├── setups.py                Morning Action Board: 1 dossier/ticker, noise filters, 0–100 conviction, trade plans
-│   ├── paper.py                 zero-lookahead Paper-Trade Ledger (next-open +5 bps, 1.5× ATR stop, 2:1 target, 5d exit)
+│   ├── market.py                OHLCV technical context, SPY regime, $3/$2M/$150M liquidity floor & active-ticker lookup
+│   ├── premarket.py             keyless Yahoo range=1d live quotes (--live-quotes) + session-aware ATR-relative gap guards
+│   ├── setups.py                Morning Action Board: 1 dossier/ticker, offering veto, Buy/Wait/Avoid verdicts, sector warnings
+│   ├── brief.py                 Stage-2 disk-cached Gemini Deep Catalyst Briefs (Grade A/B/C) on shortlisted setups only
+│   ├── notify.py                silence-by-default mobile push alerts (ntfy.sh / Discord / Telegram)
+│   ├── paper.py                 zero-lookahead Paper-Trade Ledger (cap-tier & signal-source breakdowns)
 │   ├── ingest/
 │   │   ├── edgar.py             submissions + 8-K items, User-Agent, <10 req/s
-│   │   ├── edgar_signals.py     Form 4 open-market buys (issuer-CIK guarded), Schedule 13D, S-3/424B5/F-3 dilution alerts
+│   │   ├── edgar_signals.py     Form 4 open-market buys (issuer-CIK guarded), Schedule 13D, S-3/424B5/424B3/S-1/F-3 dilution
+│   │   ├── sec_firehose.py      market-wide SEC EDGAR EFTS firehose (all ~6,000+ US issuers)
+│   │   ├── wires.py             GlobeNewswire + FDA primary press-release RSS feeds with [TICKER] tagging
 │   │   ├── google_news.py       RSS headlines, publisher-prefix stripping
 │   │   └── gdelt.py             ArtList, fail-fast on 429
 │   ├── extract/                 ← M4/M5, built 5 Dec 2026; actionability fields added 9 Dec 2026
@@ -271,7 +278,7 @@ catalyst-radar/
 │   │   ├── runner.py            fit on train, report on report (SYS-FIXED, SYS-LEARNED, SYS-BOOSTED, SYS-SELECTIVE)
 │   │   ├── decompose.py         what each feature is worth — train window only
 │   │   └── report.py            render results.md
-│   └── cli.py                   collect / sec-signals / extract / prices / board / paper / corpus / report / publish / eval / features / ablate / counts
+│   └── cli.py                   discover / collect / sec-signals / extract / prices / board / paper / notify / corpus / report / publish / eval / features / ablate / counts
 ├── corpus/
 │   ├── headlines.jsonl          durable headline record, committed
 │   ├── extractions.jsonl        durable extraction record, committed
@@ -289,7 +296,7 @@ catalyst-radar/
 │   ├── labelled.jsonl           50 headlines labelled by hand against a stated protocol
 │   ├── sample.txt               the shared sample both extractors read
 │   └── ab_sample.txt            the 300-headline sample the ablation runs on
-├── tests/                       340 tests (338 offline/sandbox + 2 home-dir key tests)
+├── tests/                       349 tests (347 offline/sandbox + 2 home-dir key tests)
 ├── scripts/
 │   ├── snapshot_universe.py     refresh S&P 100 / S&P 400 / S&P 500 / S&P 900 watchlists
 │   ├── run_premarket.py         zero-delay local 08:15 ET / 09:45 ET pre-market runner
@@ -547,9 +554,7 @@ for live daily decisions, headlines, extracted 8-K/Exhibit 99.1 filings, and SEC
 (Form 4 buys, 13D activists, S-3/424B5 dilution alerts) are clustered into **one dossier per
 ticker**, scrubbed by deterministic recap/transcript/ex-dividend/distant-rumor/chatter filters,
 joined with OHLCV technical context (`market.py`) and live pre-market quotes (`premarket.py`), and
-assigned to 4 buckets: `actionable_long` (0–5 max, each with entry trigger, `1.5× ATR` stop, `2:1`
-target, and gap guard blocking longs on `<= -2.5%` sell-the-news drops), `watchlist`, `avoid`, and
-`filtered_noise`. Every actionable setup is audited forward in `paper.py` (`next-open` +5 bps
+assigned to 4 buckets: `actionable_long` (0–8 max market-wide, each with plain-English Buy verdict, entry trigger, `1.5× ATR` stop, `2:1` target, Stage-2 Deep Catalyst Brief, and ATR-relative gap guard), `watchlist`, `avoid`, and `filtered_noise`. Every actionable setup is audited forward in `paper.py` (`next-open` +5 bps
 entry, intraday `1.5× ATR` stop-outs, `2:1` target exits, 5-day time exit -5 bps, persisted in
 `corpus/paper_trades.jsonl` and `site/data/paper.json`).
 
