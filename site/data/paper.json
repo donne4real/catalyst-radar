@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-10T05:28:50+00:00",
+  "generated_at": "2026-12-10T09:50:47+00:00",
   "summary": {
-    "total_trades": 76,
+    "total_trades": 77,
     "closed_trades": 56,
-    "open_trades": 20,
+    "open_trades": 21,
     "win_rate": 0.4643,
     "beat_spy_rate": 0.5179,
     "avg_net_return_bps": -28.6,
@@ -30,12 +30,20 @@
       "win_rate": null,
       "beat_spy_rate": null,
       "avg_net_excess_bps": null
+    },
+    {
+      "label": "mid",
+      "total_trades": 1,
+      "closed_trades": 0,
+      "win_rate": null,
+      "beat_spy_rate": null,
+      "avg_net_excess_bps": null
     }
   ],
   "by_signal_source": [
     {
       "label": "news",
-      "total_trades": 74,
+      "total_trades": 75,
       "closed_trades": 56,
       "win_rate": 0.4643,
       "beat_spy_rate": 0.5179,
@@ -51,6 +59,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-10",
+      "ticker": "SUI",
+      "company": "Sun Communities",
+      "archetype": "Earnings / Guidance Catalyst",
+      "conviction": 93,
+      "regime_stance": "defensive",
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Sun Communities declared a $1.12 dividend and reported third-quarter results that beat expectations on FFO.",
+      "lead_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOX1l4TWRIbGFEUVM1VnlkR01jakVfQk5vVW5PdXFEeGxHZnN2MWF5Y3pzSmYzMU9CY3k0Y2pWN3Mwb3BtRUNpNG1WMlhKQXZNcGpKYkt2WmhWeTNqUGVla3ZiZDVZVmx3Nks5Vm40Q2g4Y3J4RUY1Yy1STWNxQmJzbU50MFJybHdmSGxMNDFLWlFmOG5fWjhNX3FxWlFtWUo5YkxRa19ub0ltdw?oc=5"
+    },
     {
       "signal_date": "2026-12-09",
       "ticker": "CMCSA",
@@ -1226,30 +1258,6 @@
       "r_multiple": 0.48,
       "lead_summary": "AbbVie has entered into a deal worth up to $2.5 billion with Disco to advance bispecific cancer therapies.",
       "lead_url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQamRFODFhN0g0UW51bHd1d25GbnBvWF9EN1ZkZURpRGZyMWVQekpOVm54TlRyUDNVX2VRaktqQVIxWWRmUE9WWl84UE5Id2ZJS0tpNk83Z1ptc2VMVXFsS1ZiWklkb2lYYmx6VS02eF8yODE3eU1MdWFXN0M3SUNFc1lYRm9fRkd3aGU0d2hUTXJKdXZMejZNZnB1aXRSdGlkUUhOZ0ZVc2E0TDB2UE1tTU9tc2VydnRtRnVTZTdIRXFCOHM1WW1sSTRnTXBvaUsz?oc=5"
-    },
-    {
-      "signal_date": "2026-11-20",
-      "ticker": "PG",
-      "company": "Procter & Gamble",
-      "archetype": "Guidance Revision",
-      "conviction": 97,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-11-23",
-      "entry_price": 167.6,
-      "stop_level": 162.56,
-      "target_level": 177.69,
-      "exit_date": "2026-11-30",
-      "exit_price": 172.87,
-      "net_ret": 0.03144,
-      "benchmark_ret": 0.01186,
-      "net_excess_bps": 195.8,
-      "r_multiple": 1.04,
-      "lead_summary": "Procter & Gamble is targeting up to $10 billion in productivity savings to counter rising costs.",
-      "lead_url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQakdXUjRrWjlvbzF6UXAxRVFJanhvT0dJMmplX2hNZUIybjNpWTdmU1dhdGNMMXY1cnNxaEw1WWZaaFlEcmxZcWtRV1lZc1o4UWhPQ3lTY3g0V3RIOElob1dRYmZtQUVrWjV2bzRqUm02Z1JRRzNGa09SMVdRb1ZWQ19nQnRqMTNqMXktQW41MHB6VHFHY212VU5EczJ6d1F0SnVnenFzdHhEeGlkN1Itb2xTSTVqWm9Xc21pLW5KeHFhNEd0amc?oc=5"
     }
   ]
 }
