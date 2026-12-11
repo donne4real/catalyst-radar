@@ -6,30 +6,13 @@ name: Daily collection
 # is off.
 on:
   schedule:
-    # **Three slots, not one.** GitHub has been delivering this repository's
-    # 06:17 UTC schedule 9-13 hours late — and `created_at` equals
-    # `run_started_at` on every one of those runs, so the job never waited
-    # for a runner: the scheduler created the run late itself. Other
-    # repositories on this account fire their crons on time, so it is not the
-    # account being throttled, and nothing in the repository's settings
-    # explains it. A schedule that can arrive twelve hours late cannot be
-    # relied on for a page whose whole job is to show today's news, so the
-    # day is covered by three slots instead: the worst case is then about
-    # eight hours of staleness rather than a day.
-    #
-    # The pipeline is incremental, so the extra runs are cheap: only new
-    # headlines are read by the model, and the price window follows the
-    # corpus. The concurrency group serialises them if two ever overlap.
-    #
-    # 06:17, 14:17 and 20:17 UTC — off the hour on purpose, because the
-    # scheduled-action queue is emptiest a few minutes past the hour.
-    # Three market-aligned slots on trading days (Mon-Fri):
-    # - 13:05 UTC (~08:05 ET / 09:05 EDT): Pre-market Morning Action Board
-    # - 14:45 UTC (~09:45 ET / 10:45 EDT): Post-open confirmation update
-    # - 21:15 UTC (~16:15 ET / 17:15 EDT): Post-close return join & recap
-    - cron: "5 13 * * 1-5"
-    - cron: "45 14 * * 1-5"
-    - cron: "15 21 * * 1-5"
+    # Primary scheduling is now handled by the DST-aware Cloudflare Worker
+    # (`cron-worker/`, `catalyst-radar-cron`), which dispatches this workflow
+    # via `workflow_dispatch` at exact 08:30, 09:10, and 16:20 ET Mon-Fri
+    # (bypassing GitHub Actions' 9-15h cron queue lag).
+    # Keep a single quiet weekday safety-net cron in case the Worker is ever
+    # paused or a token expires.
+    - cron: "17 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
