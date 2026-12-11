@@ -106,23 +106,8 @@ def format_board_alert(board: dict, *, site_url: str = "https://radar.leyesapps.
     return title, "\n".join(lines)
 
 
-def send_board_notifications(
-    board: dict,
-    *,
-    site_url: str = "https://radar.leyesapps.com",
-    force: bool = False,
-    session: requests.Session | None = None,
-    timeout: int = 15,
-) -> NotifyResult:
-    """Send push notifications to all configured channels (silent when no actionable/risk items)."""
-    longs = board.get("actionable_long") or []
-    risks = find_watchlist_risk_alerts(board)
-    res = NotifyResult(actionable_count=len(longs), risk_alert_count=len(risks), channels=[])
-
-    if not force and not longs and not risks:
-        res.reason = "quiet_morning_no_actionable_or_risk_alerts"
-        return res
-
+def _resolve_channels() -> tuple[str, str, str, str]:
+    """Read configured push channels from environment variables."""
     ntfy_url = (os.environ.get("CATALYST_NTFY_URL") or "").strip()
     discord_url = (os.environ.get("CATALYST_DISCORD_WEBHOOK") or "").strip()
     generic_url = (os.environ.get("CATALYST_NOTIFY_URL") or "").strip()
@@ -134,12 +119,23 @@ def send_board_notifications(
             discord_url = discord_url or generic_url
         else:
             ntfy_url = ntfy_url or generic_url
+    return ntfy_url, discord_url, tg_token, tg_chat
 
+
+def _dispatch_to_channels(
+    title: str,
+    body: str,
+    *,
+    click_url: str,
+    priority: str = "default",
+    tags: str = "chart_with_upwards_trend",
+    session: requests.Session | None = None,
+    timeout: int = 15,
+) -> tuple[list[str], str]:
+    ntfy_url, discord_url, tg_token, tg_chat = _resolve_channels()
     if not any((ntfy_url, discord_url, tg_token and tg_chat)):
-        res.reason = "no_notification_channel_configured"
-        return res
+        return [], "no_notification_channel_configured"
 
-    title, body = format_board_alert(board, site_url=site_url)
     sess = session or requests.Session()
     sent_channels: list[str] = []
 
@@ -150,9 +146,9 @@ def send_board_notifications(
                 data=body.encode("utf-8"),
                 headers={
                     "Title": title,
-                    "Priority": "high" if risks else "default",
-                    "Tags": "chart_with_upwards_trend",
-                    "Click": site_url,
+                    "Priority": priority,
+                    "Tags": tags,
+                    "Click": click_url,
                 },
                 timeout=timeout,
             )
@@ -183,7 +179,73 @@ def send_board_notifications(
         except requests.RequestException:
             pass
 
+    return sent_channels, ("sent" if sent_channels else "delivery_failed")
+
+
+def send_failure_alert(
+    *,
+    workflow: str = "Daily collection",
+    run_url: str = "https://github.com/donne4real/catalyst-radar/actions",
+    reason: str = "Pipeline step failed — dashboard data may be stale.",
+    site_url: str = "https://radar.leyesapps.com",
+    session: requests.Session | None = None,
+    timeout: int = 15,
+) -> NotifyResult:
+    """Send a high-priority pipeline failure alert to all configured channels."""
+    title = f"Catalyst Radar FAILED: {workflow}"
+    body = (
+        f"Workflow '{workflow}' failed.\n"
+        f"{reason}\n\n"
+        f"Do not trade off stale pre-market quotes until a fresh run completes.\n"
+        f"Run logs: {run_url}\n"
+        f"Dashboard: {site_url}"
+    )
+    sent_channels, status = _dispatch_to_channels(
+        title,
+        body,
+        click_url=run_url,
+        priority="urgent",
+        tags="rotating_light,warning",
+        session=session,
+        timeout=timeout,
+    )
+    return NotifyResult(
+        sent=bool(sent_channels),
+        reason=status,
+        channels=sent_channels,
+        actionable_count=0,
+        risk_alert_count=0,
+    )
+
+
+def send_board_notifications(
+    board: dict,
+    *,
+    site_url: str = "https://radar.leyesapps.com",
+    force: bool = False,
+    session: requests.Session | None = None,
+    timeout: int = 15,
+) -> NotifyResult:
+    """Send push notifications to all configured channels (silent when no actionable/risk items)."""
+    longs = board.get("actionable_long") or []
+    risks = find_watchlist_risk_alerts(board)
+    res = NotifyResult(actionable_count=len(longs), risk_alert_count=len(risks), channels=[])
+
+    if not force and not longs and not risks:
+        res.reason = "quiet_morning_no_actionable_or_risk_alerts"
+        return res
+
+    title, body = format_board_alert(board, site_url=site_url)
+    sent_channels, status = _dispatch_to_channels(
+        title,
+        body,
+        click_url=site_url,
+        priority="high" if risks else "default",
+        tags="chart_with_upwards_trend",
+        session=session,
+        timeout=timeout,
+    )
     res.channels = sent_channels
     res.sent = bool(sent_channels)
-    res.reason = "sent" if sent_channels else "delivery_failed"
+    res.reason = status
     return res

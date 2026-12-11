@@ -323,6 +323,64 @@ def render(result: EvaluationResult, title_level: int = 1) -> str:
         )
         add("")
 
+    if result.robustness and result.robustness.get("ok"):
+        rb = result.robustness
+        bm = rb.get("benchmarks") or {}
+        la = rb.get("leakage_audit") or {}
+        pl = rb.get("placebos") or {}
+        add("## Signal-integrity audit (leakage, sector/beta benchmarks & placebos)")
+        add("")
+        add("| Check | Picks | Gross (bps) | Net (bps) | 95% cluster CI (net) | Note |")
+        add("|---|---:|---:|---:|---|---|")
+
+        def _rb_row(label: str, d: dict, note: str) -> None:
+            add(
+                f"| {label} | {d.get('picks', 0):,} | {_number(d.get('gross_mean_bps', float('nan')))} | "
+                f"{_number(d.get('net_mean_bps', float('nan')))} | "
+                f"{_interval(d.get('cluster_ci_low_bps', float('nan')), d.get('cluster_ci_high_bps', float('nan')))} | {note} |"
+            )
+
+        _rb_row("SYS-SELECTIVE vs SPY", bm.get("vs_spy") or {}, "Baseline benchmark")
+        _rb_row(
+            "SYS-SELECTIVE vs Beta-Adjusted SPY",
+            bm.get("vs_beta_adjusted_spy") or {},
+            f"Causal 60d OLS beta (mean {bm.get('mean_trailing_beta', 1.0):.2f})",
+        )
+        _rb_row(
+            "SYS-SELECTIVE vs Sector Peers",
+            bm.get("vs_sector_peers") or {},
+            f"Same-date GICS peers ({bm.get('sector_peer_matched_picks', 0)} matched)",
+        )
+        _rb_row(
+            "SYS-SELECTIVE vs Equal-Weight Universe",
+            bm.get("vs_universe_equal_weight") or {},
+            "Same-date equal-weight S&P 100",
+        )
+        _rb_row(
+            "Timing audit: Strict Prior-Bar (t < entry)",
+            la.get("strict_prior_bar") or {},
+            "Drops Day-1 reaction confirmation",
+        )
+        _rb_row(
+            f"Placebo A: Date-Shift ({pl.get('date_shift_days', -20)}d)",
+            pl.get("date_shift") or {},
+            "Same tickers, non-catalyst dates",
+        )
+        sh = pl.get("within_date_ticker_shuffle") or {}
+        add(
+            f"| Placebo B: Within-Date Ticker Shuffle | {sh.get('draws', 0):,} draws | — | "
+            f"{_number(sh.get('null_mean_net_bps', float('nan')))} | — | "
+            f"Empirical p = {_number(sh.get('p_value', float('nan')), 3)} vs real {_number(sh.get('real_net_bps', float('nan')))} bps |"
+        )
+        add("")
+        add(
+            "All rolling OHLCV windows in `eval/features.py` are strictly causal (`causal_rolling_windows = true`; "
+            f"{la.get('train_exit_crossing_report_start', 0)} train rows have 5d exits crossing the 2020-01-01 boundary). "
+            "Comparing `same_bar_close` against `strict_prior_bar` shows the edge relies on observing Day-1 "
+            "price/volume confirmation rather than buying blind prior to the market reaction."
+        )
+        add("")
+
     if result.notes:
         add("## Notes")
         add("")
@@ -394,6 +452,7 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
                 "systems": systems,
                 "boosted_tuning": result.boosted_tuning,
                 "archetypes": result.archetypes,
+                "robustness": result.robustness,
                 "notes": result.notes,
             }
         )

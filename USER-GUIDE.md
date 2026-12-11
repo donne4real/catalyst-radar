@@ -1,6 +1,7 @@
 # Catalyst Radar — User Guide
 
 > **Live Dashboard:** [radar.leyesapps.com](https://radar.leyesapps.com)  
+> **Kill Rule & Portfolio Risk Caps:** [TRADING-RULES.md](TRADING-RULES.md) *(pre-registered 2026-12-10: max 5 open, max 2/sector, 5% heat cap, 100-trade forward kill rule)*  
 > **Purpose:** A daily US stock catalyst scanner and decision board that turns raw SEC filings, insider buys, activist stakes, press-release wires, and financial news into a short, plain-English morning checklist with explicit risk levels and position sizing.  
 > **Not financial advice:** Every card is a structured research dossier with primary source links so you can verify the facts yourself before placing any trade.
 
@@ -8,7 +9,7 @@
 
 ## 1. Your 5-Minute Morning Routine
 
-Catalyst Radar refreshes automatically Monday–Friday at **08:05 ET** (pre-market), **09:45 ET** (post-open confirmation), and **16:15 ET** (post-close wrap).
+Catalyst Radar refreshes automatically Monday–Friday at exact **08:30 ET** (pre-market), **09:10 ET** (final pre-open quotes & gap check), and **16:20 ET** (post-close wrap) via a DST-aware Cloudflare Worker Cron Trigger (`cron-worker/`). Check the **Freshness pill** at the top of the page first — if a red **STALE FEED WARNING** banner appears, do not trade off stale pre-market quotes until a fresh run finishes.
 
 ### Step 1 — Check the Market Regime Banner (top of page)
 Look at the SPY backdrop first — it tells you how aggressive to be today:
@@ -41,7 +42,7 @@ On any **Actionable Long** card you like:
 1. **Read the Stage-2 Deep Catalyst Brief** (`Quality A / B / C`) — `Why Now`, `Main Risk`, and `Open Confirmation`.
 2. **Click the primary source link** (SEC Form 4, 8-K/Exhibit 99.1, GlobeNewswire, or news headline) for a 15-second sanity check.
 3. **Check the Sector Concentration Warning** (amber banner above tabs) — if 2+ Actionable Longs are in the same sector (e.g., two biotechs), split your risk budget rather than taking two full-sized correlated bets.
-4. **Use the Suggested Position Size** (pre-calculated from your private account size and stop distance) and enter your stop-loss order right after getting filled.
+4. **Use the Suggested Position Size** (pre-calculated from your private account size and stop distance), check your open-position and heat caps in **My Actual Trades & Override Journal** (max 5 open / max 5% total portfolio heat), click **Log Trade / Override to My Journal** with a 1-line note, and enter your stop-loss order right after getting filled.
 
 ---
 

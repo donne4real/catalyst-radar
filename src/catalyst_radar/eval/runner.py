@@ -91,6 +91,7 @@ class EvaluationResult:
     notes: list[str] = field(default_factory=list)
     boosted_tuning: dict = field(default_factory=dict)
     archetypes: list[dict] = field(default_factory=list)
+    robustness: dict = field(default_factory=dict)
 
     def by_name(self, name: str) -> SystemResult | None:
         for system in self.systems:
@@ -621,6 +622,17 @@ def run_evaluation(
                 report_candidates,
                 observed=gross_obs,
                 block_of=week_block,
+                seed=seed,
+            )
+
+        if channel == "filing" and horizon >= 5:
+            from .robustness import run_robustness_audit
+
+            result.robustness = run_robustness_audit(
+                store,
+                channel=channel,
+                horizon=horizon,
+                top_fraction=top_fraction,
                 seed=seed,
             )
 

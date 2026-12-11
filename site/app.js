@@ -123,6 +123,377 @@
   var cockpitState = loadCockpit();
   var latestBoardData = null;
 
+  /* --------------------------------------------------- feed freshness check */
+
+  function easternClock(dateObj) {
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      var parts = {};
+      fmt.formatToParts(dateObj).forEach(function (p) { parts[p.type] = p.value; });
+      var h = Number(parts.hour === "24" ? 0 : parts.hour);
+      var m = Number(parts.minute || 0);
+      return { weekday: parts.weekday || "", mins: h * 60 + m };
+    } catch (e) {
+      return { weekday: "", mins: 0 };
+    }
+  }
+
+  function formatAge(ageMs) {
+    var totalMins = Math.max(0, Math.round(ageMs / 60000));
+    if (totalMins < 60) return totalMins + "m ago";
+    var hrs = Math.floor(totalMins / 60);
+    var rem = totalMins % 60;
+    if (hrs < 48) return rem ? (hrs + "h " + rem + "m ago") : (hrs + "h ago");
+    var days = Math.floor(hrs / 24);
+    return days + "d " + (hrs % 24) + "h ago";
+  }
+
+  function renderFreshness(iso) {
+    var pill = document.getElementById("freshness-pill");
+    var banner = document.getElementById("freshness-banner");
+    if (!pill || !banner) return;
+    banner.textContent = "";
+
+    var stamp = iso ? new Date(iso) : null;
+    if (!stamp || isNaN(stamp.getTime())) {
+      pill.hidden = true;
+      banner.hidden = false;
+      banner.appendChild(el("strong", null, "STALE / UNKNOWN TIMESTAMP: "));
+      banner.appendChild(document.createTextNode(
+        "The last refresh timestamp could not be read. Do not trade off unverified quotes."
+      ));
+      return;
+    }
+
+    var now = new Date();
+    var ageMs = Math.max(0, now.getTime() - stamp.getTime());
+    var ageHours = ageMs / 3600000;
+    var et = easternClock(now);
+    var isWeekday = ["Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(et.weekday) >= 0;
+    var inMarketHours = isWeekday && et.mins >= (8 * 60 + 45) && et.mins <= (17 * 60);
+    var stale = (inMarketHours && ageHours > 4) || (isWeekday && ageHours > 36) || (ageHours > 84);
+    var ageText = formatAge(ageMs);
+
+    pill.hidden = false;
+    pill.className = "freshness-pill " + (stale ? "stale" : "fresh");
+    pill.textContent = (stale ? "STALE · " : "Fresh · ") + ageText;
+
+    if (stale) {
+      banner.hidden = false;
+      banner.appendChild(el("strong", null, "STALE FEED WARNING: "));
+      banner.appendChild(document.createTextNode(
+        "Last pipeline update was " + ageText + " (" + when(iso) + "). " +
+        "Do not trade off stale pre-market quotes or gap percentages — check "
+      ));
+      var actionsLink = el("a", null, "GitHub Actions");
+      actionsLink.href = "https://github.com/donne4real/catalyst-radar/actions";
+      actionsLink.target = "_blank";
+      actionsLink.rel = "noopener noreferrer";
+      banner.appendChild(actionsLink);
+      banner.appendChild(document.createTextNode(" for a failed or delayed run."));
+    } else {
+      banner.hidden = true;
+    }
+  }
+
+  /* -------------------------------------- my actual trades & override log */
+
+  var MY_TRADES_KEY = "cr_my_trades_v1";
+  var MAX_OPEN_POSITIONS = 5;
+  var MAX_PORTFOLIO_HEAT_PCT = 5.0;
+
+  function loadMyTrades() {
+    try {
+      var raw = window.localStorage.getItem(MY_TRADES_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveMyTrades(rows) {
+    try {
+      window.localStorage.setItem(MY_TRADES_KEY, JSON.stringify(rows));
+    } catch (e) {
+      /* ignore quota / private-mode errors */
+    }
+  }
+
+  var myTrades = loadMyTrades();
+  var myTradeDraft = {
+    ticker: "",
+    date: new Date().toISOString().slice(0, 10),
+    entry: "",
+    stop: "",
+    shares: "",
+    status: "open",
+    adherence: "followed_plan",
+    reason: ""
+  };
+
+  function tradeRMultiple(t) {
+    if (t.status !== "closed") return null;
+    var entry = Number(t.entry);
+    var stop = Number(t.stop);
+    var exitP = Number(t.exit);
+    if (!(entry > 0) || !(stop > 0) || !(exitP > 0) || entry <= stop) return null;
+    return (exitP - entry) / (entry - stop);
+  }
+
+  function prefillMyTradeForm(setup, sizing) {
+    var m = setup && setup.market;
+    var live = setup && setup.live_quote;
+    var plan = setup && setup.trade_plan;
+    var entry = (sizing && sizing.entry)
+      || (live && live.live_price > 0 ? Number(live.live_price) : null)
+      || (m && m.last_close > 0 ? Number(m.last_close) : null);
+    var stop = (plan && plan.stop_level > 0) ? Number(plan.stop_level) : null;
+    myTradeDraft = {
+      ticker: (setup && setup.ticker) || "",
+      date: new Date().toISOString().slice(0, 10),
+      entry: entry ? entry.toFixed(2) : "",
+      stop: stop ? stop.toFixed(2) : "",
+      shares: (sizing && sizing.shares > 0) ? String(sizing.shares) : "",
+      status: "open",
+      adherence: "followed_plan",
+      reason: ""
+    };
+    renderMyTrades();
+    var sec = document.getElementById("my-trades-section");
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function exportMyTradesCsv() {
+    var cols = ["date", "ticker", "status", "adherence", "entry", "stop", "exit", "shares", "r_multiple", "reason"];
+    var lines = [cols.join(",")];
+    myTrades.forEach(function (t) {
+      var r = tradeRMultiple(t);
+      var vals = [
+        t.date || "", t.ticker || "", t.status || "", t.adherence || "",
+        t.entry || "", t.stop || "", t.exit || "", t.shares || "",
+        r !== null ? r.toFixed(2) : "",
+        String(t.reason || "").replace(/"/g, '""')
+      ];
+      lines.push(vals.map(function (v) { return '"' + String(v) + '"'; }).join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "catalyst-radar-my-trades.csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function renderMyTrades() {
+    var host = document.getElementById("my-trades-panel");
+    if (!host) return;
+    host.textContent = "";
+
+    var acct = (cockpitState && cockpitState.accountSize > 0) ? cockpitState.accountSize : 25000;
+    var openRows = myTrades.filter(function (t) { return t.status === "open"; });
+    var closedRows = myTrades.filter(function (t) { return t.status === "closed"; });
+    var openHeatDollars = 0;
+    openRows.forEach(function (t) {
+      var e = Number(t.entry), s = Number(t.stop), sh = Number(t.shares);
+      if (e > s && sh > 0) openHeatDollars += (e - s) * sh;
+    });
+    var openHeatPct = acct > 0 ? (openHeatDollars / acct) * 100.0 : 0;
+
+    var followedR = [], overrideR = [];
+    closedRows.forEach(function (t) {
+      var r = tradeRMultiple(t);
+      if (r === null) return;
+      if (t.adherence === "followed_plan") followedR.push(r);
+      else overrideR.push(r);
+    });
+    function avgArr(arr) {
+      if (!arr.length) return "—";
+      var sum = arr.reduce(function (a, b) { return a + b; }, 0);
+      var avg = sum / arr.length;
+      return (avg >= 0 ? "+" : "") + avg.toFixed(2) + "R (" + arr.length + ")";
+    }
+
+    var caps = el("div", "cap-strip");
+    var posCls = openRows.length >= MAX_OPEN_POSITIONS ? "hit" : (openRows.length >= 4 ? "warn" : "ok");
+    caps.appendChild(el("span", "cap-pill " + posCls,
+      "Open Positions: " + openRows.length + " / " + MAX_OPEN_POSITIONS + " cap"));
+    var heatCls = openHeatPct >= MAX_PORTFOLIO_HEAT_PCT ? "hit" : (openHeatPct >= 3.5 ? "warn" : "ok");
+    caps.appendChild(el("span", "cap-pill " + heatCls,
+      "Open Heat: " + openHeatPct.toFixed(2) + "% / " + MAX_PORTFOLIO_HEAT_PCT.toFixed(1) + "% cap (" + fmtDollars(openHeatDollars) + ")"));
+    caps.appendChild(el("span", "cap-pill", "Followed Plan Avg: " + avgArr(followedR)));
+    caps.appendChild(el("span", "cap-pill", "Overrides Avg: " + avgArr(overrideR)));
+    host.appendChild(caps);
+
+    var form = el("form", "trade-form-grid");
+    function addInput(label, key, type, placeholder, extraClass) {
+      var f = el("div", "cockpit-field" + (extraClass ? " " + extraClass : ""));
+      f.appendChild(el("label", null, label));
+      var inp = document.createElement("input");
+      inp.type = type;
+      inp.value = myTradeDraft[key] || "";
+      inp.placeholder = placeholder || "";
+      if (type === "number") inp.step = "any";
+      inp.addEventListener("input", function () { myTradeDraft[key] = inp.value; });
+      f.appendChild(inp);
+      form.appendChild(f);
+      return inp;
+    }
+
+    addInput("Ticker", "ticker", "text", "e.g. LUMN");
+    addInput("Date", "date", "date", "");
+    addInput("Entry ($)", "entry", "number", "4.64");
+    addInput("Stop ($)", "stop", "number", "4.27");
+    addInput("Shares", "shares", "number", "50");
+
+    var statusField = el("div", "cockpit-field");
+    statusField.appendChild(el("label", null, "Status"));
+    var statusSel = document.createElement("select");
+    [["open", "Open"], ["closed", "Closed"], ["skipped", "Skipped"]].forEach(function (opt) {
+      var o = document.createElement("option");
+      o.value = opt[0]; o.textContent = opt[1];
+      if (myTradeDraft.status === opt[0]) o.selected = true;
+      statusSel.appendChild(o);
+    });
+    statusSel.addEventListener("change", function () { myTradeDraft.status = statusSel.value; });
+    statusField.appendChild(statusSel);
+    form.appendChild(statusField);
+
+    var adhField = el("div", "cockpit-field");
+    adhField.appendChild(el("label", null, "Plan vs Override"));
+    var adhSel = document.createElement("select");
+    [
+      ["followed_plan", "Followed Plan"],
+      ["override_skipped", "Override — Skipped"],
+      ["override_sized_down", "Override — Sized Down"],
+      ["override_early_exit", "Override — Early Exit"],
+      ["override_custom", "Override — Custom Entry/Stop"]
+    ].forEach(function (opt) {
+      var o = document.createElement("option");
+      o.value = opt[0]; o.textContent = opt[1];
+      if (myTradeDraft.adherence === opt[0]) o.selected = true;
+      adhSel.appendChild(o);
+    });
+    adhSel.addEventListener("change", function () { myTradeDraft.adherence = adhSel.value; });
+    adhField.appendChild(adhSel);
+    form.appendChild(adhField);
+
+    addInput("1-Line Reason / Override Note", "reason", "text", "Why you took, sized, or skipped this trade", "span-2");
+
+    var actBox = el("div", "cockpit-actions");
+    var addBtn = el("button", "cockpit-btn", "Save Entry");
+    addBtn.type = "submit";
+    actBox.appendChild(addBtn);
+
+    var csvBtn = el("button", "cockpit-btn", "Export CSV");
+    csvBtn.type = "button";
+    csvBtn.addEventListener("click", exportMyTradesCsv);
+    actBox.appendChild(csvBtn);
+
+    var jsonBtn = el("button", "cockpit-btn", "Export JSON");
+    jsonBtn.type = "button";
+    jsonBtn.addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(myTrades, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "catalyst-radar-my-trades.json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+    actBox.appendChild(jsonBtn);
+    form.appendChild(actBox);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var sym = String(myTradeDraft.ticker || "").trim().toUpperCase();
+      if (!sym) return;
+      myTrades.unshift({
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+        ticker: sym,
+        date: myTradeDraft.date || new Date().toISOString().slice(0, 10),
+        entry: myTradeDraft.entry ? Number(myTradeDraft.entry) : null,
+        stop: myTradeDraft.stop ? Number(myTradeDraft.stop) : null,
+        exit: null,
+        shares: myTradeDraft.shares ? Number(myTradeDraft.shares) : null,
+        status: myTradeDraft.status || "open",
+        adherence: myTradeDraft.adherence || "followed_plan",
+        reason: String(myTradeDraft.reason || "").trim()
+      });
+      saveMyTrades(myTrades);
+      myTradeDraft.ticker = "";
+      myTradeDraft.entry = "";
+      myTradeDraft.stop = "";
+      myTradeDraft.shares = "";
+      myTradeDraft.reason = "";
+      renderMyTrades();
+    });
+    host.appendChild(form);
+
+    if (!myTrades.length) {
+      host.appendChild(el("p", "empty",
+        "No personal trades or skips logged yet. Click \"Log Trade / Override\" on any card above or use the form here."));
+      return;
+    }
+
+    var table = el("table");
+    var head = el("tr");
+    ["Date", "Ticker", "Status", "Plan / Override", "Entry / Stop / Exit", "R", "1-Line Reason", "Actions"]
+      .forEach(function (h) { head.appendChild(el("th", null, h)); });
+    table.appendChild(head);
+
+    myTrades.slice(0, 40).forEach(function (t) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, t.date || "—"));
+      tr.appendChild(el("td", null, t.ticker || "—"));
+      tr.appendChild(el("td", null, t.status || "—"));
+      tr.appendChild(el("td", null, (t.adherence || "followed_plan").replace(/_/g, " ")));
+      var px = (t.entry ? price(t.entry) : "—") + " / " + (t.stop ? price(t.stop) : "—") +
+        (t.exit ? " → " + price(t.exit) : "");
+      tr.appendChild(el("td", "num", px));
+      var r = tradeRMultiple(t);
+      tr.appendChild(el("td", "num", r !== null ? ((r >= 0 ? "+" : "") + r.toFixed(2) + "R") : "—"));
+      tr.appendChild(el("td", null, t.reason || "—"));
+
+      var tdAct = el("td");
+      if (t.status === "open") {
+        var closeBtn = el("button", "mini-btn", "Close");
+        closeBtn.type = "button";
+        closeBtn.addEventListener("click", function () {
+          var raw = window.prompt("Exit price ($) for " + t.ticker + ":");
+          if (raw === null) return;
+          var exitVal = Number(raw);
+          if (!(exitVal > 0)) return;
+          t.exit = exitVal;
+          t.status = "closed";
+          saveMyTrades(myTrades);
+          renderMyTrades();
+        });
+        tdAct.appendChild(closeBtn);
+      }
+      var delBtn = el("button", "mini-btn danger", "×");
+      delBtn.type = "button";
+      delBtn.title = "Delete entry";
+      delBtn.addEventListener("click", function () {
+        myTrades = myTrades.filter(function (row) { return row.id !== t.id; });
+        saveMyTrades(myTrades);
+        renderMyTrades();
+      });
+      tdAct.appendChild(delBtn);
+      tr.appendChild(tdAct);
+      table.appendChild(tr);
+    });
+    host.appendChild(table);
+  }
+
   function computePositionSize(setup, cfg) {
     var plan = setup && setup.trade_plan;
     var m = setup && setup.market;
@@ -611,6 +982,10 @@
         ));
         planBox.appendChild(sizeLine);
       }
+      var logBtn = el("button", "log-trade-btn", "Log Trade / Override to My Journal");
+      logBtn.type = "button";
+      logBtn.addEventListener("click", function () { prefillMyTradeForm(setup, sizing); });
+      planBox.appendChild(logBtn);
       card.appendChild(planBox);
     }
 
@@ -1356,6 +1731,55 @@
       "between them is kept: the interval resamples whole companies, and the shuffling test " +
       "permutes returns inside a trading week, so the market's runs stay intact. Both are " +
       "harder to beat than the plain versions."));
+
+    if (channel.robustness && channel.robustness.ok) {
+      var rb = channel.robustness;
+      var bm = rb.benchmarks || {};
+      var la = rb.leakage_audit || {};
+      var pl = rb.placebos || {};
+      host.appendChild(el("h4", "sub", "Signal-integrity audit (leakage, sector/beta benchmarks & placebos)"));
+      var rTable = el("table");
+      var rHead = el("tr");
+      ["Check", "Picks / Draws", "Net (bps)", "95% cluster CI", "Interpretation"].forEach(function (h, i) {
+        rHead.appendChild(el("th", (i === 1 || i === 2) ? "num" : null, h));
+      });
+      rTable.appendChild(rHead);
+      function addRbRow(label, d, note) {
+        if (!d) return;
+        var tr = el("tr");
+        tr.appendChild(el("td", null, label));
+        tr.appendChild(el("td", "num", num(d.picks)));
+        tr.appendChild(el("td", "num", bps(d.net_mean_bps)));
+        tr.appendChild(el("td", null,
+          (d.cluster_ci_low_bps !== undefined && !isNaN(d.cluster_ci_low_bps))
+            ? (bps(d.cluster_ci_low_bps) + " to " + bps(d.cluster_ci_high_bps))
+            : "—"));
+        tr.appendChild(el("td", null, note));
+        rTable.appendChild(tr);
+      }
+      addRbRow("SYS-SELECTIVE vs SPY", bm.vs_spy, "Baseline benchmark (net of 10 bps)");
+      addRbRow("vs Beta-Adjusted SPY", bm.vs_beta_adjusted_spy,
+        "Causal 60d OLS beta (mean " + (bm.mean_trailing_beta ? Number(bm.mean_trailing_beta).toFixed(2) : "—") + ")");
+      addRbRow("vs Sector Peers", bm.vs_sector_peers,
+        "Same-date GICS peers (" + num(bm.sector_peer_matched_picks) + " matched)");
+      addRbRow("Timing Audit: Strict Prior-Bar", la.strict_prior_bar,
+        "Drops Day-1 reaction confirmation — shows why confirmation matters");
+      addRbRow("Placebo A: Date-Shift (" + (pl.date_shift_days || -20) + "d)", pl.date_shift,
+        "Same tickers on non-catalyst dates (should collapse near 0)");
+      if (pl.within_date_ticker_shuffle) {
+        var sh = pl.within_date_ticker_shuffle;
+        var trS = el("tr");
+        trS.appendChild(el("td", null, "Placebo B: Within-Date Ticker Shuffle"));
+        trS.appendChild(el("td", "num", num(sh.draws) + " draws"));
+        trS.appendChild(el("td", "num", bps(sh.null_mean_net_bps)));
+        trS.appendChild(el("td", null, "—"));
+        trS.appendChild(el("td", null,
+          "Empirical p = " + (sh.p_value !== undefined ? Number(sh.p_value).toFixed(3) : "—") +
+          " vs real " + bps(sh.real_net_bps) + " bps"));
+        rTable.appendChild(trS);
+      }
+      host.appendChild(rTable);
+    }
   }
 
   function renderEvaluation(payload) {
@@ -1588,6 +2012,7 @@
 
   function boot() {
     renderCockpitControls();
+    renderMyTrades();
     get("events.json").then(function (payload) {
       renderEvents(payload);
       renderFollowThrough(payload);
@@ -1599,7 +2024,9 @@
         });
       }
       var host = document.getElementById("published");
-      host.textContent = "Published " + when(payload && payload.generated_at);
+      var stamp = (payload && payload.generated_at) || (host && host.getAttribute("data-generated-at"));
+      if (host) host.textContent = "Published " + when(stamp);
+      renderFreshness(stamp);
     }).catch(function (error) {
       var host = document.getElementById("event-list");
       host.textContent = "";
@@ -1607,7 +2034,8 @@
         "The events could not be loaded (" + error.message + "). The data is in the repository."));
       renderFollowThrough(null);
       renderActionBoard(null);
-      document.getElementById("published").textContent = "Published";
+      var pub = document.getElementById("published");
+      renderFreshness(pub && pub.getAttribute("data-generated-at"));
     });
 
     get("summary.json").then(renderCounts).catch(function () {

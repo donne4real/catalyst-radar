@@ -105,6 +105,14 @@ def build_parser() -> argparse.ArgumentParser:
                             help="Send even on quiet mornings with 0 actionable setups.")
     notify_cmd.add_argument("--dry-run", action="store_true",
                             help="Print formatted notification without sending.")
+    notify_cmd.add_argument("--failure", action="store_true",
+                            help="Send an urgent workflow-failure alert instead of a board summary.")
+    notify_cmd.add_argument("--workflow", default="Daily collection",
+                            help="Workflow name reported in --failure alerts.")
+    notify_cmd.add_argument("--run-url", default="https://github.com/donne4real/catalyst-radar/actions",
+                            help="GitHub Actions run URL linked in --failure alerts.")
+    notify_cmd.add_argument("--reason", default="Pipeline step failed — dashboard data may be stale.",
+                            help="Failure message body for --failure alerts.")
     notify_cmd.add_argument("--json", action="store_true",
                             help="Print notification result as JSON.")
 
@@ -489,7 +497,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "notify":
-        from .notify import format_board_alert, send_board_notifications
+        from .notify import format_board_alert, send_board_notifications, send_failure_alert
+
+        if args.failure:
+            res = send_failure_alert(
+                workflow=args.workflow,
+                run_url=args.run_url,
+                reason=args.reason,
+                site_url=args.site_url,
+            )
+            if args.json:
+                print(json.dumps(res.as_dict(), indent=2))
+            else:
+                print(f"Failure alert: sent={res.sent} reason={res.reason} channels={res.channels}")
+            return 0
 
         board_path = args.board if args.board.is_absolute() else settings.root / args.board
         if not board_path.exists():

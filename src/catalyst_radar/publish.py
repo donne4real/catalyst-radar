@@ -22,9 +22,12 @@ already in the store, already measured, already written down in
 """
 from __future__ import annotations
 
+import html
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from .brief import enrich_board_with_briefs
 from .eval.ablation import load_labels, precision_recall
@@ -304,6 +307,19 @@ def publish(
     if quality and quality["extractors"]:
         extraction_bytes = write_json(out / EXTRACTION_FILE, quality)
 
+    evaluation_doc = read_evaluation(out)
+    index_path = out.parent / "index.html"
+    prerendered = False
+    if index_path.exists():
+        prerendered = prerender_index_html(
+            index_path,
+            generated_at=now,
+            board=action_board,
+            paper=paper_payload,
+            summary=summary_doc,
+            evaluation=evaluation_doc,
+        )
+
     return {
         "generated_at": now,
         "events": len(events),
@@ -314,10 +330,159 @@ def publish(
         "summary_bytes": summary_bytes,
         "evaluation_present": evaluation_path.exists(),
         "extraction_present": extraction_bytes is not None,
+        "prerendered_index": prerendered,
         "store_behind_corpus": behind,
         "counts_carried_over": carried,
         "out_dir": str(out),
     }
+
+
+def _format_et_stamp(iso_stamp: str) -> str:
+    try:
+        dt = datetime.fromisoformat(iso_stamp.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        local = dt.astimezone(ZoneInfo("America/New_York"))
+        tz = local.tzname() or "ET"
+        return local.strftime(f"%b %d, %Y %I:%M %p {tz}")
+    except ValueError:
+        return iso_stamp
+
+
+def _extract_eval_headlines(evaluation: dict | None) -> tuple[str, str]:
+    """Return `(five_day_text, one_day_text)` from evaluation.json for static HTML."""
+    if not evaluation:
+        return "Pending weekly run", "Pending weekly run"
+    channels = evaluation.get("channels") or []
+    five_day = "No 5d filing measurement"
+    one_day = "No 1d filing measurement"
+    for ch in channels:
+        if ch.get("channel") != "filing":
+            continue
+        horizon = ch.get("horizon")
+        raw_sys = ch.get("systems") or {}
+        systems = raw_sys if isinstance(raw_sys, dict) else {s.get("name"): s for s in raw_sys}
+        if horizon == 5 and "SYS-SELECTIVE" in systems:
+            s = systems["SYS-SELECTIVE"]
+            m = s.get("metrics") or s
+            bps = m.get("mean_excess_bps")
+            picks = m.get("picks", 0)
+            p_blk = s.get("p_value_block")
+            if p_blk is None:
+                p_blk = ((ch.get("permutation_block") or {}).get("SYS-SELECTIVE") or {}).get("p_value")
+            if bps is not None:
+                p_txt = f", block p = {p_blk:.3f}" if isinstance(p_blk, (int, float)) else ""
+                five_day = f"5d SYS-SELECTIVE {bps:+.1f} bps net ({picks} picks{p_txt})"
+        elif horizon == 1 and "SYS-LEARNED" in systems:
+            s = systems["SYS-LEARNED"]
+            m = s.get("metrics") or s
+            bps = m.get("mean_excess_bps")
+            p_blk = s.get("p_value_block")
+            if p_blk is None:
+                p_blk = ((ch.get("permutation_block") or {}).get("SYS-LEARNED") or {}).get("p_value")
+            if bps is not None:
+                p_txt = f", block p = {p_blk:.3f}" if isinstance(p_blk, (int, float)) else ""
+                one_day = f"1d null {bps:+.1f} bps{p_txt}"
+    return five_day, one_day
+
+
+def _replace_marker_block(doc: str, marker: str, inner_html: str) -> tuple[str, bool]:
+    start = f"<!-- PRERENDER:{marker}:START -->"
+    end = f"<!-- PRERENDER:{marker}:END -->"
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
+    if not pattern.search(doc):
+        return doc, False
+    replacement = f"{start}{inner_html}{end}"
+    return pattern.sub(lambda _m: replacement, doc, count=1), True
+
+
+def prerender_index_html(
+    index_path: Path | str,
+    *,
+    generated_at: str,
+    board: dict | None = None,
+    paper: dict | None = None,
+    summary: dict | None = None,
+    evaluation: dict | None = None,
+) -> bool:
+    """Inject static headline metrics and timestamp into `site/index.html`.
+
+    Makes first paint instant on mobile and lets crawlers, link checkers, or
+    non-JS readers verify the latest run timestamp, regime, paper-trade ledger,
+    and 22-year backtest numbers directly from static HTML.
+    """
+    path = Path(index_path)
+    if not path.exists():
+        return False
+    doc = path.read_text(encoding="utf-8")
+
+    stamp_et = _format_et_stamp(generated_at)
+    stamp_html = (
+        f'<span id="published" data-generated-at="{html.escape(generated_at)}">'
+        f"Published {html.escape(stamp_et)}</span>"
+    )
+    doc, ok_stamp = _replace_marker_block(doc, "STAMP", stamp_html)
+
+    board = board or {}
+    regime = board.get("regime") or {}
+    stance = regime.get("stance_label") or regime.get("stance") or "Unknown"
+    spy_close = regime.get("spy_close")
+    regime_val = f"{stance}" + (f" · SPY ${float(spy_close):.2f}" if spy_close else "")
+
+    counts = board.get("counts") or {}
+    long_n = len(board.get("actionable_long") or [])
+    watch_n = len(board.get("watchlist") or [])
+    avoid_n = len(board.get("avoid") or [])
+    tickers_n = int(counts.get("unique_tickers") or 0)
+    insiders_n = int(counts.get("insider_clusters") or 0)
+    board_val = f"{long_n} Actionable · {watch_n} Watch · {avoid_n} Avoid"
+    board_sub = f"{tickers_n:,} tickers · {insiders_n} Form 4 insider clusters"
+
+    ps = (paper or {}).get("summary") or {}
+    p_closed = int(ps.get("closed_trades") or 0)
+    p_total = int(ps.get("total_trades") or 0)
+    p_excess = ps.get("avg_net_excess_bps")
+    p_beat = ps.get("beat_spy_rate")
+    if p_closed > 0 and p_excess is not None:
+        paper_val = f"{float(p_excess):+.1f} bps avg vs SPY"
+        beat_txt = f" · {float(p_beat) * 100:.1f}% beat SPY" if p_beat is not None else ""
+        paper_sub = f"{p_closed} closed / {p_total} total (net of 10 bps){beat_txt}"
+    else:
+        paper_val = f"{p_total} tracked trades"
+        paper_sub = "Forward audit accumulating (next-open, 10 bps slippage)"
+
+    five_day, one_day = _extract_eval_headlines(evaluation)
+
+    snapshot_html = (
+        '\n    <div class="snapshot-grid" aria-label="Prerendered latest metrics">\n'
+        '      <div class="snapshot-card">\n'
+        '        <span class="snapshot-k">Market Regime</span>\n'
+        f'        <strong class="snapshot-v">{html.escape(regime_val)}</strong>\n'
+        f'        <span class="snapshot-s">As of {html.escape(stamp_et)}</span>\n'
+        '      </div>\n'
+        '      <div class="snapshot-card">\n'
+        '        <span class="snapshot-k">Morning Action Board</span>\n'
+        f'        <strong class="snapshot-v">{html.escape(board_val)}</strong>\n'
+        f'        <span class="snapshot-s">{html.escape(board_sub)}</span>\n'
+        '      </div>\n'
+        '      <div class="snapshot-card">\n'
+        '        <span class="snapshot-k">Forward Paper Ledger</span>\n'
+        f'        <strong class="snapshot-v">{html.escape(paper_val)}</strong>\n'
+        f'        <span class="snapshot-s">{html.escape(paper_sub)}</span>\n'
+        '      </div>\n'
+        '      <div class="snapshot-card">\n'
+        '        <span class="snapshot-k">22-Year Backtest (2020–2026 Held-Out)</span>\n'
+        f'        <strong class="snapshot-v">{html.escape(five_day)}</strong>\n'
+        f'        <span class="snapshot-s">{html.escape(one_day)}</span>\n'
+        '      </div>\n'
+        '    </div>\n  '
+    )
+    doc, ok_snap = _replace_marker_block(doc, "SNAPSHOT", snapshot_html)
+
+    if ok_stamp or ok_snap:
+        path.write_text(doc, encoding="utf-8")
+        return True
+    return False
 
 
 def read_evaluation(out_dir: Path | str) -> dict | None:

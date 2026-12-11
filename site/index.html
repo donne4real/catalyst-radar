@@ -20,7 +20,9 @@
       and tracks every setup in a simulated paper-trade ledger and 22-year backtest.
     </p>
     <p class="stamp">
-      <span id="published">Loading…</span>
+      <!-- PRERENDER:STAMP:START --><span id="published" data-generated-at="2026-12-11T02:46:28+00:00">Published Dec 10, 2026 09:46 PM EST</span><!-- PRERENDER:STAMP:END -->
+      <span id="freshness-pill" class="freshness-pill" hidden></span>
+      &middot; <a href="https://github.com/donne4real/catalyst-radar/blob/main/TRADING-RULES.md" target="_blank" rel="noopener">Kill Rule &amp; Caps</a>
       &middot; <a href="https://github.com/donne4real/catalyst-radar/blob/main/USER-GUIDE.md" target="_blank" rel="noopener">User Guide</a>
       &middot; <a href="https://github.com/donne4real/catalyst-radar" target="_blank" rel="noopener">Code &amp; Data</a>
     </p>
@@ -28,6 +30,35 @@
 </header>
 
 <main class="wrap">
+
+  <div id="freshness-banner" class="freshness-banner" role="alert" hidden></div>
+
+  <section id="snapshot-section" class="snapshot-wrap" aria-label="Latest headline metrics">
+    <!-- PRERENDER:SNAPSHOT:START -->
+    <div class="snapshot-grid" aria-label="Prerendered latest metrics">
+      <div class="snapshot-card">
+        <span class="snapshot-k">Market Regime</span>
+        <strong class="snapshot-v">Defensive · SPY $703.50</strong>
+        <span class="snapshot-s">As of Dec 10, 2026 09:46 PM EST</span>
+      </div>
+      <div class="snapshot-card">
+        <span class="snapshot-k">Morning Action Board</span>
+        <strong class="snapshot-v">8 Actionable · 108 Watch · 32 Avoid</strong>
+        <span class="snapshot-s">241 tickers · 11 Form 4 insider clusters</span>
+      </div>
+      <div class="snapshot-card">
+        <span class="snapshot-k">Forward Paper Ledger</span>
+        <strong class="snapshot-v">+36.1 bps avg vs SPY</strong>
+        <span class="snapshot-s">61 closed / 82 total (net of 10 bps) · 49.2% beat SPY</span>
+      </div>
+      <div class="snapshot-card">
+        <span class="snapshot-k">22-Year Backtest (2020–2026 Held-Out)</span>
+        <strong class="snapshot-v">5d SYS-SELECTIVE +30.0 bps net (490 picks, block p = 0.031)</strong>
+        <span class="snapshot-s">1d null +6.0 bps, block p = 0.169</span>
+      </div>
+    </div>
+  <!-- PRERENDER:SNAPSHOT:END -->
+  </section>
 
   <section id="regime-section" class="regime-wrap">
     <div id="regime-banner" class="regime-banner">
@@ -115,6 +146,19 @@
     <div id="paper-ledger" class="panel">
       <p class="empty">Loading paper-trade ledger…</p>
     </div>
+  </section>
+
+  <section id="my-trades-section">
+    <div class="section-head">
+      <h2>My Actual Trades &amp; Override Journal</h2>
+      <p class="note">
+        Second ledger stored <strong>100% privately in your browser</strong> (never uploaded). Log
+        your real fills and intentional skips with a 1-line override reason, and track live open
+        exposure against your pre-registered caps (max <strong>5 open</strong> · max <strong>5% total heat</strong> —
+        <a href="https://github.com/donne4real/catalyst-radar/blob/main/TRADING-RULES.md" target="_blank" rel="noopener">TRADING-RULES.md</a>).
+      </p>
+    </div>
+    <div id="my-trades-panel" class="panel"></div>
   </section>
 
   <section id="events">
