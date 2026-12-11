@@ -80,7 +80,7 @@ Ledger**, **evaluation harness**, and **dashboard** are all built and running li
 | Personal Trading Cockpit | Live at [radar.leyesapps.com](https://radar.leyesapps.com) — browser-private (`localStorage`) **Position Size Calculator** (`Account $`, `Risk %`, `Max Pos %`), **My Holdings** Risk Alert banner, **Cap-Tier & Signal** filter pills, **Plain-English Buy / Wait / Avoid** verdict boxes, and collapsible on-site quick guide (plus [`USER-GUIDE.md`](USER-GUIDE.md)) |
 | Morning push alerts | `notify.py` (`catalyst-radar notify`) — silence-by-default mobile push alerts via **ntfy.sh**, **Discord**, or **Telegram** (only fires when ≥1 Actionable Long or Watchlist Risk Alert appears) |
 | Paper-Trade Ledger | `paper.py` / `catalyst-radar paper` — next-open entry (+5 bps), intraday `1.5× ATR` stop, `2:1` target, 5-day exit (-5 bps), segmented **By Cap Tier** and **By Signal Source**. Live ledger (9 Dec 2026): **76 trades (56 closed, 20 open), +57.3 bps avg net excess vs SPY**, 51.8% beat-SPY rate |
-| Automated schedule | GitHub Actions Mon–Fri market-aligned crons (`13:05`, `14:45`, `21:15 UTC`): restore corpus → market-wide `discover` → S&P 100 + S&P 400 collect → `sec-signals` → wire-first triaged `--market-wide` extraction → core + on-demand `--active` prices → `publish --live-quotes --deep-brief --max-actionable 8` → `notify` → commit & deploy. Plus `scripts/run_premarket.py` locally |
+| Automated schedule | **Cloudflare Worker Cron Trigger** (`cron-worker/`, `catalyst-radar-cron`) dispatches `.github/workflows/daily-collect.yml` at exact **08:30, 09:10, and 16:20 ET** Mon–Fri (DST-aware across EST/EDT, bypassing GitHub Actions' 9–15h cron queue lag) with GitHub cron safety net: restore corpus → market-wide `discover` → S&P 100 + S&P 400 collect → `sec-signals` → wire-first triaged `--market-wide` extraction → core + on-demand `--active` prices → `publish --live-quotes --deep-brief --max-actionable 8` → `notify` → commit & deploy. Plus `scripts/run_premarket.py` locally |
 | Ranking & evaluation harness | `SYS-FIXED`, `SYS-LEARNED`, `SYS-BOOSTED` (34 Catalyst×Market features, Histogram Depth-2 GBDT), `SYS-SELECTIVE` (inner-train abstention net of 10 bps slippage) vs `B0`–`B4`, clustered bootstrap, weekly block permutation, Out-of-Sample Archetype Breakdown, and synthetic power checks |
 | Extractor B & ablation | Private Hugging Face ZeroGPU Space (`donne4real/catalyst-radar-extractor`, `zero-a10g`, `Qwen/Qwen2.5-7B-Instruct`). Over 299 shared headlines & 50 hand labels: Extractor A **90.9% P / 90.9% R**; Extractor B **44.4% P / 36.4% R**; direction κ = **0.949** (`reports/ablation.md`) |
 | Tests & contracts | **349 tests** (347 sandbox-runnable + 2 home-dir key tests), plus `tests/test_space_contract.py` & `scripts/mutation_check.py` |
@@ -525,7 +525,7 @@ If the system does not beat the naive baseline, that gets published too.
 ## How it works
 
 ```
-Mon–Fri market-aligned crons (13:05, 14:45, 21:15 UTC) + local run_premarket.py
+Cloudflare Worker Cron (08:30, 09:10, 16:20 ET Mon–Fri) → GitHub workflow_dispatch + local run_premarket.py
      │
      ├── Google News RSS   → headlines                    (free, no key)  ← primary
      ├── GDELT DOC 2.0     → headlines                    (free, no key)  ← backup

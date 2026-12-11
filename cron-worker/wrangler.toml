@@ -1,0 +1,24 @@
+name = "catalyst-radar-cron"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+GITHUB_OWNER = "donne4real"
+GITHUB_REPO = "catalyst-radar"
+GITHUB_WORKFLOW = "daily-collect.yml"
+GITHUB_REF = "main"
+
+# Covers 08:30, 09:10, and 16:20 America/New_York year-round across both
+# EST (UTC-5) and EDT (UTC-4). src/index.js checks the exact New York wall
+# clock and skips the off-by-one-hour twin slot so each target fires once.
+[triggers]
+crons = [
+  "30 12,13 * * 1-5",
+  "10 13,14 * * 1-5",
+  "20 20,21 * * 1-5"
+]
+
+[observability]
+enabled = true
