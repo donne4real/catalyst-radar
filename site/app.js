@@ -268,7 +268,11 @@
     };
     renderMyTrades();
     var sec = document.getElementById("my-trades-section");
-    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (sec) {
+      var drawer = sec.querySelector("details.section-drawer");
+      if (drawer) drawer.open = true;
+      if (sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function exportMyTradesCsv() {
@@ -1068,9 +1072,20 @@
     }
 
     host.hidden = false;
-    host.className = "panel sec-signals-panel";
-    host.appendChild(el("h3", "sub", "SEC Structural Signals (Last 14 Days)"));
+    host.className = "sec-signals-panel";
 
+    var drawer = el("details", "section-drawer");
+    var summary = el("summary", "section-drawer-summary");
+    summary.appendChild(el("span", "drawer-title", "SEC Structural Signals (Last 14 Days)"));
+    var countsParts = [];
+    if (clusters.length) countsParts.push(clusters.length + " Form 4 cluster" + (clusters.length === 1 ? "" : "s"));
+    if (activists.length) countsParts.push(activists.length + " activist 13D");
+    if (dilutions.length) countsParts.push(dilutions.length + " dilution alert" + (dilutions.length === 1 ? "" : "s"));
+    summary.appendChild(el("span", "drawer-meta", countsParts.join(" · ") + " — click to expand"));
+    drawer.appendChild(summary);
+
+    var body = el("div", "section-drawer-body");
+    var panel = el("div", "panel");
     var ul = el("ul", "signal-list");
     clusters.forEach(function (c) {
       var li = el("li");
@@ -1114,7 +1129,10 @@
       }
       ul.appendChild(li);
     });
-    host.appendChild(ul);
+    panel.appendChild(ul);
+    body.appendChild(panel);
+    drawer.appendChild(body);
+    host.appendChild(drawer);
   }
 
   function renderSectorWarnings(board) {

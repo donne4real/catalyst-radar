@@ -135,30 +135,40 @@
   </section>
 
   <section id="paper-section">
-    <div class="section-head">
-      <h2>Simulated paper-trade ledger</h2>
-      <p class="note">
-        Tracks every <strong>Actionable Long</strong> setup with realistic execution: next-day open
-        entry, intraday <code>1.5× ATR</code> stop-out check, <code>2:1 R:R</code> target, 5-day
-        horizon exit, and <strong>10 bps round-trip slippage</strong> subtracted from every trade.
-      </p>
-    </div>
-    <div id="paper-ledger" class="panel">
-      <p class="empty">Loading paper-trade ledger…</p>
-    </div>
+    <details class="section-drawer" open>
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">Simulated paper-trade ledger</span>
+        <span class="drawer-meta">Next-open +5 bps · 1.5× ATR stop · 2:1 target · 5d exit</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          Tracks every <strong>Actionable Long</strong> setup with realistic execution: next-day open
+          entry, intraday <code>1.5× ATR</code> stop-out check, <code>2:1 R:R</code> target, 5-day
+          horizon exit, and <strong>10 bps round-trip slippage</strong> subtracted from every trade.
+        </p>
+        <div id="paper-ledger" class="panel">
+          <p class="empty">Loading paper-trade ledger…</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="my-trades-section">
-    <div class="section-head">
-      <h2>My Actual Trades &amp; Override Journal</h2>
-      <p class="note">
-        Second ledger stored <strong>100% privately in your browser</strong> (never uploaded). Log
-        your real fills and intentional skips with a 1-line override reason, and track live open
-        exposure against your pre-registered caps (max <strong>5 open</strong> · max <strong>5% total heat</strong> —
-        <a href="https://github.com/donne4real/catalyst-radar/blob/main/TRADING-RULES.md" target="_blank" rel="noopener">TRADING-RULES.md</a>).
-      </p>
-    </div>
-    <div id="my-trades-panel" class="panel"></div>
+    <details class="section-drawer" open>
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">My Actual Trades &amp; Override Journal</span>
+        <span class="drawer-meta">Private in browser · Max 5 open · Max 5% heat cap</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          Second ledger stored <strong>100% privately in your browser</strong> (never uploaded). Log
+          your real fills and intentional skips with a 1-line override reason, and track live open
+          exposure against your pre-registered caps (max <strong>5 open</strong> · max <strong>5% total heat</strong> —
+          <a href="https://github.com/donne4real/catalyst-radar/blob/main/TRADING-RULES.md" target="_blank" rel="noopener">TRADING-RULES.md</a>).
+        </p>
+        <div id="my-trades-panel" class="panel"></div>
+      </div>
+    </details>
   </section>
 
   <section id="events">
@@ -181,83 +191,117 @@
   </section>
 
   <section id="measurement">
-    <div class="section-head">
-      <h2>What the measurement says</h2>
-      <p class="note">
-        The ranking is measured against five baselines on a window it was never tuned on, and the
-        answer is published whatever it is.
-      </p>
-    </div>
-    <div id="evaluation" class="panel">
-      <p class="empty">Loading the measurement…</p>
-    </div>
+    <details class="section-drawer" open>
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">What the measurement says</span>
+        <span class="drawer-meta">22-year walk-forward backtest · Signal-integrity audit</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          The ranking is measured against five baselines on a window it was never tuned on, plus
+          beta/sector benchmarks and placebo controls — and the answer is published whatever it is.
+        </p>
+        <div id="evaluation" class="panel">
+          <p class="empty">Loading the measurement…</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="follow-through-section">
-    <div class="section-head">
-      <h2>What the stocks did</h2>
-      <p class="note">
-        The events above are the last day or two, and the market has not closed on the days they
-        point at yet. This is the other half: the flagged events the market <em>has</em> answered,
-        with the move and the difference from the index over the same days.
-      </p>
-    </div>
-    <div id="follow-through" class="panel">
-      <p class="empty">Loading what the stocks did&hellip;</p>
-    </div>
+    <details class="section-drawer">
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">What the stocks did</span>
+        <span class="drawer-meta">Recent flagged events answered by the market</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          The events above are the last day or two, and the market has not closed on the days they
+          point at yet. This is the other half: the flagged events the market <em>has</em> answered,
+          with the move and the difference from the index over the same days.
+        </p>
+        <div id="follow-through" class="panel">
+          <p class="empty">Loading what the stocks did&hellip;</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="features-section">
-    <div class="section-head">
-      <h2>What the ranking is doing</h2>
-      <p class="note">
-        The learned ranking has eighteen features. Each one is worth what the model does without
-        it &mdash; measured by leaving the feature out and refitting, on the train window only.
-        This is a picture of the model, not a measurement of it; the measurement is the section
-        above, on the window the model was never fitted on.
-      </p>
-    </div>
-    <div id="features" class="panel">
-      <p class="empty">Loading the decomposition&hellip;</p>
-    </div>
+    <details class="section-drawer">
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">What the ranking is doing</span>
+        <span class="drawer-meta">Leave-one-feature-out train decomposition</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          The learned ranking has eighteen features. Each one is worth what the model does without
+          it &mdash; measured by leaving the feature out and refitting, on the train window only.
+          This is a picture of the model, not a measurement of it; the measurement is the section
+          above, on the window the model was never fitted on.
+        </p>
+        <div id="features" class="panel">
+          <p class="empty">Loading the decomposition&hellip;</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="accuracy">
-    <div class="section-head">
-      <h2>How accurate the reading is</h2>
-      <p class="note">
-        The measurement above is a statistical model over the SEC's own event codes &mdash; the
-        language model is not in that loop. This is the model's own number: how often it called a
-        headline an event, and how often it named the right company, checked against headlines a
-        person labelled by hand.
-      </p>
-    </div>
-    <div id="extraction" class="panel">
-      <p class="empty">Loading the extraction accuracy&hellip;</p>
-    </div>
+    <details class="section-drawer">
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">How accurate the reading is</span>
+        <span class="drawer-meta">Hand-labelled extractor precision &amp; recall</span>
+      </summary>
+      <div class="section-drawer-body">
+        <p class="note">
+          The measurement above is a statistical model over the SEC's own event codes &mdash; the
+          language model is not in that loop. This is the model's own number: how often it called a
+          headline an event, and how often it named the right company, checked against headlines a
+          person labelled by hand.
+        </p>
+        <div id="extraction" class="panel">
+          <p class="empty">Loading the extraction accuracy&hellip;</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="corpus">
-    <div class="section-head">
-      <h2>What it has collected</h2>
-    </div>
-    <div id="counts" class="panel">
-      <p class="empty">Loading the counts…</p>
-    </div>
+    <details class="section-drawer">
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">What it has collected</span>
+        <span class="drawer-meta">Durable corpus &amp; filing totals</span>
+      </summary>
+      <div class="section-drawer-body">
+        <div id="counts" class="panel">
+          <p class="empty">Loading the counts…</p>
+        </div>
+      </div>
+    </details>
   </section>
 
-  <section id="honest" class="panel panel-quiet">
-    <h3>What this is not</h3>
-    <ul>
-      <li>It is not investment advice, and it does not print buy or sell calls. It is a list of
-        events worth reading, with a link to the source.</li>
-      <li>It does not claim to produce returns. The published numbers are what the ranking
-        actually achieved on a window it was never tuned on — whatever they turned out to be.</li>
-      <li>The language model is used to read headlines, not to decide what matters. The two
-        checks that decide what gets published are fixed rules, not the model's confidence.</li>
-      <li>A move smaller than 0.3% is not treated as a direction. Calling those would inflate the
-        hit rate.</li>
-    </ul>
+  <section id="honest">
+    <details class="section-drawer">
+      <summary class="section-drawer-summary">
+        <span class="drawer-title">What this is not</span>
+        <span class="drawer-meta">Scope &amp; non-advice boundaries</span>
+      </summary>
+      <div class="section-drawer-body">
+        <div class="panel panel-quiet">
+          <ul>
+            <li>It is not investment advice, and it does not print buy or sell calls. It is a list of
+              events worth reading, with a link to the source.</li>
+            <li>It does not claim to produce returns. The published numbers are what the ranking
+              actually achieved on a window it was never tuned on — whatever they turned out to be.</li>
+            <li>The language model is used to read headlines, not to decide what matters. The two
+              checks that decide what gets published are fixed rules, not the model's confidence.</li>
+            <li>A move smaller than 0.3% is not treated as a direction. Calling those would inflate the
+              hit rate.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
   </section>
 
 </main>
