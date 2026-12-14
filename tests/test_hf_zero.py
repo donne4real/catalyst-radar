@@ -17,6 +17,7 @@ from catalyst_radar.extract.providers.hf_zero import HFZeroGPUExtractor
 
 # Captured before any test patches it: the real client's signature is what
 # decides which name the token goes under.
+pytest.importorskip('gradio_client')
 from gradio_client import Client as RealClient
 
 REAL_SIGNATURE = inspect.signature(RealClient.__init__).parameters
