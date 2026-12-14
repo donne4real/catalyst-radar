@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pandas>=2.2"]
+dev = ["pytest>=8.0", "pandas>=2.2", "ruff>=0.6", "mypy>=1.10"]
 # Extractor B's two backends. `zero` reaches a Hugging Face Space on ZeroGPU
 # through gradio_client; `local` runs a transformers pipeline on this machine.
 zero = ["gradio_client>=1.0"]
