@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-14T13:40:12+00:00",
+  "generated_at": "2026-12-14T14:18:54+00:00",
   "summary": {
-    "total_trades": 93,
+    "total_trades": 94,
     "closed_trades": 65,
-    "open_trades": 28,
+    "open_trades": 29,
     "win_rate": 0.4,
     "beat_spy_rate": 0.4769,
     "avg_net_return_bps": -88.1,
@@ -17,7 +17,7 @@
   "by_cap_tier": [
     {
       "label": "mega",
-      "total_trades": 77,
+      "total_trades": 78,
       "closed_trades": 63,
       "win_rate": 0.4127,
       "beat_spy_rate": 0.4921,
@@ -43,7 +43,7 @@
   "by_signal_source": [
     {
       "label": "news",
-      "total_trades": 86,
+      "total_trades": 87,
       "closed_trades": 63,
       "win_rate": 0.4127,
       "beat_spy_rate": 0.4921,
@@ -67,6 +67,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-14",
+      "ticker": "MA",
+      "company": "Mastercard",
+      "archetype": "Earnings / Guidance Catalyst",
+      "conviction": 91,
+      "regime_stance": "defensive",
+      "cap_tier": "mega",
+      "sector": "Financials",
+      "signal_source": "news",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Mastercard posted a 14% increase in revenue and authorized a new $16 billion share repurchase program.",
+      "lead_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOeHNwVUsyMlpkV2NKcHI4VF9uNDh3alRqQ0RQVDdPMFpHYW9MekVGLUpCNnBTSFdzVUZFYnBia3NzMGVwTFNVc3pnODl3Smx2M24zSWtQLUpQNVlwMUhHSzdyV3VacG5GNnVITDF6Wk5NeHpiU3lMMlJPazZxYl9jVXVhZzltcmIydGdtRl9KZExKczlGVm9EclBCYXJoeUFyYkpkczFBdi1mU2k3cnNkSzRPbzM5ZXg0eW1SeEgwZnJoZTB0LUdjdVBn?oc=5"
+    },
     {
       "signal_date": "2026-12-14",
       "ticker": "WWD",
@@ -1242,30 +1266,6 @@
       "r_multiple": -0.33,
       "lead_summary": "Medtronic's reported profit doubled with help from a one-time boost.",
       "lead_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZnVQZHE1NHU5LXE4bGMxcFdSVl9BWXVjNW96dnd2a20wMWxrMVJSZlZsOW51ZFRjTzJaRm1UOVlsM3FXbWpScTl3U3llcGQyalJwWE1CR2RXekZHVDdWQXpSSEJQMjVkTEk0bkJNNkRMRjFEUDJUVEMydkh0R2tNWjg5WG1CNFN2ckdFeHJsXzVzRnhpQnpiR3hVaFhONEk?oc=5"
-    },
-    {
-      "signal_date": "2026-11-29",
-      "ticker": "PLTR",
-      "company": "Palantir Technologies",
-      "archetype": "Corporate Catalyst",
-      "conviction": 74,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-11-30",
-      "entry_price": 173.47,
-      "stop_level": 159.59,
-      "target_level": 201.22,
-      "exit_date": "2026-12-04",
-      "exit_price": 177.83,
-      "net_ret": 0.02516,
-      "benchmark_ret": -0.00512,
-      "net_excess_bps": 302.8,
-      "r_multiple": 0.31,
-      "lead_summary": "Poland has agreed to a $300 million defense contract with Palantir to implement artificial intelligence.",
-      "lead_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNHNjNXhjcl81Z3N5aTFkZV9HcXgtcEZkclJXUXRoNE0tSFNEWjJ6TXFEVnFWWExOTDExUURUajlPUmxGN2dNeWlYVnBRcFVTSE0wYUxzWlg5S040alZSZ3dqOXlETDR0dG96VDljQndPWGNEXzUtS1Q2SHgzRklwbXEwN2dSQm9mY1NoYldyVWgxUTUyYlpfSno3YzN4T0RhWkFvR29yU1dsQjVUTWRrNw?oc=5"
     }
   ]
 }
