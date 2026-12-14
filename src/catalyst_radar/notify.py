@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import asdict, dataclass
+from urllib.parse import urlparse
 
 import requests
 
@@ -106,6 +107,17 @@ def format_board_alert(board: dict, *, site_url: str = "https://radar.leyesapps.
     return title, "\n".join(lines)
 
 
+def _valid_http_url(value: str) -> bool:
+    """Defence-in-depth: only treat well-formed http(s) URLs as channels."""
+    if not value:
+        return False
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
 def _resolve_channels() -> tuple[str, str, str, str]:
     """Read configured push channels from environment variables."""
     ntfy_url = (os.environ.get("CATALYST_NTFY_URL") or "").strip()
@@ -119,6 +131,13 @@ def _resolve_channels() -> tuple[str, str, str, str]:
             discord_url = discord_url or generic_url
         else:
             ntfy_url = ntfy_url or generic_url
+
+    # Drop malformed / non-http(s) channel URLs so a misconfigured secret
+    # cannot turn into an SSRF or a confusing failed delivery.
+    if not _valid_http_url(ntfy_url):
+        ntfy_url = ""
+    if not _valid_http_url(discord_url):
+        discord_url = ""
     return ntfy_url, discord_url, tg_token, tg_chat
 
 
