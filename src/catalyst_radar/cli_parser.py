@@ -237,6 +237,12 @@ def build_parser() -> argparse.ArgumentParser:
         "import", help="Rebuild the headline store from the corpus file.")
     corpus_import.add_argument("--path", type=Path, default=None,
                                 help="Corpus file. Defaults to corpus/headlines.jsonl.")
+    corpus_compact = corpus_sub.add_parser(
+        "compact", help="Remove exact duplicate lines from a corpus JSONL file.")
+    corpus_compact.add_argument("--path", type=Path, default=None,
+                                help="Corpus file. Defaults to corpus/headlines.jsonl.")
+    corpus_compact.add_argument("--all", action="store_true",
+                                help="Compact every corpus/*.jsonl file.")
 
     extractions = sub.add_parser(
         "extractions", help="The durable extraction record.")

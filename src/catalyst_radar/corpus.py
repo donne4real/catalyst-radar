@@ -656,3 +656,28 @@ def import_sec_signals(store: Store, path: Path) -> dict:
 
     store.conn.commit()
     return {"path": str(path), "imported": imported, "skipped": skipped}
+
+
+def compact_jsonl(path: Path) -> dict:
+    """Remove exact duplicate lines from a JSONL file, keeping first occurrence.
+
+    Returns counts of lines before/after and duplicates removed. The file is
+    rewritten in place with LF line endings.
+    """
+    path = Path(path)
+    if not path.exists():
+        return {"path": str(path), "before": 0, "after": 0, "removed": 0}
+    seen: set[str] = set()
+    kept: list[str] = []
+    before = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        before += 1
+        if line in seen:
+            continue
+        seen.add(line)
+        kept.append(line)
+    path.write_text("".join(line + "\n" for line in kept), encoding="utf-8")
+    return {"path": str(path), "before": before, "after": len(kept),
+            "removed": before - len(kept)}

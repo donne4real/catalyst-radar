@@ -269,7 +269,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "corpus":
-        from .corpus import corpus_path, export_corpus, import_corpus
+        from .corpus import compact_jsonl, corpus_path, export_corpus, import_corpus
+
+        if args.corpus_command == "compact":
+            if getattr(args, "all", False):
+                results = []
+                for pth in sorted((settings.root / "corpus").glob("*.jsonl")):
+                    results.append(compact_jsonl(pth))
+                print(json.dumps(results, indent=2, default=str))
+            else:
+                path = args.path or corpus_path(settings)
+                result = compact_jsonl(path)
+                print(json.dumps(result, indent=2, default=str))
+            return 0
 
         path = args.path or corpus_path(settings)
         with Store(settings.db_path()) as store:
