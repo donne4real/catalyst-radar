@@ -7,20 +7,17 @@
 """
 from __future__ import annotations
 
-import argparse
 import json
 import sys
 from datetime import datetime
-from pathlib import Path
 
+from .cli_parser import build_parser
 from .config import load_settings, load_universe, universe_as_of
 from .jsonio import dump_json, write_json
 from .pipeline import run_daily
 from .report import render_digest, report_events
 from .storage import Store
 
-
-from .cli_parser import build_parser
 
 def _extractor_names(store: Store, channel: str) -> list[str]:
     """The extractors that have rows in this channel, busiest first.
@@ -89,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "discover":
         import requests
+
         from .entities import fetch_ticker_map
         from .ingest.sec_firehose import collect_market_wide_sec
         from .ingest.wires import collect_wire_feeds
@@ -182,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.sec_signals_command == "collect":
             import requests
+
             from .entities import fetch_ticker_map
             from .ingest.edgar_signals import ingest_edgar_signals
 
@@ -325,7 +324,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "eval":
-        from .eval.report import evaluation_payload, render as render_evaluation, render_all
+        from .eval.report import evaluation_payload, render_all
+        from .eval.report import render as render_evaluation
         from .eval.runner import run_evaluation
 
         channels = ["filing", "news"] if args.channel == "both" else [args.channel]
@@ -404,8 +404,8 @@ def main(argv: list[str] | None = None) -> int:
         from .eval.decompose import (
             channel_report,
             decomposition_payload,
-            render_all as render_features,
         )
+        from .eval.decompose import render_all as render_features
 
         channels = ["filing", "news"] if args.channel == "both" else [args.channel]
         horizons = []
@@ -481,9 +481,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "extract":
+        from .eval.sample import read_sample_keys
         from .extract.providers import build_extractor
         from .extract.runner import extract_filings, extract_news
-        from .eval.sample import read_sample_keys
 
         kwargs = {}
         if args.model:
@@ -722,6 +722,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "prices":
         if args.prices_command == "fetch":
             import requests
+
             from .prices import BENCHMARKS, fetch_bars
 
             if args.active:

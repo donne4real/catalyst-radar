@@ -15,7 +15,7 @@ the ranker, and it is fitted on the train window by `score.fit_ranker`.
 """
 from __future__ import annotations
 
+from .metrics import NOISE_BAND, Metrics
 from .splits import Split, split_for
-from .metrics import Metrics, NOISE_BAND
 
 __all__ = ["Split", "split_for", "Metrics", "NOISE_BAND"]

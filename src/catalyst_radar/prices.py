@@ -21,7 +21,7 @@ import json
 import time
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -88,7 +88,7 @@ def parse_chart(payload: dict, timezone_name: str = "America/New_York") -> list[
 
     bars: list[PriceBar] = []
     for index, stamp in enumerate(timestamps):
-        day = datetime.fromtimestamp(stamp, timezone.utc).astimezone(zone).strftime("%Y-%m-%d")
+        day = datetime.fromtimestamp(stamp, UTC).astimezone(zone).strftime("%Y-%m-%d")
         bars.append(
             PriceBar(
                 date=day,
@@ -135,7 +135,7 @@ def fetch_bars(
     if start_date:
         params["period1"] = int(
             datetime.strptime(start_date, "%Y-%m-%d")
-            .replace(tzinfo=timezone.utc)
+            .replace(tzinfo=UTC)
             .timestamp()
         )
     else:

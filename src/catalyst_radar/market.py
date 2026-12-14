@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass
+from datetime import UTC
 
 from .prices import PriceBar
 from .storage import Store
@@ -445,9 +446,9 @@ def active_catalyst_tickers(
     Used by on-demand price fetching (`prices fetch --active`) so market-wide
     discovery only downloads Yahoo OHLCV bars for tickers actually in play.
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
-    cutoff_iso = (datetime.now(timezone.utc) - timedelta(days=max(1, since_days))).isoformat()
+    cutoff_iso = (datetime.now(UTC) - timedelta(days=max(1, since_days))).isoformat()
     cutoff_date = cutoff_iso[:10]
     found: set[str] = {"SPY"}
 
@@ -466,11 +467,11 @@ def active_catalyst_tickers(
         ),
         (
             "SELECT DISTINCT ticker FROM insider_trades WHERE ticker IS NOT NULL AND filing_date >= ?",
-            ((datetime.now(timezone.utc) - timedelta(days=max(14, since_days))).date().isoformat(),),
+            ((datetime.now(UTC) - timedelta(days=max(14, since_days))).date().isoformat(),),
         ),
         (
             "SELECT DISTINCT ticker FROM sec_signals WHERE ticker IS NOT NULL AND filing_date >= ?",
-            ((datetime.now(timezone.utc) - timedelta(days=max(14, since_days))).date().isoformat(),),
+            ((datetime.now(UTC) - timedelta(days=max(14, since_days))).date().isoformat(),),
         ),
     ):
         for row in store.conn.execute(query, params).fetchall():

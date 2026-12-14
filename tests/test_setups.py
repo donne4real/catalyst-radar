@@ -1,11 +1,10 @@
 """Tests for ticker-level catalyst clustering and Morning Action Board setups."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from catalyst_radar.config import load_settings
 from catalyst_radar.extract.schema import parse_extraction
 from catalyst_radar.prices import PriceBar
 from catalyst_radar.publish import publish
@@ -54,7 +53,7 @@ def _seed_event(
     confidence: float = 0.92,
 ):
     run_id = store.start_run()
-    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now_iso = datetime.now(UTC).isoformat(timespec="seconds")
     store.insert_article(
         Article(
             title=title,

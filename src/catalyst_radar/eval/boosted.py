@@ -12,7 +12,6 @@ Why this exists alongside `LearnedRanker` (logistic regression):
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -29,8 +28,8 @@ class _TreeNode:
     value: float = 0.0
     feature: int = -1
     threshold: float = 0.0
-    left: "_TreeNode | None" = None
-    right: "_TreeNode | None" = None
+    left: _TreeNode | None = None
+    right: _TreeNode | None = None
 
     @property
     def is_leaf(self) -> bool:

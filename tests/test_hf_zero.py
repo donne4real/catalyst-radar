@@ -12,7 +12,6 @@ import inspect
 import pytest
 
 from catalyst_radar.extract.providers import build_extractor
-from catalyst_radar.extract.providers.base import ProviderResult
 from catalyst_radar.extract.providers.hf_zero import HFZeroGPUExtractor
 
 # Captured before any test patches it: the real client's signature is what

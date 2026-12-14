@@ -141,7 +141,6 @@ def _average_metrics(name: str, runs: list[Metrics]) -> Metrics:
         values = [value for value in values if not math.isnan(value)]
         return sum(values) / len(values) if values else float("nan")
 
-    picks = [run.picks for run in runs]
     return Metrics(
         name=name,
         picks=int(round(mean("picks"))),

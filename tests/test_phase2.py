@@ -3,7 +3,7 @@ Exhibit 99.1 extraction, pre-market live quote gap guards, and universe expansio
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -26,7 +26,6 @@ from catalyst_radar.storage import (
     SecSignal,
     Store,
 )
-
 
 FORM4_SAMPLE_XML = """<?xml version="1.0"?>
 <ownershipDocument>
@@ -161,7 +160,7 @@ def test_insider_cluster_and_dilution_block_integrate_into_action_board(tmp_path
                 url="https://example.com/dilu",
                 domain="Reuters",
                 source="google_news",
-                published_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                published_at=datetime.now(UTC).isoformat(timespec="seconds"),
             ),
             run_id,
         )

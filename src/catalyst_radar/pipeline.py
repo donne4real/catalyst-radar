@@ -14,7 +14,6 @@ window cannot be reconstructed later.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import requests
 
@@ -69,7 +68,7 @@ def run_daily(
         if verbose:
             print(message, flush=True)
 
-    log(f"Catalyst Radar — daily run")
+    log("Catalyst Radar — daily run")
     log(f"  watchlist : {len(universe)} securities (as-of {as_of or 'unknown'})")
     log(f"  database  : {settings.db_path()}")
 

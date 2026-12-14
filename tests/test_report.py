@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -30,7 +30,7 @@ def seed(store, title, ticker, relevant, summary, status="pass"):
             url="https://news.google.com/rss/articles/x",
             domain="Example Wire",
             source="google_news",
-            published_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            published_at=datetime.now(UTC).isoformat(timespec="seconds"),
         ),
         run_id,
     )

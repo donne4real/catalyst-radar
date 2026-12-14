@@ -8,6 +8,7 @@ check against the table above it.
 from __future__ import annotations
 
 import math
+from datetime import UTC
 
 from .runner import EvaluationResult
 
@@ -401,7 +402,7 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
     already produced, in the same document the human-readable results are
     written from, so the page and the repository cannot disagree.
     """
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     channels = []
     for result in results:
@@ -458,7 +459,7 @@ def evaluation_payload(results: list[EvaluationResult]) -> dict:
         )
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "channels": channels,
     }
 
@@ -486,7 +487,7 @@ def render_all(results: list[EvaluationResult]) -> str:
         carried = []
         for result in headlines:
             label = "news" if result.channel == "news" else "SEC filings"
-            tag = "%s, %d-day" % (label, result.horizon)
+            tag = f"{label}, {result.horizon}-day"
             if result.collection == "backfill":
                 tag += " (backfilled headlines only)"
             carried.append(tag)

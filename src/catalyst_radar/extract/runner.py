@@ -24,12 +24,12 @@ from ..ingest.wires import extract_exchange_tickers
 from ..sources import load_tiers
 from ..storage import ExtractionRecord, Store
 from ..triage import should_skip_before_llm
-
-_BRACKET_TICKER_RE = re.compile(r"\[([A-Z]{1,5}(?:[.-][A-Z])?)\]")
 from .guards import apply_guards, quote_is_whole_source
 from .prompts import FILING_SYSTEM, NEWS_SYSTEM, build_filing_prompt, build_news_prompt
 from .providers.base import ProviderResult
 from .schema import parse_extraction
+
+_BRACKET_TICKER_RE = re.compile(r"\[([A-Z]{1,5}(?:[.-][A-Z])?)\]")
 
 GUARD_REJECTIONS = ("ticker_rejected", "quote_rejected")
 

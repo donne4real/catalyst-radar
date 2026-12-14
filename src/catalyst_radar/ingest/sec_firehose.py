@@ -17,7 +17,7 @@ Four market-wide discovery streams run from this module:
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import requests
 
@@ -216,7 +216,7 @@ def collect_market_wide_sec(
         limiter=limiter,
     )
 
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     start_date = (today - timedelta(days=max(1, since_days))).isoformat()
     end_date = today.isoformat()
 

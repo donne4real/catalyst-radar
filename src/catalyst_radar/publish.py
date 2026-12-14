@@ -25,7 +25,7 @@ from __future__ import annotations
 import html
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -226,7 +226,7 @@ def publish(
     difference is recorded in the file rather than hidden.
     """
     out = Path(out_dir)
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now = datetime.now(UTC).isoformat(timespec="seconds")
 
     events = report_events(store, limit=limit, since_days=since_days, horizon=horizon)
     action_board = build_action_board(
@@ -341,7 +341,7 @@ def _format_et_stamp(iso_stamp: str) -> str:
     try:
         dt = datetime.fromisoformat(iso_stamp.replace("Z", "+00:00"))
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         local = dt.astimezone(ZoneInfo("America/New_York"))
         tz = local.tzname() or "ET"
         return local.strftime(f"%b %d, %Y %I:%M %p {tz}")

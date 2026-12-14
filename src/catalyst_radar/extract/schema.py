@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ValidationError, field_validator
 
@@ -76,8 +76,8 @@ class Extraction(BaseModel):
     """One extracted event."""
 
     relevant: bool = False
-    ticker: Optional[str] = None
-    company: Optional[str] = None
+    ticker: str | None = None
+    company: str | None = None
     event_type: EventType = "other"
     direction: Direction = "unclear"
     confidence: float = 0.0
@@ -114,7 +114,7 @@ class Extraction(BaseModel):
         return str(value or "").strip()
 
 
-def json_object_from_text(text: str) -> Optional[dict]:
+def json_object_from_text(text: str) -> dict | None:
     """Pull the first JSON object out of a model reply."""
     if not text:
         return None
@@ -159,7 +159,7 @@ def _coerce(payload: dict) -> dict:
     return data
 
 
-def parse_extraction(text: str) -> tuple[Optional[Extraction], str]:
+def parse_extraction(text: str) -> tuple[Extraction | None, str]:
     """Parse a model reply.
 
     Returns `(extraction, status)` where status is `ok`, `invalid_json` or

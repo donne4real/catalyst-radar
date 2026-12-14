@@ -21,10 +21,15 @@ import json
 import re
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
-from .config import cap_tier_for, load_cap_tier_index, load_my_watchlist, load_settings, load_universe
+from .config import (
+    cap_tier_for,
+    load_cap_tier_index,
+    load_my_watchlist,
+    load_settings,
+    load_universe,
+)
 from .ingest.edgar_signals import (
     InsiderClusterSummary,
     recent_sec_signals,
@@ -310,7 +315,7 @@ def _fetch_window_extractions(
         sql += " AND e.extractor = ?"
         params.append(chosen_extractor)
     if as_of_date:
-        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=UTC)
         end_iso = f"{as_of_date}T23:59:59+00:00"
         sql += " AND COALESCE(a.published_at, a.first_seen_at) <= ?"
         params.append(end_iso)
@@ -319,7 +324,7 @@ def _fetch_window_extractions(
             sql += " AND COALESCE(a.published_at, a.first_seen_at) >= ?"
             params.append(cutoff)
     elif since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).isoformat()
         sql += " AND COALESCE(a.published_at, a.first_seen_at) >= ?"
         params.append(cutoff)
     sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC"
@@ -351,7 +356,7 @@ def _fetch_window_filing_extractions(
     )
     params: list = []
     if as_of_date:
-        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=UTC)
         sql += " AND f.filing_date <= ?"
         params.append(as_of_date)
         if since_days:
@@ -359,7 +364,7 @@ def _fetch_window_filing_extractions(
             sql += " AND f.filing_date >= ?"
             params.append(cutoff)
     elif since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).date().isoformat()
         sql += " AND f.filing_date >= ?"
         params.append(cutoff)
     sql += " ORDER BY f.filing_date DESC, e.id DESC"
@@ -376,7 +381,7 @@ def _recent_material_filing_tickers(
     )
     params: list = []
     if as_of_date:
-        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end_dt = datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=UTC)
         sql += " AND filing_date <= ?"
         params.append(as_of_date)
         if since_days:
@@ -384,7 +389,7 @@ def _recent_material_filing_tickers(
             sql += " AND filing_date >= ?"
             params.append(cutoff)
     elif since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).date().isoformat()
         sql += " AND filing_date >= ?"
         params.append(cutoff)
     return {row["ticker"] for row in store.conn.execute(sql, params).fetchall()}
@@ -1234,8 +1239,17 @@ def build_action_board(
     for s in setups:
         cap_tier_counts[s.cap_tier] += 1
 
+    actionable_heat = sum(s.size_multiplier for s in actionable) * 5.0
+    risk_summary = {
+        "heat_cap_pct_per_trade": 5.0,
+        "max_positions": 5,
+        "actionable_count": len(actionable),
+        "estimated_heat_pct": round(actionable_heat, 2),
+        "heat_warning": len(actionable) > 5 or actionable_heat > 25.0,
+    }
+
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "since_days": since_days,
         "regime": regime.as_dict(),
         "liquidity_floor": asdict(active_floor),
@@ -1258,4 +1272,5 @@ def build_action_board(
         "watchlist": [s.as_dict() for s in watchlist],
         "avoid": [s.as_dict() for s in avoid],
         "filtered_noise": [s.as_dict() for s in filtered],
+        "risk_summary": risk_summary,
     }

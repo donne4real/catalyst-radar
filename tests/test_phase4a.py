@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -16,10 +16,8 @@ from catalyst_radar.ingest.wires import extract_exchange_tickers, parse_wire_fee
 from catalyst_radar.market import (
     LiquidityFloor,
     active_catalyst_tickers,
-    check_liquidity,
-    compute_ticker_context,
 )
-from catalyst_radar.premarket import LiveQuote, evaluate_gap_guard
+from catalyst_radar.premarket import evaluate_gap_guard
 from catalyst_radar.prices import PriceBar
 from catalyst_radar.setups import build_action_board, detect_offering_headline, infer_sector
 from catalyst_radar.sources import load_tiers
@@ -93,7 +91,7 @@ def test_pre_llm_triage_skips_seo_noise_but_preserves_high_signal_overrides(tmp_
     assert skip5 is False
 
     # End-to-end inside extract_news(pre_triage=True): 0 LLM calls for noise, 1 for real catalyst
-    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now_iso = datetime.now(UTC).isoformat(timespec="seconds")
     with Store(tmp_path / "triage.sqlite") as store:
         run_id = store.start_run()
         store.insert_article(
@@ -217,7 +215,7 @@ def test_wire_rss_parser_extracts_exchange_tickers():
 
 
 def test_small_cap_liquidity_offering_veto_high_vol_and_sector_warnings(tmp_path):
-    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now_iso = datetime.now(UTC).isoformat(timespec="seconds")
 
     # ATR-relative gap guard check: high-ATR (9%) biotech tolerates -3% noise, blocks -6.5%
     state_ok, _ = evaluate_gap_guard(-0.03, direction="positive", atr_pct=0.09)
@@ -365,8 +363,8 @@ def test_my_watchlist_loader_and_cap_tier_index(tmp_path):
 
 def test_wire_ticker_candidate_injection_and_wire_first_ordering(tmp_path):
     settings = load_settings()
-    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    earlier_iso = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat(timespec="seconds")
+    now_iso = datetime.now(UTC).isoformat(timespec="seconds")
+    earlier_iso = (datetime.now(UTC) - timedelta(hours=2)).isoformat(timespec="seconds")
 
     class _CapturePromptExtractor:
         name = "stub:wire_inject"

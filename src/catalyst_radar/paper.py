@@ -14,7 +14,7 @@ exact `[entry_date, exit_date]` span, alongside its R-multiple.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .prices import PriceBar
@@ -343,7 +343,7 @@ def paper_ledger_payload(store: Store, *, limit: int = 50) -> dict:
     ]
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "summary": summary,
         "by_cap_tier": _bucket_stats(all_rows, "cap_tier"),
         "by_signal_source": _bucket_stats(all_rows, "signal_source"),

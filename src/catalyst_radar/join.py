@@ -29,7 +29,7 @@ rather than in three months' time.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from .config import Settings
@@ -98,7 +98,7 @@ def publication_et(stamp: str | None) -> tuple[str | None, str | None]:
     except ValueError:
         return None, None
     if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=timezone.utc)
+        moment = moment.replace(tzinfo=UTC)
     local = moment.astimezone(MARKET_TZ)
     return local.strftime("%Y-%m-%d"), local.strftime("%H:%M")
 

@@ -8,8 +8,7 @@ than Python's about numbers that are not finite.
 from __future__ import annotations
 
 import json
-import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -109,7 +108,7 @@ def seed(store, title=HEADLINE, ticker="AAPL"):
             url="https://news.google.com/rss/articles/x",
             domain="Example Wire",
             source="google_news",
-            published_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            published_at=datetime.now(UTC).isoformat(timespec="seconds"),
         ),
         run_id,
     )

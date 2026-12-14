@@ -18,7 +18,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import requests
 
@@ -226,7 +226,7 @@ def ingest_edgar_signals(
     sub_url_tpl = settings.sec.get(
         "submissions_url", "https://data.sec.gov/submissions/CIK{cik:010d}.json"
     )
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
+    cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).date().isoformat()
 
     stats: dict = {
         "companies": 0,
@@ -372,9 +372,9 @@ def summarize_insider_clusters(
 ) -> dict[str, InsiderClusterSummary]:
     """Group recent open-market Form 4 purchases by ticker and flag clusters."""
     ref = (
-        datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=UTC)
         if as_of_date
-        else datetime.now(timezone.utc)
+        else datetime.now(UTC)
     )
     cutoff = (ref - timedelta(days=int(lookback_days))).date().isoformat()
     end_cap = ref.date().isoformat()
@@ -428,9 +428,9 @@ def recent_sec_signals(
 ) -> dict[str, list[dict]]:
     """Recent Schedule 13D and S-3/424B5 dilution signals grouped by ticker."""
     ref = (
-        datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        datetime.strptime(as_of_date, "%Y-%m-%d").replace(tzinfo=UTC)
         if as_of_date
-        else datetime.now(timezone.utc)
+        else datetime.now(UTC)
     )
     cutoff = (ref - timedelta(days=int(lookback_days))).date().isoformat()
     end_cap = ref.date().isoformat()

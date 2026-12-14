@@ -21,8 +21,7 @@ still 1.2%, whether it is called "up 1.2%" or "a 1.2% gain".
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
 from .config import load_settings
 from .score import EventFeatures, severity_for
@@ -110,7 +109,7 @@ def _flagged_events(store: Store, limit: int, since_days: int | None,
     )
     params: list = []
     if since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).isoformat()
         sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
         params.append(cutoff)
     sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC LIMIT ?"
@@ -182,7 +181,7 @@ def _measured_events(store: Store, limit: int, since_days: int | None) -> list:
     )
     params: list = []
     if since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).isoformat()
         sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
         params.append(cutoff)
     sql += " ORDER BY COALESCE(a.published_at, a.first_seen_at) DESC LIMIT ?"
@@ -262,7 +261,7 @@ def _material_filings(store: Store, limit: int, since_days: int | None) -> list:
     )
     params: list = list(MATERIAL_FILING_TYPES)
     if since_days:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).date().isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).date().isoformat()
         sql += " AND filing_date >= ?"
         params.append(cutoff)
     sql += " ORDER BY filing_date DESC, id DESC LIMIT ?"
@@ -564,7 +563,7 @@ def render_digest(store: Store, limit: int = 25, since_days: int | None = 1,
     lines = [
         "# Catalyst Radar — daily digest",
         "",
-        f"_Generated {datetime.now(timezone.utc).isoformat(timespec='seconds')}"
+        f"_Generated {datetime.now(UTC).isoformat(timespec='seconds')}"
         f" · covering {window} · measured over the next {horizon} trading day(s)_",
         "",
     ]

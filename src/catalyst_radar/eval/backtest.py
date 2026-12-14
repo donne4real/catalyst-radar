@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 
 from ..coverage import cluster_stories
@@ -29,13 +29,13 @@ from .metrics import (
     Metrics,
     bootstrap_ci,
     cluster_bootstrap_ci,
-    coverage as coverage_metric,
     directional_hit_rate,
     hit_rate,
     mean_bps,
     spearman,
     turnover,
 )
+from .metrics import coverage as coverage_metric
 
 # The filings channel is classified by the SEC's own item codes, so its
 # extractor name is not a model but the rule that produced the event.
@@ -46,7 +46,7 @@ FILINGS_EXTRACTOR = "sec:item-codes"
 MATERIAL_EVENT_TYPES = ("earnings", "mna", "management", "regulatory")
 
 
-def week_block(candidate: "Candidate") -> str:
+def week_block(candidate: Candidate) -> str:
     """The trading week a candidate falls in.
 
     **The market moves in runs**, so a week's returns belong together. The

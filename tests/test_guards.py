@@ -1,4 +1,3 @@
-import pytest
 
 from catalyst_radar.extract.guards import (
     apply_guards,

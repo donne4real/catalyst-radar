@@ -1,4 +1,3 @@
-import pytest
 
 from catalyst_radar.ingest.google_news import (
     build_query,

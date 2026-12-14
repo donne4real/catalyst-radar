@@ -30,7 +30,6 @@ from catalyst_radar.eval.metrics import (
 from catalyst_radar.eval.splits import FILINGS_SPLIT, NEWS_SPLIT, split_for
 from catalyst_radar.score import EventFeatures, FixedRanker, fit_ranker
 
-
 # ------------------------------------------------------------------ metrics
 
 def test_classify_respects_the_noise_band():
@@ -242,7 +241,7 @@ def _clustered_picks(companies=20, per_company=20, seed=3):
     candidates = []
     for company in range(companies):
         excess = rng.uniform(-0.02, 0.02)
-        for index in range(per_company):
+        for _ in range(per_company):
             candidates.append(
                 _candidate("2026-12-01", f"T{company:03d}", excess)
             )

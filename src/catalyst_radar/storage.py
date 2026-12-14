@@ -9,10 +9,8 @@ from __future__ import annotations
 import sqlite3
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-
-from .storage_schema import SCHEMA
 
 from .dedupe import (
     is_market_data_widget,
@@ -22,6 +20,7 @@ from .dedupe import (
     token_signature,
 )
 from .prices import PriceBar
+from .storage_schema import SCHEMA
 
 # SQLite caps the number of parameters one statement may bind. The default
 # limit has been 999 for most of SQLite's life and is higher in newer
@@ -36,7 +35,7 @@ def _chunks(items: list, size: int):
 
 
 def utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 @dataclass
@@ -192,7 +191,7 @@ class Store:
     def close(self) -> None:
         self.conn.close()
 
-    def __enter__(self) -> "Store":
+    def __enter__(self) -> Store:
         return self
 
     def __exit__(self, *exc) -> None:
@@ -201,7 +200,7 @@ class Store:
     # ---------------------------------------------------------------- runs
 
     def start_run(self, run_id: str | None = None) -> str:
-        run_id = run_id or f"run-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
+        run_id = run_id or f"run-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
         self.conn.execute(
             "INSERT OR REPLACE INTO runs (run_id, started_at) VALUES (?, ?)",
             (run_id, utcnow()),
@@ -224,7 +223,7 @@ class Store:
     def _load_recent(self) -> None:
         if self._recent_loaded:
             return
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=self._near_window_days)).isoformat()
+        cutoff = (datetime.now(UTC) - timedelta(days=self._near_window_days)).isoformat()
         rows = self.conn.execute(
             "SELECT id, tokens FROM articles WHERE first_seen_at >= ? AND tokens IS NOT NULL AND tokens != ''",
             (cutoff,),
@@ -421,7 +420,7 @@ class Store:
             sql += f" AND a.source IN ({','.join('?' for _ in sources)})"
             params.extend(sources)
         if since_days:
-            cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+            cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).isoformat()
             sql += " AND (a.published_at IS NULL OR a.published_at >= ?)"
             params.append(cutoff)
 
@@ -471,7 +470,7 @@ class Store:
         )
         params: list = [extractor]
         if since_days:
-            cutoff = (datetime.now(timezone.utc) - timedelta(days=int(since_days))).isoformat()
+            cutoff = (datetime.now(UTC) - timedelta(days=int(since_days))).isoformat()
             sql += " AND f.filing_date >= ?"
             params.append(cutoff)
         sql += " ORDER BY f.filing_date DESC, f.id DESC"
@@ -517,7 +516,7 @@ class Store:
         return len(rows)
 
     def price_bars(self, ticker: str, start: str | None = None,
-                   end: str | None = None) -> list["PriceBar"]:
+                   end: str | None = None) -> list[PriceBar]:
         """The stored bars for one ticker, oldest first."""
         sql = "SELECT date, open, high, low, close, volume FROM prices WHERE ticker = ?"
         params: list = [ticker]
@@ -556,7 +555,7 @@ class Store:
         ).fetchone()
         return (row["first"], row["last"]) if row else (None, None)
 
-    def upsert_event_return(self, record: "EventReturn", commit: bool = True) -> tuple[int, bool]:
+    def upsert_event_return(self, record: EventReturn, commit: bool = True) -> tuple[int, bool]:
         """Store one event's measured return. Returns `(row_id, is_new)`.
 
         `commit=False` lets a bulk join write many rows and commit once —

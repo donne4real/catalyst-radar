@@ -14,7 +14,6 @@ Two things this module gets right that a naive scraper would not:
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
 
 import requests
 

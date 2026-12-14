@@ -46,6 +46,13 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
 
+      - name: Lint (ruff)
+        run: ruff check src tests
+
+      - name: Type check (mypy)
+        run: mypy src
+        continue-on-error: true
+
       - name: Restore the corpus and the extraction record
         run: |
           python -m catalyst_radar corpus import

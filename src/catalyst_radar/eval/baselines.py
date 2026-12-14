@@ -29,7 +29,6 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
 
 from ..join import CLOSE_HOUR
 from ..score import EventFeatures
@@ -393,7 +392,6 @@ def b3_index(lookup, days: list[str], *, horizon: int, band: float = NOISE_BAND)
     The index's own move is measured with the same entry rule the system's
     events get, so the two numbers describe the same window.
     """
-    closes = lookup.closes.get(lookup.benchmark) or {}
     picks: list[PoolPick] = []
     for day in days:
         move = lookup.benchmark_return(day, horizon, rule="next")
