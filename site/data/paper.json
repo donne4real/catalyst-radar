@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T21:54:02+00:00",
+  "generated_at": "2026-12-14T22:15:42+00:00",
   "summary": {
     "total_trades": 96,
     "closed_trades": 70,
@@ -461,11 +461,11 @@
       "cap_tier": "mid",
       "sector": "Other",
       "signal_source": "news",
-      "status": "pending",
-      "entry_date": null,
-      "entry_price": null,
-      "stop_level": null,
-      "target_level": null,
+      "status": "open",
+      "entry_date": "2026-12-14",
+      "entry_price": 135.67,
+      "stop_level": 124.81,
+      "target_level": 157.37,
       "exit_date": null,
       "exit_price": null,
       "net_ret": null,
