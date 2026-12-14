@@ -792,7 +792,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"stored {written} bars")
             for failure in failures:
                 print(f"  FAILED {failure}")
-            return 0 if not failures else 1
+            # Partial failures (a few tickers with no bars) are expected for
+            # market-wide discovery; only fail if nothing was stored at all.
+            return 0 if written > 0 else 1
 
         if args.prices_command == "show":
             with Store(settings.db_path()) as store:
