@@ -1,7 +1,8 @@
 # Catalyst Radar — Design & Decision Record
 
-**Owner:** Leye Ajibola · **Status:** COLLECTOR + EXTRACTION BUILT — evaluation harness to come
-**Written:** 5 Dec 2026 · **Last updated:** 5 Dec 2026 (extraction stage) · **Repo owner:** `donne4real`
+**Owner:** Leye Ajibola · **Status:** Full market-wide discovery, Personal Trading Cockpit, Stage-2 Deep
+Catalyst Briefs, paper-trade ledger, and walk-forward evaluation harness are live.
+**Written:** 5 Dec 2026 · **Last updated:** 13 Dec 2026 (review sync) · **Repo owner:** `donne4real`
 **Start condition:** build begins after Project Aso Oke ships (13 Dec 2026) — *overridden by the
 owner on 5 Dec 2026, who asked for the build to start now*
 
