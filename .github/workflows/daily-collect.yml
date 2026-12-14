@@ -55,6 +55,7 @@ jobs:
           python -m catalyst_radar paper import
 
       - name: Market-wide SEC firehose & primary press-release wires
+        id: discover
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: python -m catalyst_radar discover --since-days 2 --max-pages 3 --max-form4 100
@@ -68,6 +69,7 @@ jobs:
         run: python -m catalyst_radar collect --no-history --skip-gdelt
 
       - name: Collect S&P 400 MidCap news (SEC filings covered by market-wide firehose)
+        id: collect_midcap
         env:
           CATALYST_UNIVERSE_FILE: config/universe-sp400.txt
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
@@ -75,12 +77,14 @@ jobs:
         continue-on-error: true
 
       - name: Collect SEC Form 4 insider buys, 13D activists, and dilution alerts
+        id: sec_signals
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
         run: python -m catalyst_radar sec-signals collect --since-days 14
         continue-on-error: true
 
       - name: Extract the new headlines (wire-first, pre-LLM triage + market-wide) and recent 8-K filings
+        id: extract
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
@@ -97,6 +101,7 @@ jobs:
         run: python -m catalyst_radar prices fetch --all --auto
 
       - name: Fetch on-demand OHLCV prices for market-wide discovered catalyst tickers
+        id: prices_active
         run: python -m catalyst_radar prices fetch --active --since-days 3 --recent --days 120
         continue-on-error: true
 
@@ -115,6 +120,7 @@ jobs:
         run: python -m catalyst_radar publish --live-quotes --deep-brief --max-actionable 8 --out site/data
 
       - name: Send optional morning mobile push alert (silent if unconfigured or no setups)
+        id: notify
         env:
           CATALYST_NOTIFY_URL: ${{ secrets.CATALYST_NOTIFY_URL }}
           CATALYST_NTFY_URL: ${{ secrets.CATALYST_NTFY_URL }}
@@ -163,6 +169,32 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=catalyst-radar --branch=main
+
+      - name: Surface non-fatal step failures
+        if: always()
+        env:
+          CATALYST_NOTIFY_URL: ${{ secrets.CATALYST_NOTIFY_URL }}
+          CATALYST_NTFY_URL: ${{ secrets.CATALYST_NTFY_URL }}
+          CATALYST_DISCORD_WEBHOOK: ${{ secrets.CATALYST_DISCORD_WEBHOOK }}
+          CATALYST_TELEGRAM_BOT_TOKEN: ${{ secrets.CATALYST_TELEGRAM_BOT_TOKEN }}
+          CATALYST_TELEGRAM_CHAT_ID: ${{ secrets.CATALYST_TELEGRAM_CHAT_ID }}
+        run: |
+          failed=""
+          [ "${{ steps.discover.outcome }}" = "failure" ] && failed="$failed discover"
+          [ "${{ steps.collect_midcap.outcome }}" = "failure" ] && failed="$failed collect_midcap"
+          [ "${{ steps.sec_signals.outcome }}" = "failure" ] && failed="$failed sec_signals"
+          [ "${{ steps.extract.outcome }}" = "failure" ] && failed="$failed extract"
+          [ "${{ steps.prices_active.outcome }}" = "failure" ] && failed="$failed prices_active"
+          [ "${{ steps.notify.outcome }}" = "failure" ] && failed="$failed notify"
+          if [ -n "$failed" ]; then
+            echo "Non-fatal steps failed:$failed"
+            python -m catalyst_radar notify --failure \
+              --workflow "Daily collection (degraded:$failed)" \
+              --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            echo "All non-fatal steps completed."
+          fi
+        continue-on-error: true
 
       - name: Alert on pipeline failure (silent if no push channel configured)
         if: failure()
