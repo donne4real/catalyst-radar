@@ -113,6 +113,7 @@ catalyst-radar board --live-quotes --deep-brief --max-actionable 8
 catalyst-radar publish --live-quotes --deep-brief --max-actionable 8 --out site/data
 catalyst-radar notify --dry-run                                 # preview morning mobile push alert (ntfy/Discord/Telegram)
 catalyst-radar paper replay --days 30                           # zero-lookahead paper-trade replay
+catalyst-radar corpus compact --all                               # dedupe corpus JSONL files
 catalyst-radar eval --channel both --horizon 1,5 --out results.md --json-out site/data/evaluation.json
 python scripts/run_premarket.py                                 # local 08:15 ET / 09:45 ET full market-wide runner
 ```

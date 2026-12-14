@@ -44,6 +44,8 @@ On any **Actionable Long** card you like:
 3. **Check the Sector Concentration Warning** (amber banner above tabs) — if 2+ Actionable Longs are in the same sector (e.g., two biotechs), split your risk budget rather than taking two full-sized correlated bets.
 4. **Use the Suggested Position Size** (pre-calculated from your private account size and stop distance), check your open-position and heat caps in **My Actual Trades & Override Journal** (max 5 open / max 5% total portfolio heat), click **Log Trade / Override to My Journal** with a 1-line note, and enter your stop-loss order right after getting filled.
 
+> The board now also publishes a **Risk Summary** (`risk_summary`): estimated total heat across actionable longs (5% × size multiplier per setup), an actionable count, and a `heat_warning` flag when the count exceeds 5 positions or estimated heat exceeds the 25% aggregate cap. Use it as a quick sanity check before logging trades.
+
 ---
 
 ## 2. How to Read Every Metric on a Card
