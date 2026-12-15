@@ -142,8 +142,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "notify":
-        from .notify import (format_board_alert, format_weekly_recap, send_board_notifications,
-                             send_failure_alert, send_weekly_recap)
+        from .notify import (
+            format_board_alert,
+            format_weekly_recap,
+            send_board_notifications,
+            send_failure_alert,
+            send_weekly_recap,
+        )
 
         if args.failure:
             res = send_failure_alert(
