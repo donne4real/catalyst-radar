@@ -268,3 +268,61 @@ def send_board_notifications(
     res.sent = bool(sent_channels)
     res.reason = status
     return res
+
+
+def format_weekly_recap(paper: dict) -> tuple[str, str]:
+    """Build (title, body) summarising closed paper trades."""
+    summary = paper.get("summary") or {}
+    trades = paper.get("trades") or []
+    closed = [t for t in trades if t.get("status") not in (None, "pending", "open")
+              and t.get("net_ret") is not None]
+    # Prefer most recent exits first.
+    closed.sort(key=lambda t: (t.get("exit_date") or t.get("signal_date") or ""), reverse=True)
+    recent = closed[:8]
+
+    title = "Catalyst Radar — Weekly Paper-Trade Recap"
+    lines = [
+        f"Trades: {summary.get('total_trades', len(trades))} total, "
+        f"{summary.get('closed_trades', len(closed))} closed, "
+        f"{summary.get('open_trades', 0)} open",
+        f"Win rate: {summary.get('win_rate', 0) * 100:.1f}%  |  "
+        f"Beat-SPY: {summary.get('beat_spy_rate', 0) * 100:.1f}%",
+        f"Avg net excess: {summary.get('avg_net_excess_bps', 0):+.1f} bps  |  "
+        f"Avg R: {summary.get('avg_r_multiple', 0):+.2f}",
+        f"Stops: {summary.get('stop_hits', 0)}  Targets: {summary.get('target_hits', 0)}  "
+        f"Time exits: {summary.get('time_exits', 0)}",
+    ]
+    if recent:
+        lines.append("\nRecent closed:")
+        for t in recent:
+            sym = t.get("ticker", "?")
+            net = (t.get("net_excess_bps") or 0)
+            r = t.get("r_multiple")
+            r_txt = f"  R={r:+.2f}" if r is not None else ""
+            lines.append(f"• {sym}: {net:+.0f} bps vs SPY{r_txt}")
+    lines.append("\nFull ledger: https://radar.leyesapps.com")
+    return title, "\n".join(lines)
+
+
+def send_weekly_recap(
+    paper: dict,
+    *,
+    site_url: str = "https://radar.leyesapps.com",
+    session: requests.Session | None = None,
+    timeout: int = 15,
+) -> NotifyResult:
+    """Push a weekly paper-trade recap to all configured channels."""
+    title, body = format_weekly_recap(paper)
+    sent_channels, status = _dispatch_to_channels(
+        title, body, click_url=site_url, priority="default",
+        tags="chart_with_upwards_trend", session=session, timeout=timeout,
+    )
+    closed = [t for t in (paper.get("trades") or [])
+              if t.get("status") not in (None, "pending", "open") and t.get("net_ret") is not None]
+    return NotifyResult(
+        sent=bool(sent_channels),
+        reason=status,
+        channels=sent_channels,
+        actionable_count=len(closed),
+        risk_alert_count=0,
+    )

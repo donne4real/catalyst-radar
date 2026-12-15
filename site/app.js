@@ -1632,6 +1632,38 @@
       host.appendChild(splitGrid);
     }
 
+    // Tracked picks (open) with countdown to the 5-day exit.
+    var openTrades = trades.filter(function (t) { return t.status === "pending" || t.status === "open"; });
+    if (openTrades.length) {
+      var trackHead = el("h3", "sub", "Tracked Picks (Open) — " + openTrades.length + " in flight");
+      host.appendChild(trackHead);
+      var trackTable = el("table");
+      var trackH = el("tr");
+      ["Ticker", "Signal", "Archetype", "Days In", "Entry", "Stop", "Target"].forEach(function (lbl, idx) {
+        trackH.appendChild(el("th", idx >= 4 ? "num" : null, lbl));
+      });
+      trackTable.appendChild(trackH);
+      openTrades.slice(0, 12).forEach(function (t) {
+        var tr = el("tr");
+        var daysIn = "—";
+        if (t.signal_date) {
+          var d0 = new Date(t.signal_date + "T00:00:00");
+          var now = new Date();
+          var diff = Math.max(0, Math.round((now - d0) / 86400000));
+          daysIn = diff + "d";
+        }
+        tr.appendChild(el("td", null, t.ticker || "—"));
+        tr.appendChild(el("td", null, t.signal_date || "—"));
+        tr.appendChild(el("td", null, t.archetype || "—"));
+        tr.appendChild(el("td", "num", daysIn));
+        tr.appendChild(el("td", "num", t.entry_price !== null && t.entry_price !== undefined ? price(t.entry_price) : "—"));
+        tr.appendChild(el("td", "num", t.stop_level !== null && t.stop_level !== undefined ? price(t.stop_level) : "—"));
+        tr.appendChild(el("td", "num", t.target_level !== null && t.target_level !== undefined ? price(t.target_level) : "—"));
+        trackTable.appendChild(tr);
+      });
+      host.appendChild(trackTable);
+    }
+
     var table = el("table");
     table.style.marginTop = "16px";
     var head = el("tr");

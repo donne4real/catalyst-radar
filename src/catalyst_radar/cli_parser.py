@@ -106,6 +106,10 @@ def build_parser() -> argparse.ArgumentParser:
                             help="Failure message body for --failure alerts.")
     notify_cmd.add_argument("--json", action="store_true",
                             help="Print notification result as JSON.")
+    notify_cmd.add_argument("--weekly-recap", action="store_true",
+                            help="Send a weekly recap of closed paper trades instead of a board summary.")
+    notify_cmd.add_argument("--paper", type=Path, default=Path("site/data/paper.json"),
+                            help="Path to published paper.json (default: site/data/paper.json).")
 
     sec_sig = sub.add_parser(
         "sec-signals",
