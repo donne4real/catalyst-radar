@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-16T13:43:41+00:00",
+  "generated_at": "2026-12-16T14:22:00+00:00",
   "summary": {
-    "total_trades": 111,
+    "total_trades": 112,
     "closed_trades": 78,
-    "open_trades": 33,
+    "open_trades": 34,
     "win_rate": 0.3718,
     "beat_spy_rate": 0.4615,
     "avg_net_return_bps": -114.1,
@@ -25,7 +25,7 @@
     },
     {
       "label": "mid",
-      "total_trades": 15,
+      "total_trades": 16,
       "closed_trades": 0,
       "win_rate": null,
       "beat_spy_rate": null,
@@ -64,6 +64,14 @@
       "win_rate": 0.0,
       "beat_spy_rate": 0.0,
       "avg_net_excess_bps": -2.6
+    },
+    {
+      "label": "wire",
+      "total_trades": 1,
+      "closed_trades": 0,
+      "win_rate": null,
+      "beat_spy_rate": null,
+      "avg_net_excess_bps": null
     }
   ],
   "trades": [
@@ -282,6 +290,30 @@
       "r_multiple": null,
       "lead_summary": "IBM announced a new artificial intelligence and cybersecurity initiative through its cloud marketplace.",
       "lead_url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPaW11LTVTT0hnU0V1eTltcUgtQVl5X3hLckx3ZzZPMkVnbUpQdHJVRkxOTHhUNWw3blRUZXgwQnhYaG11TXJWVlhUMjlic2VTVlFSaGctYzZIcnRoWDdsNW4zVWdzLVU2UFlxQnYtN1NoRUo1OTlVQThnN05tMVEyY1JTVi0yX1JDb2prbmNKaWdSTVBsR0E?oc=5"
+    },
+    {
+      "signal_date": "2026-12-16",
+      "ticker": "NBIX",
+      "company": "Neurocrine Biosciences",
+      "archetype": "Product / Commercial Catalyst",
+      "conviction": 79,
+      "regime_stance": "defensive",
+      "cap_tier": "mid",
+      "sector": "Biotech / Healthcare",
+      "signal_source": "wire",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Neurocrine Biosciences highlighted its research and development pipeline execution and future growth opportunities during its R&D Day.",
+      "lead_url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNOFQzUTJuSVE3QTJsMWxNRF9wRmJJWUdzaVUxTGpRakdCbjB0bUdVWXFjWWhnYy14T2Y4Q3AxS1NJcmpfMDV2RzltTjV2c3FjaVcwWmNmY0QyMmxnSGctbjFkNUZQREppdHRlXzQ1MU10XzY4N21SSTlBRzRkYTFxMGNmQXIwWVZZd0NQSG5EOGJCcmprSzJOak1oX01wbGxVckZvQWV6RXNUOFpZbmNnTXh2TFNFb05WVHpxM2lkRVhZMGpkbkZseXRMMHZLT0hPQlpWTC1ocFVrODJ5T25LUEhBVVV2b3JvUkRGbGNReFE1STU1?oc=5"
     },
     {
       "signal_date": "2026-12-16",
@@ -1242,30 +1274,6 @@
       "r_multiple": 0.31,
       "lead_summary": "Verizon is acquiring C-Band spectrum licenses from TDS for $1.5 billion.",
       "lead_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOVVBNNjVERkFyNDhwUHNQenNqT01qQmZhcTJwU1M3NzdRcXZ4b1JmaUUtamFpQXZadGN2VHh0NmtJMkIyTVdJaC1tRmtEZnQyUzQ5TTVNVVlDNUdYeXRKLXlfdGVzTGtJVm5BOUVnYkplbTBjQU9LaWo3eFp4b01lc0Z1bm9XbnVVNmZHcnJuQ0ZZNU5ncmFEa3dhWFdVcGZIemI2NVFNeTNjaFRuRWJkckJ4b2FlYUlCTnJERGE2VHZOV3M?oc=5"
-    },
-    {
-      "signal_date": "2026-12-07",
-      "ticker": "IBM",
-      "company": "IBM",
-      "archetype": "Product / Commercial Catalyst",
-      "conviction": 93,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-12-08",
-      "entry_price": 268.98,
-      "stop_level": 255.35,
-      "target_level": 296.26,
-      "exit_date": "2026-12-14",
-      "exit_price": 270.61,
-      "net_ret": 0.00606,
-      "benchmark_ret": -0.03509,
-      "net_excess_bps": 411.5,
-      "r_multiple": 0.12,
-      "lead_summary": "IBM is expanding its initiatives to assist organizations and governments in shifting to post-quantum cryptography.",
-      "lead_url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNMlgyd1JmS2dWb3ZkRFZXSzBKSU14a3gwaEJ5RURucjBDVy14SHNhVlItSk12WVdBd1lvNEJGQ29FNm5iOHF6bkVlSU11WVVWTy1YeEZNRjRfanFYakhPZ1lXdVhKMjJFaER3WHBNOVF1WkFySTQ1OGxEYW1kZHh2VVZFMkNORUh4Ql9UUmp4UHVFVnlJaGlnSG1FMTlEMl9mQmV3QTlGY2xsMmdaT01TM1NBdDIwYXZCZWZPOXlPLTNMZzVQRW9wVTU1UmdfaVRKakMyMS1kNmdCQmMzdEstY3pYYy02bEZOY3c?oc=5"
     }
   ]
 }
