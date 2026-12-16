@@ -543,7 +543,7 @@ def _build_action_verdict(
             entry_hint = f" if it holds near ${ctx.last_close:.2f} after the open"
         return {
             "code": "buy_candidate",
-            "label": f"BUY CANDIDATE · {size_txt}",
+            "label": f"SETUP PASSES FILTERS · {size_txt}",
             "summary": (
                 f"Qualifies as a buy setup{entry_hint}. "
                 f"Use {size_txt.lower()}, set a {stop_txt}, and aim for {tgt_txt}."
@@ -562,12 +562,12 @@ def _build_action_verdict(
         if has_dilution_risk:
             return {
                 "code": "avoid",
-                "label": "STAY AWAY — Dilution / Share Offering",
+                "label": "VETO — Dilution / Share Offering",
                 "summary": "Do not buy into new share supply. If you already own this stock, review your position and stop-loss.",
             }
         return {
             "code": "avoid",
-            "label": "STAY AWAY — Negative Catalyst",
+            "label": "VETO — Negative Catalyst",
             "summary": "Bearish news or filing risk — avoid buying. If you already own it, review your stop-loss.",
         }
 

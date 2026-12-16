@@ -797,7 +797,7 @@
     if (setup.bucket === "actionable_long") {
       return {
         code: "buy_candidate",
-        label: "BUY CANDIDATE",
+        label: "SETUP PASSES FILTERS",
         summary: "Positive catalyst confirmed by price and volume structure. Follow the entry, stop, and target below."
       };
     }
@@ -811,7 +811,7 @@
     if (setup.bucket === "avoid") {
       return {
         code: "avoid",
-        label: "STAY AWAY — Do Not Buy",
+        label: "VETO — Do Not Buy",
         summary: "Bearish catalyst or dilution risk. Avoid buying."
       };
     }
