@@ -1601,6 +1601,11 @@
       kpis.appendChild(group);
     });
     host.appendChild(kpis);
+    var note = el("p", "empty",
+      "Headline edge is small-sample and near zero: avg net excess " + bps(s.avg_net_excess_bps) +
+      " bps over " + num(s.closed_trades) + " closed trades (win rate " + pct(s.win_rate) +
+      "). Treat as a measured finding, not a guarantee; see results.md for confidence intervals.");
+    host.appendChild(note);
 
     var byTier = payload.by_cap_tier || [];
     var bySig = payload.by_signal_source || [];

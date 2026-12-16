@@ -60,6 +60,7 @@ On any **Actionable Long** card you like:
 | **Price Trend** | Position relative to 20-day and 50-day moving averages (`uptrend`, `pullback`, `rebound`, `downtrend`). | `uptrend` or `pullback` above 50-day average. |
 | **Volume vs Avg (RVOL)** | Trading volume vs 20-day normal volume. | `1.5×` or higher confirms real institutional demand. |
 | **Daily Swing (ATR)** | Typical daily % range (`14-day Average True Range`). Used to place the `1.5× ATR` stop-loss outside normal daily noise. | `> 10%` flags high-volatility biotech/small-cap (`0.5×` size). |
+| **Basis Points (bps)** | 1/100th of a percent (`100 bps = 1%`). Used for returns and slippage. | `+37.8 bps` ≈ +0.38%. |
 | **Momentum (RSI)** | 14-day RSI (`0–100`). | `45–70` = healthy; `> 75` = overheated/stretched; `< 30` = oversold. |
 | **`0.5× Size` badge** | Automatic risk reduction triggered when SPY is `Defensive` OR the stock's daily ATR exceeds `10%`. | Half your normal dollar risk per trade. |
 
