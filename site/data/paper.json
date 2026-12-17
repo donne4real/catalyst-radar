@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-17T13:42:51+00:00",
+  "generated_at": "2026-12-17T14:21:28+00:00",
   "summary": {
-    "total_trades": 115,
+    "total_trades": 116,
     "closed_trades": 84,
-    "open_trades": 31,
+    "open_trades": 32,
     "win_rate": 0.381,
     "beat_spy_rate": 0.4643,
     "avg_net_return_bps": -100.5,
@@ -25,7 +25,7 @@
     },
     {
       "label": "mid",
-      "total_trades": 16,
+      "total_trades": 17,
       "closed_trades": 2,
       "win_rate": 0.0,
       "beat_spy_rate": 0.0,
@@ -43,7 +43,7 @@
   "by_signal_source": [
     {
       "label": "news",
-      "total_trades": 101,
+      "total_trades": 102,
       "closed_trades": 78,
       "win_rate": 0.3974,
       "beat_spy_rate": 0.4872,
@@ -75,6 +75,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-17",
+      "ticker": "GKOS",
+      "company": "Glaukos",
+      "archetype": "Regulatory / Clinical Catalyst",
+      "conviction": 96,
+      "regime_stance": "defensive",
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Glaukos secured five Medicare coverage decisions for its iDose TR eye implant.",
+      "lead_url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPTWpwb1lfUFBLMnltbWE0YkdZdlRmQm5BZ1RKelQ4M1UtVG9LUTViZExscUR3S3RlT1dwdFJGTjV3MUpHXzdZMk5meV9uT3E4NWczQ2xHTm9JTEI3RTVQMGNPeHZMaGFpZGpZV3BacjZ2Y2YweUduamcxWDgyMnNzaFJPLW42MmVHZ2x1TExrS0ZHS1ZKcWhjLUdIV3NfaFgyRnJtajdLbU4xNlNQVHdyZzVOalVIbldqRUliWlRNWVI?oc=5"
+    },
     {
       "signal_date": "2026-12-17",
       "ticker": "NFLX",
@@ -1250,30 +1274,6 @@
       "r_multiple": -1.01,
       "lead_summary": "Lowe's projects business growth even if the broader housing market recovery stalls.",
       "lead_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQeDBlLWRnV0NxSUNmMzNPVnpSNEQ0SlRUQVNIamkteG10MUFzQ08zemNxR2lvLXhmNkVzU0g5aFpBR2xfNWxSaUdPdmJwa2t3V1RjY25YcTZxT3BaYUNxMnc0dVRqQTlZM0pueHNTZ0ZPdFpYaUxEYVFJVnpLMXc1c0djN29HdEtZeGRCOEJBYXdvaHJlRkJqWDZmV3VlVFNwRWY3WVMzOGhLN3hGTGVMVm5ibm5OZTUzRXZRMnQzVUJHUnNwTVN5Y0JvYjFoM0R5Z3VidmtXcURBSlA2UXpSeDV0eW1DV0FiaXBNRUJMX2kyRnNsSGVv?oc=5"
-    },
-    {
-      "signal_date": "2026-12-08",
-      "ticker": "NEE",
-      "company": "NextEra Energy",
-      "archetype": "Regulatory / Clinical Catalyst",
-      "conviction": 97,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "stop_hit",
-      "entry_date": "2026-12-09",
-      "entry_price": 85.44,
-      "stop_level": 83.46,
-      "target_level": 89.41,
-      "exit_date": "2026-12-10",
-      "exit_price": 83.42,
-      "net_ret": -0.02369,
-      "benchmark_ret": -0.02592,
-      "net_excess_bps": 22.3,
-      "r_multiple": -1.02,
-      "lead_summary": "NextEra Energy and Dominion Energy reached a settlement agreement in South Carolina to conclude the V.C. Summer surcharge early.",
-      "lead_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNMkZKYmtqVmZvZEgwSjVfTXB4QVJBX1BiMFNpZ1NsMUI3M3R3NEd3U2dsSUo2ZWlYWHVmVnJ1bmo1NWZqcmUybzZyRFZreEdRbmt1LVZuUXExdkYzR0MxZ0Q5U3ZBVng4czdNeGQweWJ5LVRGbnJVeV84dnhXX2oxYWFsX21oLUQ3bjJuZlVaaWpMX25EWDNZWQ?oc=5"
     }
   ]
 }
