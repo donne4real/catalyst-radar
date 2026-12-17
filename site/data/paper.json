@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T21:33:14+00:00",
+  "generated_at": "2026-12-17T02:40:24+00:00",
   "summary": {
     "total_trades": 113,
     "closed_trades": 84,
@@ -471,9 +471,9 @@
       "signal_source": "news",
       "status": "open",
       "entry_date": "2026-12-16",
-      "entry_price": 244.99,
-      "stop_level": 225.39,
-      "target_level": 284.19,
+      "entry_price": 240.4,
+      "stop_level": 221.17,
+      "target_level": 278.86,
       "exit_date": null,
       "exit_price": null,
       "net_ret": null,
