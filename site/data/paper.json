@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-18T01:41:50+00:00",
+  "generated_at": "2026-12-19T01:32:20+00:00",
   "summary": {
-    "total_trades": 121,
+    "total_trades": 122,
     "closed_trades": 86,
-    "open_trades": 35,
+    "open_trades": 36,
     "win_rate": 0.3837,
     "beat_spy_rate": 0.4651,
     "avg_net_return_bps": -80.5,
@@ -33,7 +33,7 @@
     },
     {
       "label": "discovery",
-      "total_trades": 15,
+      "total_trades": 16,
       "closed_trades": 5,
       "win_rate": 0.2,
       "beat_spy_rate": 0.2,
@@ -51,7 +51,7 @@
     },
     {
       "label": "form4_cluster",
-      "total_trades": 14,
+      "total_trades": 15,
       "closed_trades": 5,
       "win_rate": 0.2,
       "beat_spy_rate": 0.2,
@@ -75,6 +75,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-19",
+      "ticker": "ANGX",
+      "company": "Angel Studios, Inc.",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 100,
+      "regime_stance": "defensive",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "1 insider(s) (Director) purchased $2,673,754 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/1865200/000186520026000116/form4.xml"
+    },
     {
       "signal_date": "2026-12-17",
       "ticker": "BHVN",
@@ -375,9 +399,9 @@
       "signal_source": "news",
       "status": "open",
       "entry_date": "2026-12-17",
-      "entry_price": 32.92,
-      "stop_level": 31.6,
-      "target_level": 35.55,
+      "entry_price": 32.91,
+      "stop_level": 31.59,
+      "target_level": 35.54,
       "exit_date": null,
       "exit_price": null,
       "net_ret": null,
@@ -1250,30 +1274,6 @@
       "r_multiple": -1.0,
       "lead_summary": "1 insider(s) (Director) purchased $10,967,625 on the open market (Form 4).",
       "lead_url": "https://www.sec.gov/Archives/edgar/data/1935979/000215050626000009/wk-form4_1796817609.xml"
-    },
-    {
-      "signal_date": "2026-12-09",
-      "ticker": "FDX",
-      "company": "FedEx",
-      "archetype": "Legal / Enforcement Catalyst",
-      "conviction": 95,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "stop_hit",
-      "entry_date": "2026-12-10",
-      "entry_price": 302.52,
-      "stop_level": 289.82,
-      "target_level": 327.93,
-      "exit_date": "2026-12-15",
-      "exit_price": 289.68,
-      "net_ret": -0.04246,
-      "benchmark_ret": -0.04094,
-      "net_excess_bps": -15.2,
-      "r_multiple": -1.01,
-      "lead_summary": "FedEx secured an $84.6 million foreign earnings tax credit following an appeal.",
-      "lead_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOV3pZMnh1dk9CNHlYSXhjSDFaN2dLM1AyQ2RSU3VMSGRIQ3V0cXhEQzFUaHFRc0l2UExNY3BULUU3VU11N3Z1a0VjM1pLMDZ0S1YwUnJfSEZHREdxblVsT29aOU8zWmdPZkk0SWh2Z1JDdEJJQ2dCUHZkVWdhSkg2SDRNcFJsakhnTDFPeV82dE9wOENmNmZEQ2hSd0U5X1pHeHM1cHJR?oc=5"
     }
   ]
 }
