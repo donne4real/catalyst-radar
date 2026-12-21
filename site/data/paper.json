@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-21T13:41:16+00:00",
+  "generated_at": "2026-12-21T14:20:46+00:00",
   "summary": {
-    "total_trades": 124,
+    "total_trades": 125,
     "closed_trades": 90,
-    "open_trades": 34,
+    "open_trades": 35,
     "win_rate": 0.4,
     "beat_spy_rate": 0.4667,
     "avg_net_return_bps": -50.1,
@@ -24,20 +24,20 @@
       "avg_net_excess_bps": 94.0
     },
     {
+      "label": "discovery",
+      "total_trades": 17,
+      "closed_trades": 6,
+      "win_rate": 0.3333,
+      "beat_spy_rate": 0.3333,
+      "avg_net_excess_bps": 160.6
+    },
+    {
       "label": "mid",
       "total_trades": 17,
       "closed_trades": 5,
       "win_rate": 0.2,
       "beat_spy_rate": 0.0,
       "avg_net_excess_bps": -417.1
-    },
-    {
-      "label": "discovery",
-      "total_trades": 16,
-      "closed_trades": 6,
-      "win_rate": 0.3333,
-      "beat_spy_rate": 0.3333,
-      "avg_net_excess_bps": 160.6
     },
     {
       "label": "large",
@@ -59,7 +59,7 @@
     },
     {
       "label": "form4_cluster",
-      "total_trades": 15,
+      "total_trades": 16,
       "closed_trades": 6,
       "win_rate": 0.3333,
       "beat_spy_rate": 0.3333,
@@ -106,6 +106,30 @@
       "r_multiple": null,
       "lead_summary": "Amazon's cloud division AWS posted its fastest revenue growth in nearly five years, alongside delivery risks stemming from a New York City law.",
       "lead_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPb2k2LVR1YnpNODBiazdJbnJXTGZINlByMFJ2aVhwOEViX2N1S0NVMWRlRnNVRlE4c180cW1hbWZ1MlI4UzVXeG1EZC1XMk9KNXpPRU5sMUo2U0tyaFdKTkVQYWEyMy1DZDR5Q2h0NmpyNzRWLVNfaVJyVXhrMzhuMjQ2OFZabDkwWVljY25zOTNYS0tpY3lmdjJLS3MyclpSNDg5bklUWEYwUnVxODl1Q083UW9mSjYyTUpkeEVVZ3Z0eFo5d09zUmJkMmNXQnFjRDFkWkw5SVdTR0lsTDR3VFdIQzNaUQ?oc=5"
+    },
+    {
+      "signal_date": "2026-12-21",
+      "ticker": "LUMN",
+      "company": "Lumen Technologies, Inc.",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 100,
+      "regime_stance": "defensive",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "1 insider(s) (Chief Executive Officer) purchased $201,210 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/18926/000183126926000005/wk-form4_1796821484.xml"
     },
     {
       "signal_date": "2026-12-21",
@@ -1258,30 +1282,6 @@
       "r_multiple": -1.01,
       "lead_summary": "Comcast is tracking toward record mobile subscriber additions in 2026 and plans to convert certain facilities into data centers.",
       "lead_url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOamdYYU5EVmdjQmlGdGVMdVdId1B3RHA2M0JheGhlSFBpQkJ5c0xTR0lvaHNRRm9TWDZFQ1VDVTBsYUN2Vk9WcHdfazBkVmtjM0ZlTW1hWXZXSHpONTIzLWJPd1JSRDdzNmxfYnI1enpRWWV4dHB6VldRdDR5Z3ZsTGhGRUJjTEE4U2hDNVFuTmpYbjRtalhJa0hGalZVZDBTLVkxNnpLX2ZVVFB4a0pLMHFfT2ZZMm1KNE54bFZLNXRoUkY4d1pmUjNpWkM?oc=5"
-    },
-    {
-      "signal_date": "2026-12-09",
-      "ticker": "LUMN",
-      "company": "LUMN",
-      "archetype": "Form 4 Insider Cluster Buy",
-      "conviction": 100,
-      "regime_stance": "defensive",
-      "cap_tier": "discovery",
-      "sector": "Other",
-      "signal_source": "form4_cluster",
-      "status": "stop_hit",
-      "entry_date": "2026-12-10",
-      "entry_price": 4.62,
-      "stop_level": 4.25,
-      "target_level": 5.36,
-      "exit_date": "2026-12-10",
-      "exit_price": 4.25,
-      "net_ret": -0.081,
-      "benchmark_ret": -0.02014,
-      "net_excess_bps": -608.6,
-      "r_multiple": -1.01,
-      "lead_summary": "1 insider(s) (Chief Executive Officer) purchased $201,210 on the open market (Form 4).",
-      "lead_url": "https://www.sec.gov/Archives/edgar/data/18926/000183126926000005/wk-form4_1796821484.xml"
     }
   ]
 }
