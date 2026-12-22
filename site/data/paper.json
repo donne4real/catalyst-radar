@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-22T03:32:14+00:00",
+  "generated_at": "2026-12-22T13:41:35+00:00",
   "summary": {
     "total_trades": 127,
-    "closed_trades": 93,
-    "open_trades": 34,
-    "win_rate": 0.4086,
-    "beat_spy_rate": 0.4731,
-    "avg_net_return_bps": -25.1,
-    "avg_net_excess_bps": 80.3,
+    "closed_trades": 94,
+    "open_trades": 33,
+    "win_rate": 0.4043,
+    "beat_spy_rate": 0.4681,
+    "avg_net_return_bps": -24.9,
+    "avg_net_excess_bps": 76.4,
     "avg_r_multiple": -0.14,
     "target_hits": 8,
     "stop_hits": 37,
-    "time_exits": 48,
+    "time_exits": 49,
     "slippage_bps": 10.0
   },
   "by_cap_tier": [
@@ -34,10 +34,10 @@
     {
       "label": "mid",
       "total_trades": 17,
-      "closed_trades": 5,
-      "win_rate": 0.2,
+      "closed_trades": 6,
+      "win_rate": 0.1667,
       "beat_spy_rate": 0.0,
-      "avg_net_excess_bps": -417.1
+      "avg_net_excess_bps": -395.2
     },
     {
       "label": "large",
@@ -52,10 +52,10 @@
     {
       "label": "news",
       "total_trades": 105,
-      "closed_trades": 83,
-      "win_rate": 0.4096,
-      "beat_spy_rate": 0.4819,
-      "avg_net_excess_bps": 53.8
+      "closed_trades": 84,
+      "win_rate": 0.4048,
+      "beat_spy_rate": 0.4762,
+      "avg_net_excess_bps": 49.8
     },
     {
       "label": "form4_cluster",
@@ -1269,17 +1269,17 @@
       "cap_tier": "mid",
       "sector": "Biotech / Healthcare",
       "signal_source": "news",
-      "status": "open",
+      "status": "time_exit",
       "entry_date": "2026-12-14",
       "entry_price": 21.89,
       "stop_level": 21.21,
       "target_level": 23.25,
-      "exit_date": null,
-      "exit_price": null,
-      "net_ret": null,
-      "benchmark_ret": null,
-      "net_excess_bps": null,
-      "r_multiple": null,
+      "exit_date": "2026-12-18",
+      "exit_price": 21.88,
+      "net_ret": -0.00054,
+      "benchmark_ret": 0.02804,
+      "net_excess_bps": -285.8,
+      "r_multiple": -0.02,
       "lead_summary": "Sabra Health Care REIT has entered into an amended and restated credit agreement providing a $1.0 billion revolving credit facility.",
       "lead_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPcWJqSWFxTVpfZ2ZQT3NBdGxIaXJPSFd0S3ZXamNyRW5EU25Hb2o0MmV5ZFdSVjBxX0I0S213clJZd2hQUDBPTXl2V0NyZk1BRzU1OWYtN0ZIQWhuSUxFcV84OWMzN3N4R1dIbUVnQnZtT1B0c01MQTdCejRmNlBfV2p2VW4xZk9FRDRhRVNlLTl5N0hUMFJxZWRVa3JDZk94Y2FPd2pLSlF5X3BrYnFSM1BHZW45QnRLblhTRzhWTQ?oc=5"
     }
