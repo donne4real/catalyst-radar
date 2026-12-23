@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-23T02:37:25+00:00",
+  "generated_at": "2026-12-23T13:41:13+00:00",
   "summary": {
-    "total_trades": 129,
+    "total_trades": 130,
     "closed_trades": 97,
-    "open_trades": 32,
+    "open_trades": 33,
     "win_rate": 0.4124,
     "beat_spy_rate": 0.4639,
     "avg_net_return_bps": -14.1,
@@ -25,7 +25,7 @@
     },
     {
       "label": "discovery",
-      "total_trades": 19,
+      "total_trades": 20,
       "closed_trades": 8,
       "win_rate": 0.375,
       "beat_spy_rate": 0.375,
@@ -59,7 +59,7 @@
     },
     {
       "label": "form4_cluster",
-      "total_trades": 18,
+      "total_trades": 19,
       "closed_trades": 8,
       "win_rate": 0.375,
       "beat_spy_rate": 0.375,
@@ -106,6 +106,30 @@
       "r_multiple": null,
       "lead_summary": "Broadcom has raised its outlook for AI and is reportedly backing OpenAI with around $50 billion in lease guarantees.",
       "lead_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOampBLUVBVDc5ZFZ2Zkl6cXVaVmVKQmNYWHpZTXozUUJTSnFXTkVMdTN1RHQzYVBQS01EUUh5N2t4dFBqR2FtSTd0Zkx5dDI4SFJabkhmRUl5cXdtNjNlT0N4am1YSDRLMjBtRVVpMjdfSUl0cUV4M1BfdmJCMWRwR1NKbTJ2S1dmM180cUdFOC1PcERPQmtXWHktLWRsQUdnT3FQdHIzTWgyUHQzN01CUHAzdWdTLUIwZjFSZng2YUtvZktLRTRyRmlCSC1rVzRlM1JkWTZRbHktNk9oSHQzdU13?oc=5"
+    },
+    {
+      "signal_date": "2026-12-23",
+      "ticker": "CMCL",
+      "company": "Caledonia Mining Corp Plc",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 88,
+      "regime_stance": "defensive",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "3 insider(s) (Director, 10% Owner, General Counsel) purchased $385,289 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/766011/000211898326000003/primary_doc.xml"
     },
     {
       "signal_date": "2026-12-22",
@@ -1258,30 +1282,6 @@
       "r_multiple": 1.33,
       "lead_summary": "Broadcom's earnings modestly topped estimates, driving a modest gain in the stock.",
       "lead_url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9QT3V6TGdtbUU2WU9SVEJQTFB1R1RjX2FHZ0FfbDFkYmREUlJRdDNnck9IUThYSWFqV3JSU0cxNzNxZGhwN3QwbjZ4bF9qY25RdWhFeW5kWjduYklPZF9FdVBUR0VpQ05SWXhHUVRqOF9ieWtId1NENkZpbw?oc=5"
-    },
-    {
-      "signal_date": "2026-12-11",
-      "ticker": "AVAV",
-      "company": "AeroVironment",
-      "archetype": "Product / Commercial Catalyst",
-      "conviction": 87,
-      "regime_stance": "defensive",
-      "cap_tier": "mid",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "stop_hit",
-      "entry_date": "2026-12-14",
-      "entry_price": 135.78,
-      "stop_level": 124.92,
-      "target_level": 157.5,
-      "exit_date": "2026-12-16",
-      "exit_price": 124.86,
-      "net_ret": -0.08043,
-      "benchmark_ret": -0.01611,
-      "net_excess_bps": -643.2,
-      "r_multiple": -1.01,
-      "lead_summary": "AeroVironment secured a $465 million U.S. Army contract and approached a $2 billion order backlog.",
-      "lead_url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNT1IyVy1ROE1FMzNCTTZndmswRy0yQU9OUjFJMXZEdVF5MmRXdEFCUHo5SDBjV2RSaXhYNGwwdmZoc2tvNi1XNFowXzVkTmdRVENpX0pCR2tiajdUU3l6ajh3MVU1Zk1FeVR3WnJLTDdrbTRRVW53bDB2Ty1ZNHdpNkxFNzB5UEd1ejRQZm5DYWZ1d3VBT2d4WWZpS2JlM2FqWkJ4UEg3aFhPRGNNc2pHRW9uUlo1d25xSHFvSU53cE1rSHZCZ1o0?oc=5"
     }
   ]
 }
