@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-22T21:30:48+00:00",
+  "generated_at": "2026-12-23T02:37:25+00:00",
   "summary": {
-    "total_trades": 128,
+    "total_trades": 129,
     "closed_trades": 97,
-    "open_trades": 31,
+    "open_trades": 32,
     "win_rate": 0.4124,
     "beat_spy_rate": 0.4639,
     "avg_net_return_bps": -14.1,
@@ -17,7 +17,7 @@
   "by_cap_tier": [
     {
       "label": "mega",
-      "total_trades": 91,
+      "total_trades": 92,
       "closed_trades": 82,
       "win_rate": 0.439,
       "beat_spy_rate": 0.5122,
@@ -51,7 +51,7 @@
   "by_signal_source": [
     {
       "label": "news",
-      "total_trades": 105,
+      "total_trades": 106,
       "closed_trades": 87,
       "win_rate": 0.4138,
       "beat_spy_rate": 0.4713,
@@ -83,6 +83,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-23",
+      "ticker": "AVGO",
+      "company": "Broadcom",
+      "archetype": "Guidance Revision",
+      "conviction": 97,
+      "regime_stance": "defensive",
+      "cap_tier": "mega",
+      "sector": "Semiconductors / AI",
+      "signal_source": "news",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Broadcom has raised its outlook for AI and is reportedly backing OpenAI with around $50 billion in lease guarantees.",
+      "lead_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOampBLUVBVDc5ZFZ2Zkl6cXVaVmVKQmNYWHpZTXozUUJTSnFXTkVMdTN1RHQzYVBQS01EUUh5N2t4dFBqR2FtSTd0Zkx5dDI4SFJabkhmRUl5cXdtNjNlT0N4am1YSDRLMjBtRVVpMjdfSUl0cUV4M1BfdmJCMWRwR1NKbTJ2S1dmM180cUdFOC1PcERPQmtXWHktLWRsQUdnT3FQdHIzTWgyUHQzN01CUHAzdWdTLUIwZjFSZng2YUtvZktLRTRyRmlCSC1rVzRlM1JkWTZRbHktNk9oSHQzdU13?oc=5"
+    },
     {
       "signal_date": "2026-12-22",
       "ticker": "BORR",
@@ -1258,30 +1282,6 @@
       "r_multiple": -1.01,
       "lead_summary": "AeroVironment secured a $465 million U.S. Army contract and approached a $2 billion order backlog.",
       "lead_url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNT1IyVy1ROE1FMzNCTTZndmswRy0yQU9OUjFJMXZEdVF5MmRXdEFCUHo5SDBjV2RSaXhYNGwwdmZoc2tvNi1XNFowXzVkTmdRVENpX0pCR2tiajdUU3l6ajh3MVU1Zk1FeVR3WnJLTDdrbTRRVW53bDB2Ty1ZNHdpNkxFNzB5UEd1ejRQZm5DYWZ1d3VBT2d4WWZpS2JlM2FqWkJ4UEg3aFhPRGNNc2pHRW9uUlo1d25xSHFvSU53cE1rSHZCZ1o0?oc=5"
-    },
-    {
-      "signal_date": "2026-12-11",
-      "ticker": "SLAB",
-      "company": "Silicon Labs",
-      "archetype": "Product / Commercial Catalyst",
-      "conviction": 87,
-      "regime_stance": "defensive",
-      "cap_tier": "mid",
-      "sector": "Semiconductors / AI",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-12-14",
-      "entry_price": 224.94,
-      "stop_level": 221.57,
-      "target_level": 231.69,
-      "exit_date": "2026-12-18",
-      "exit_price": 225.73,
-      "net_ret": 0.00349,
-      "benchmark_ret": 0.02804,
-      "net_excess_bps": -245.5,
-      "r_multiple": 0.23,
-      "lead_summary": "Silicon Labs launched a new Find ecosystem featuring Apple Find My certification for its BG24 and BG27 chips.",
-      "lead_url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOQ1c0bEFxNUI2LS1ER1hVcmVqNndlUndyaG1KSWM4c1l1SlBYTnFKMnFacExwcHhFSzNyMnBDbmVQNUxlUnItejkyUURtaWZUcTk0ZzVUYnZtNW83LTVhY1N1NERLTEtvYWVaZmFyREdRSmtUdHZZMlNMYVR2c0xIUENVbHh5Mjg?oc=5"
     }
   ]
 }
