@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-25T02:47:22+00:00",
+  "generated_at": "2026-12-26T02:32:11+00:00",
   "summary": {
-    "total_trades": 140,
+    "total_trades": 141,
     "closed_trades": 114,
-    "open_trades": 26,
+    "open_trades": 27,
     "win_rate": 0.4649,
     "beat_spy_rate": 0.4561,
     "avg_net_return_bps": 18.7,
@@ -33,7 +33,7 @@
     },
     {
       "label": "mid",
-      "total_trades": 20,
+      "total_trades": 21,
       "closed_trades": 11,
       "win_rate": 0.4545,
       "beat_spy_rate": 0.1818,
@@ -75,7 +75,7 @@
     },
     {
       "label": "wire",
-      "total_trades": 2,
+      "total_trades": 3,
       "closed_trades": 1,
       "win_rate": 1.0,
       "beat_spy_rate": 0.0,
@@ -83,6 +83,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2026-12-26",
+      "ticker": "IRT",
+      "company": "Independence Realty Trust",
+      "archetype": "M&A / Strategic Deal",
+      "conviction": 97,
+      "regime_stance": "selective",
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "wire",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "Independence Realty Trust announced the expected closing date for its merger with Centerspace.",
+      "lead_url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOQWFGeFFoNFkxeUhxblVweDE4c1lvVkRlbXQ5bmpDVFpGa040ZUFyUUxkVVlkTnh0VkVLN0stY0hSSFlUblg5Z3JXdGN0T2FWbF9MZ21XNzFRdlBtSXNJU053ZlBZVWNNTUJ5ODJtQzhNRWIyTzFjNjhrRUtma1hodm5UdDNoMlZqWDZFNmx2OTJmRGhCeElKZmViY2c0NmJxRHlnZnJSeEg0TVVZU2hCOWdNZFJheVFTUmh5ZVF2RVZNci12R0x3cjE1YzN1cml1aGNvaFB0NnRkajF1?oc=5"
+    },
     {
       "signal_date": "2026-12-25",
       "ticker": "JMIA",
@@ -1258,30 +1282,6 @@
       "r_multiple": null,
       "lead_summary": "DocuSign raised its ARR growth outlook and acquired Suplari.",
       "lead_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQX3FmeDdKeGY1VVh2M25PbHhkdkhPQjV2TmZZU0JPbFlyT3ZTU3F0YTNnWjgwTlV4QlNWNW5aZmlqV250cVp2SDhBNDI2TW5WbGhBVkpBUHlnbXo2cHB0Rnh1UEw2bkpWa1QzeHZpa1diR1R6ZDA0N3JiS3lnV2FrSG9VazMwblROeC12b2ZEUXNZaXNzZEZtX1drS2xXNDdLWXdzTlE4RXhVQTlXTm1HeXd0MUYzb1FiQkM3OFQ0eW4xNTRVMHR5SWR3?oc=5"
-    },
-    {
-      "signal_date": "2026-12-14",
-      "ticker": "BY",
-      "company": "Byline Bancorp, Inc.",
-      "archetype": "Form 4 Insider Cluster Buy",
-      "conviction": 79,
-      "regime_stance": "defensive",
-      "cap_tier": "discovery",
-      "sector": "Financials",
-      "signal_source": "form4_cluster",
-      "status": "time_exit",
-      "entry_date": "2026-12-15",
-      "entry_price": 33.9,
-      "stop_level": 32.82,
-      "target_level": 36.05,
-      "exit_date": "2026-12-21",
-      "exit_price": 33.05,
-      "net_ret": -0.02488,
-      "benchmark_ret": 0.04326,
-      "net_excess_bps": -681.4,
-      "r_multiple": -0.78,
-      "lead_summary": "2 insider(s) (Director) purchased $100,170 on the open market (Form 4).",
-      "lead_url": "https://www.sec.gov/Archives/edgar/data/1702750/000178007426000002/form4-12102026_061253.xml"
     }
   ]
 }
