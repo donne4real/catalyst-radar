@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-28T13:40:52+00:00",
+  "generated_at": "2026-12-28T14:20:01+00:00",
   "summary": {
-    "total_trades": 143,
+    "total_trades": 144,
     "closed_trades": 114,
-    "open_trades": 29,
+    "open_trades": 30,
     "win_rate": 0.4649,
     "beat_spy_rate": 0.4561,
     "avg_net_return_bps": 18.7,
@@ -33,7 +33,7 @@
     },
     {
       "label": "mid",
-      "total_trades": 21,
+      "total_trades": 22,
       "closed_trades": 11,
       "win_rate": 0.4545,
       "beat_spy_rate": 0.1818,
@@ -59,7 +59,7 @@
     },
     {
       "label": "form4_cluster",
-      "total_trades": 25,
+      "total_trades": 26,
       "closed_trades": 14,
       "win_rate": 0.4286,
       "beat_spy_rate": 0.3571,
@@ -138,6 +138,30 @@
       "r_multiple": null,
       "lead_summary": "1 insider(s) (Director) purchased $3,943,800 on the open market (Form 4).",
       "lead_url": "https://www.sec.gov/Archives/edgar/data/1619762/000161976226000087/form4.xml"
+    },
+    {
+      "signal_date": "2026-12-28",
+      "ticker": "MTDR",
+      "company": "Matador Resources",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 80,
+      "regime_stance": "selective",
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "6 insider(s) (Chairman and CEO, Director) purchased $983,267 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/1520006/000154065526000047/wk-form4_1797424386.xml"
     },
     {
       "signal_date": "2026-12-26",
@@ -1266,30 +1290,6 @@
       "r_multiple": -1.13,
       "lead_summary": "Mastercard posted a 14% increase in revenue and authorized a new $16 billion share repurchase program.",
       "lead_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOeHNwVUsyMlpkV2NKcHI4VF9uNDh3alRqQ0RQVDdPMFpHYW9MekVGLUpCNnBTSFdzVUZFYnBia3NzMGVwTFNVc3pnODl3Smx2M24zSWtQLUpQNVlwMUhHSzdyV3VacG5GNnVITDF6Wk5NeHpiU3lMMlJPazZxYl9jVXVhZzltcmIydGdtRl9KZExKczlGVm9EclBCYXJoeUFyYkpkczFBdi1mU2k3cnNkSzRPbzM5ZXg0eW1SeEgwZnJoZTB0LUdjdVBn?oc=5"
-    },
-    {
-      "signal_date": "2026-12-14",
-      "ticker": "WWD",
-      "company": "Woodward, Inc.",
-      "archetype": "Earnings / Guidance Catalyst",
-      "conviction": 90,
-      "regime_stance": "defensive",
-      "cap_tier": "mid",
-      "sector": "Other",
-      "signal_source": "news",
-      "status": "open",
-      "entry_date": "2026-12-15",
-      "entry_price": 366.83,
-      "stop_level": 345.81,
-      "target_level": 408.87,
-      "exit_date": null,
-      "exit_price": null,
-      "net_ret": null,
-      "benchmark_ret": null,
-      "net_excess_bps": null,
-      "r_multiple": null,
-      "lead_summary": "Woodward reported that its fiscal 2026 sales rose 22% to $4.4 billion.",
-      "lead_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPcS1NZFRwMDljSzhJSkpwRGtvVkxvTzVjLUVwbnUxZnkzZWllSXAxZ1JPM0QtcXdOR0tJaElpTWw0b1pPWlBlVzllTkI0QVdZZWZvWG4tdVU4T1NTVDFDWUE0bHRwNzNNM0VwVXhwWXpKNS1BU3FMdGtNNGVxcXBGMU9fY3Y4cmk4TFhnRDFHMHFQYUNCSXNxWHJMX2tTcWR6Z2NzS3Yyckx2bWphNllQS0dR?oc=5"
     }
   ]
 }
