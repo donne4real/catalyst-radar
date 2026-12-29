@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T13:39:40+00:00",
+  "generated_at": "2026-12-29T14:19:34+00:00",
   "since_days": 2,
   "regime": {
     "benchmark": "SPY",
@@ -23,20 +23,20 @@
   "sector_warnings": [],
   "my_watchlist": [],
   "counts": {
-    "raw_headlines": 409,
-    "unique_tickers": 179,
+    "raw_headlines": 440,
+    "unique_tickers": 189,
     "actionable_long": 8,
-    "watchlist": 76,
-    "avoid": 22,
-    "filtered_noise": 73,
-    "insider_clusters": 33,
+    "watchlist": 78,
+    "avoid": 23,
+    "filtered_noise": 80,
+    "insider_clusters": 34,
     "activist_13d": 2,
     "dilution_alerts": 298,
     "by_cap_tier": {
-      "mega": 53,
-      "mid": 83,
+      "mega": 54,
+      "mid": 90,
       "large": 9,
-      "discovery": 34
+      "discovery": 36
     }
   },
   "sec_signals": {
@@ -57,6 +57,23 @@
           "Chief Executive Officer"
         ],
         "source_url": "https://www.sec.gov/Archives/edgar/data/2029138/000121390026133349/ownership.xml"
+      },
+      {
+        "ticker": "MDXG",
+        "distinct_insiders": 1,
+        "trade_count": 1,
+        "total_shares": 286500.0,
+        "total_value_usd": 958371.15,
+        "has_c_suite": true,
+        "is_cluster": true,
+        "latest_date": "2026-12-29",
+        "insiders": [
+          "Capper Joseph H"
+        ],
+        "titles": [
+          "Chief Executive Officer"
+        ],
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633926000101/wk-form4_1798553397.xml"
       },
       {
         "ticker": "DMAC",
@@ -3424,7 +3441,7 @@
         "gap_pct": 0.0604,
         "session_state": "premarket",
         "intraday_volume": 2416637.0,
-        "as_of_epoch": 1798551117,
+        "as_of_epoch": 1798551730,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
         "gap_note": "Constructive live gap (+6.0%) confirming catalyst demand"
@@ -3459,9 +3476,9 @@
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "A company director executed a substantial $3.51M open-market purchase per a Form 4 filing, providing high-materiality insider conviction that can drive a breakout from its existing uptrend.",
-        "main_risk": "A selective broader market regime coupled with recent below-average relative volume (0.74 RVOL) increases the risk of a gap-fade at key resistance.",
-        "open_confirmation": "Holding above the prior high ($5.54) or breaking the 15-minute Opening Range High with RVOL of at least 1.5x.",
+        "why_now": "A director executed a substantial $3,514,073 open-market purchase filed on Form 4, providing high-materiality insider conviction that can accelerate the stock's existing uptrend and relative strength.",
+        "main_risk": "Trading within a selective SPY regime poses the danger of a breakout failure if low prevailing volume (0.74 RVOL) fails to expand.",
+        "open_confirmation": "Holding above the prior high of $5.54 or breaking the 15-minute Opening Range High with RVOL of at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -3513,14 +3530,15 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $47.20 after the open. Use standard size, set a stop below $44.09, and aim for target $49.99."
+        "summary": "Qualifies as a buy setup if it holds near $47.20 after the open. Use standard size, set a stop below $45.43, and aim for target $51.33."
       },
       "why_now": [
         "High-materiality catalyst",
         "Tier-1 primary source (SEC EDGAR Form 4)",
         "Constructive uptrend (above 20 & 50 SMA)",
         "Outperforming SPY (+5.5% 5d RS)",
-        "Form 4 insider cluster buy: 2 insider(s) bought $5,197,000 on open market"
+        "Form 4 insider cluster buy: 2 insider(s) bought $5,197,000 on open market",
+        "Constructive live gap (+2.9%) confirming catalyst demand"
       ],
       "missing_confirmations": [],
       "risk_flags": [
@@ -3556,15 +3574,15 @@
       },
       "live_quote": {
         "ticker": "GLNG",
-        "live_price": 46.06,
+        "live_price": 47.4,
         "prev_close": 46.08,
-        "gap_pct": -0.0004,
+        "gap_pct": 0.0286,
         "session_state": "premarket",
         "intraday_volume": 984505.0,
-        "as_of_epoch": 1798546126,
+        "as_of_epoch": 1798551910,
         "market_cap_usd": null,
-        "gap_guard": "normal",
-        "gap_note": null
+        "gap_guard": "breakaway_gap",
+        "gap_note": "Constructive live gap (+2.9%) confirming catalyst demand"
       },
       "insider_cluster": {
         "ticker": "GLNG",
@@ -3588,19 +3606,19 @@
       "trade_plan": {
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
-        "entry_trigger": "Enter on hold above prior high ($47.31) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 44.09,
-        "stop_pct": 0.0427,
-        "stop_label": "Below $44.09 (-4.3%, ~1.5x ATR)",
-        "target_level": 49.99,
-        "target_pct": 0.0853,
-        "target_label": "$49.99 (+8.5%, 2:1 R:R)",
+        "entry_trigger": "Enter on hold above prior high ($47.40) or 15m Opening Range High with RVOL >= 1.5x.",
+        "stop_level": 45.43,
+        "stop_pct": 0.0415,
+        "stop_label": "Below $45.43 (-4.2%, ~1.5x ATR)",
+        "target_level": 51.33,
+        "target_pct": 0.0829,
+        "target_label": "$51.33 (+8.3%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "Two key insiders, the CEO and a Director, executed a substantial $5,197,000 open-market cluster purchase, providing strong direct-conviction backing to an existing uptrend that is outperforming SPY.",
-        "main_risk": "Recent trading volume has been light at 0.68x RVOL with an elevated RSI of 74.2 and premarket trading indicated lower at $46.06.",
-        "open_confirmation": "Price holding above the prior high of $47.31 or breaking the 15-minute Opening Range High with RVOL reaching at least 1.5x.",
+        "why_now": "A high-materiality Form 4 cluster purchase of $5,197,000 on the open market by the CEO and a Director provides strong conviction to drive a continuation breakout in an existing uptrend.",
+        "main_risk": "Elevated RSI of 74.2 combined with light recent volume (0.68x RVOL) leaves the gap vulnerable to an immediate fade in a selective market regime.",
+        "open_confirmation": "Sustained hold above $47.40 or a clean break of the 15-minute Opening Range High with RVOL reaching at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -3611,6 +3629,143 @@
           "summary": "2 insider(s) (Director, Chief Executive Officer) purchased $5,197,000 on the open market (Form 4).",
           "publisher": "SEC EDGAR Form 4",
           "url": "https://www.sec.gov/Archives/edgar/data/1207179/000170963026000007/wk-form4_1798060273.xml",
+          "direction": "positive",
+          "event_type": "insider_cluster",
+          "confidence": 0.95,
+          "source_weight": 0.95,
+          "is_recap": false
+        }
+      ]
+    },
+    {
+      "ticker": "MDXG",
+      "company": "Mimedx Group, Inc.",
+      "bucket": "actionable_long",
+      "conviction": 100,
+      "net_direction": "positive",
+      "event_type": "insider_cluster",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "materiality": "high",
+      "lead_summary": "1 insider(s) (Chief Executive Officer) purchased $958,371 on the open market (Form 4).",
+      "lead_headline": "SEC Form 4 cluster purchase: $958,371",
+      "lead_publisher": "SEC EDGAR Form 4",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633926000101/wk-form4_1798553397.xml",
+      "latest_published_at": "2026-12-29",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.95,
+      "best_source_weight": 0.95,
+      "priority_score": 0.66,
+      "has_sec_filing": false,
+      "has_insider_cluster": true,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "buy_candidate",
+        "label": "SETUP PASSES FILTERS · Standard Size",
+        "summary": "Qualifies as a buy setup if it holds near $3.34 after the open. Use standard size, set a stop below $3.32, and aim for target $4.19."
+      },
+      "why_now": [
+        "High-materiality catalyst",
+        "Tier-1 primary source (SEC EDGAR Form 4)",
+        "Constructive uptrend (above 20 & 50 SMA)",
+        "Outperforming SPY (+12.8% 5d RS)",
+        "Form 4 insider cluster buy: 1 insider(s) bought $958,371 on open market",
+        "Constructive live gap (+7.1%) confirming catalyst demand"
+      ],
+      "missing_confirmations": [],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "MDXG",
+        "as_of_date": "2026-12-28",
+        "last_close": 3.34,
+        "prev_close": 3.37,
+        "last_open": 3.36,
+        "last_high": 3.4,
+        "last_low": 3.21,
+        "ret_1d": -0.0089,
+        "ret_5d": 0.1438,
+        "gap_pct": -0.003,
+        "sma_20": 3.02,
+        "sma_50": 3.31,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 0.23,
+        "atr_pct": 0.0678,
+        "rvol": 0.8,
+        "rsi_14": 62.8,
+        "dist_52w_high_pct": -0.3307,
+        "rs_5d_vs_spy": 0.1284,
+        "avg_dollar_vol_20d": 5820437.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "MDXG",
+        "live_price": 3.61,
+        "prev_close": 3.37,
+        "gap_pct": 0.0712,
+        "session_state": "premarket",
+        "intraday_volume": 1482289.0,
+        "as_of_epoch": 1798553969,
+        "market_cap_usd": null,
+        "gap_guard": "breakaway_gap",
+        "gap_note": "Constructive live gap (+7.1%) confirming catalyst demand"
+      },
+      "insider_cluster": {
+        "ticker": "MDXG",
+        "distinct_insiders": 1,
+        "trade_count": 1,
+        "total_shares": 286500.0,
+        "total_value_usd": 958371.15,
+        "has_c_suite": true,
+        "is_cluster": true,
+        "latest_date": "2026-12-29",
+        "insiders": [
+          "Capper Joseph H"
+        ],
+        "titles": [
+          "Chief Executive Officer"
+        ],
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633926000101/wk-form4_1798553397.xml"
+      },
+      "trade_plan": {
+        "setup_type": "Form 4 Insider Cluster Buy",
+        "horizon": "5–15 trading days",
+        "entry_trigger": "Enter on hold above prior high ($3.61) or 15m Opening Range High with RVOL >= 1.5x.",
+        "stop_level": 3.32,
+        "stop_pct": 0.08,
+        "stop_label": "Below $3.32 (-8.0%, ~1.5x ATR)",
+        "target_level": 4.19,
+        "target_pct": 0.16,
+        "target_label": "$4.19 (+16.0%, 2:1 R:R)",
+        "rr_ratio": "2.0:1"
+      },
+      "deep_brief": {
+        "why_now": "The Chief Executive Officer executed a substantial open-market purchase of $958,371 reported via Form 4, providing a high-materiality Tier-1 signal. This insider buying supports further re-rating as the stock trades in an uptrend with +12.8% 5-day relative strength versus SPY.",
+        "main_risk": "A selective broader SPY regime could trigger an early gap fade if buying interest stalls below the opening highs.",
+        "open_confirmation": "Price holding above $3.61 or clearing the 15-minute Opening Range High with RVOL at or above 1.5x.",
+        "catalyst_quality": "A",
+        "model": "gemini-3.8-flash"
+      },
+      "supporting": [
+        {
+          "published_at": "2026-12-29",
+          "headline": "SEC Form 4 cluster purchase: $958,371",
+          "summary": "1 insider(s) (Chief Executive Officer) purchased $958,371 on the open market (Form 4).",
+          "publisher": "SEC EDGAR Form 4",
+          "url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633926000101/wk-form4_1798553397.xml",
           "direction": "positive",
           "event_type": "insider_cluster",
           "confidence": 0.95,
@@ -3652,7 +3807,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Half Size (0.5×)",
-        "summary": "Qualifies as a buy setup if it holds near $6.89 after the open. Use half size (0.5×), set a stop below $6.53, and aim for target $8.24."
+        "summary": "Qualifies as a buy setup if it holds near $6.89 after the open. Use half size (0.5×), set a stop below $6.54, and aim for target $8.25."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -3661,7 +3816,7 @@
         "Elevated volume participation (RVOL 4.3x)",
         "Outperforming SPY (+33.9% 5d RS)",
         "Form 4 insider cluster buy: 2 insider(s) bought $2,818,000 on open market",
-        "Constructive live gap (+16.5%) confirming catalyst demand"
+        "Constructive live gap (+16.7%) confirming catalyst demand"
       ],
       "missing_confirmations": [],
       "risk_flags": [
@@ -3697,15 +3852,15 @@
       },
       "live_quote": {
         "ticker": "USAR",
-        "live_price": 7.1,
+        "live_price": 7.11,
         "prev_close": 6.09,
-        "gap_pct": 0.1646,
+        "gap_pct": 0.1666,
         "session_state": "premarket",
         "intraday_volume": 143978862.0,
-        "as_of_epoch": 1798551579,
+        "as_of_epoch": 1798553970,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+16.5%) confirming catalyst demand"
+        "gap_note": "Constructive live gap (+16.7%) confirming catalyst demand"
       },
       "insider_cluster": {
         "ticker": "USAR",
@@ -3730,18 +3885,18 @@
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($7.15) / 20-SMA ($6.25) with RVOL >= 1.5x.",
-        "stop_level": 6.53,
+        "stop_level": 6.54,
         "stop_pct": 0.08,
-        "stop_label": "Below $6.53 (-8.0%, ~1.5x ATR)",
-        "target_level": 8.24,
+        "stop_label": "Below $6.54 (-8.0%, ~1.5x ATR)",
+        "target_level": 8.25,
         "target_pct": 0.16,
-        "target_label": "$8.24 (+16.0%, 2:1 R:R)",
+        "target_label": "$8.25 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "Two key insiders, including the CFO and a Director, executed a high-conviction $2,818,000 open-market cluster purchase per SEC Form 4 filings. This substantial insider commitment drives strong momentum, with the stock gapping up premarket and showing +33.9% 5-day relative strength against SPY.",
-        "main_risk": "Elevated intraday volatility (ATR of 11.0%) in a selective SPY regime presents a severe risk of a gap fade if market breadth weakens.",
-        "open_confirmation": "Confirmed reclaim above the prior high of $7.15 accompanied by relative volume (RVOL) of at least 1.5x.",
+        "why_now": "Two insiders, including the Director and CFO, executed a high-conviction $2,818,000 open-market cluster buy, sparking strong accumulation and a pre-market breakout attempt above the 20-SMA.",
+        "main_risk": "High baseline volatility with an 11.0% ATR in a selective SPY regime introduces substantial risk of a gap-and-crap failure.",
+        "open_confirmation": "A confirmed reclaim above the $7.15 prior high supported by RVOL >= 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -3837,10 +3992,10 @@
         "ticker": "BORR",
         "live_price": 4.87,
         "prev_close": 4.81,
-        "gap_pct": 0.0133,
+        "gap_pct": 0.0125,
         "session_state": "premarket",
         "intraday_volume": 3793001.0,
-        "as_of_epoch": 1798549407,
+        "as_of_epoch": 1798552757,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -3875,9 +4030,9 @@
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "A director executed a significant $2,499,250 open-market purchase filed via Form 4, signaling strong insider conviction that can trigger an immediate sentiment re-rating within its established uptrend.",
-        "main_risk": "Recent volume is critically light at 0.46x RVOL in a selective SPY regime, leaving the modest gap vulnerable to an immediate fade without broader market support.",
-        "open_confirmation": "A sustained hold above the prior high of $4.89 or the 15-minute Opening Range High accompanied by RVOL expanding to at least 1.5x.",
+        "why_now": "A director filed a high-materiality Form 4 disclosing a substantial $2,499,250 open-market purchase, providing a strong confidence catalyst to support BORR's existing technical uptrend.",
+        "main_risk": "Recent volume has been severely depressed with an RVOL of 0.46x, leaving the setup vulnerable to false breakouts in a selective market regime.",
+        "open_confirmation": "Sustained hold above the $4.89 prior high or the 15-minute Opening Range High backed by RVOL of at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -3929,7 +4084,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $4.58 after the open. Use standard size, set a stop below $4.20, and aim for target $5.30."
+        "summary": "Qualifies as a buy setup if it holds near $4.58 after the open. Use standard size, set a stop below $4.18, and aim for target $5.27."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -3971,12 +4126,12 @@
       },
       "live_quote": {
         "ticker": "JMIA",
-        "live_price": 4.57,
+        "live_price": 4.54,
         "prev_close": 4.65,
-        "gap_pct": -0.0172,
+        "gap_pct": -0.0237,
         "session_state": "premarket",
         "intraday_volume": 1521954.0,
-        "as_of_epoch": 1798548900,
+        "as_of_epoch": 1798552607,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -4002,18 +4157,18 @@
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
         "entry_trigger": "Enter on hold above prior high ($4.61) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 4.2,
+        "stop_level": 4.18,
         "stop_pct": 0.08,
-        "stop_label": "Below $4.20 (-8.0%, ~1.5x ATR)",
-        "target_level": 5.3,
+        "stop_label": "Below $4.18 (-8.0%, ~1.5x ATR)",
+        "target_level": 5.27,
         "target_pct": 0.16,
-        "target_label": "$5.30 (+16.0%, 2:1 R:R)",
+        "target_label": "$5.27 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "A Director and 10% Owner executed a major $1,312,110 open-market purchase, signaling strong high-conviction insider backing while the stock maintains an intact uptrend. This direct capital commitment provides a credible catalyst to drive re-rating momentum.",
-        "main_risk": "Very light recent volume (0.43x RVOL) combined with a selective SPY regime creates a trap risk for false breakouts or failure to overcome the premarket dip.",
-        "open_confirmation": "A sustained hold above the $4.61 prior high or 15-minute Opening Range High supported by RVOL reaching 1.5x or higher.",
+        "why_now": "A key insider (Director and 10% Owner) committed $1,312,110 in an open-market Form 4 purchase, signaling strong high-conviction alignment that can trigger a re-rating within its existing uptrend.",
+        "main_risk": "Trading volume has been exceptionally light at 0.43x RVOL, which poses a trap if the pre-market gap down (-2.4%) fails to attract institutional liquidity in a selective SPY regime.",
+        "open_confirmation": "A sustained hold above $4.61 or a breakout over the 15-minute Opening Range High accompanied by RVOL of at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -4146,9 +4301,9 @@
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "A high-conviction SEC Form 4 filing reveals LMND's President made an open-market purchase of over $1M, providing a strong internal vote of confidence to fuel continuation of its existing uptrend.",
-        "main_risk": "A selective SPY regime increases the failure rate of momentum continuation without broad market support.",
-        "open_confirmation": "Price holding above the prior high of $44.71 or the 15-minute Opening Range High accompanied by RVOL of at least 1.5x.",
+        "why_now": "A high-materiality SEC Form 4 filing shows the company's President purchased $1,010,240 worth of shares on the open market, injecting strong executive confidence into an established uptrend.",
+        "main_risk": "Trading within a selective SPY regime and an elevated RSI of 67.0 poses the risk of a false breakout or exhaustion trap without broad market support.",
+        "open_confirmation": "A sustained hold above the prior high of $44.71 or a break of the 15-minute Opening Range High accompanied by RVOL of at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -4285,9 +4440,9 @@
         "rr_ratio": "2.0:1"
       },
       "deep_brief": {
-        "why_now": "Two senior executives, including the SVP & CFO, executed an open-market cluster purchase of $174,369, providing strong insider validation as the stock rebounds and attempts to reclaim its 20-day moving average.",
-        "main_risk": "Trading volume has been critically light at 0.52x RVOL, creating high risk for a false breakout in a selective market regime.",
-        "open_confirmation": "A confirmed hold above the prior high of $45.03 supported by opening RVOL expanding to 1.5x or higher.",
+        "why_now": "Two key executives, including the SVP & CFO, executed an open-market cluster purchase totaling $174,369 as the stock rebounds above its 20-day SMA ($44.48). This high-materiality SEC Form 4 signal provides credible insider conviction that can accelerate a re-rating against a selective market backdrop.",
+        "main_risk": "Recent trading volume is notably weak at 0.52x RVOL, risking a false breakout if buying interest fails to materialize at the open.",
+        "open_confirmation": "Sustain a reclaim above the prior high of $45.03 and the 20-SMA ($44.48) supported by an RVOL of at least 1.5x.",
         "catalyst_quality": "A",
         "model": "gemini-3.8-flash"
       },
@@ -4305,11 +4460,13 @@
           "is_recap": false
         }
       ]
-    },
+    }
+  ],
+  "watchlist": [
     {
       "ticker": "GILD",
       "company": "Gilead Sciences",
-      "bucket": "actionable_long",
+      "bucket": "watchlist",
       "conviction": 90,
       "net_direction": "positive",
       "event_type": "activist_13d",
@@ -4348,7 +4505,9 @@
         "Outperforming SPY (+4.2% 5d RS)",
         "Recent Schedule 13D activist ownership filing"
       ],
-      "missing_confirmations": [],
+      "missing_confirmations": [
+        "Ranked outside top 8 actionable setups today"
+      ],
       "risk_flags": [
         "Light recent volume (RVOL 0.65x) — wait for open surge",
         "Selective SPY regime — favor confirmed breakouts only"
@@ -4405,13 +4564,7 @@
         "target_label": "$177.28 (+7.1%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
-      "deep_brief": {
-        "why_now": "A high-materiality Schedule 13D/A activist stake disclosure provides a Tier-1 catalyst as the stock rebounds to reclaim its 20-SMA ($165.55) with strong relative strength (+4.2% 5d RS vs SPY).",
-        "main_risk": "Recent volume has been light (0.65x RVOL), risking a false breakout in a selective market regime if opening participation fails to materialize.",
-        "open_confirmation": "A confirmed push and reclaim above the prior high ($166.06) and 20-SMA ($165.55) backed by RVOL of at least 1.5x.",
-        "catalyst_quality": "A",
-        "model": "gemini-3.8-flash"
-      },
+      "deep_brief": null,
       "supporting": [
         {
           "published_at": "2026-12-16",
@@ -4426,9 +4579,7 @@
           "is_recap": false
         }
       ]
-    }
-  ],
-  "watchlist": [
+    },
     {
       "ticker": "BRSL",
       "company": "Brightstar Lottery PLC",
@@ -4462,7 +4613,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $9.06 after the open. Use standard size, set a stop below $8.52, and aim for target $9.96."
+        "summary": "Qualifies as a buy setup if it holds near $9.06 after the open. Use standard size, set a stop below $8.62, and aim for target $10.06."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -4506,12 +4657,12 @@
       },
       "live_quote": {
         "ticker": "BRSL",
-        "live_price": 9.0,
+        "live_price": 9.1,
         "prev_close": 9.07,
-        "gap_pct": -0.0077,
+        "gap_pct": 0.0033,
         "session_state": "premarket",
         "intraday_volume": 1279888.0,
-        "as_of_epoch": 1798545610,
+        "as_of_epoch": 1798551600,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -4537,12 +4688,12 @@
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($9.10) / 20-SMA ($8.78) with RVOL >= 1.5x.",
-        "stop_level": 8.52,
-        "stop_pct": 0.0533,
-        "stop_label": "Below $8.52 (-5.3%, ~1.5x ATR)",
-        "target_level": 9.96,
-        "target_pct": 0.1067,
-        "target_label": "$9.96 (+10.7%, 2:1 R:R)",
+        "stop_level": 8.62,
+        "stop_pct": 0.0527,
+        "stop_label": "Below $8.62 (-5.3%, ~1.5x ATR)",
+        "target_level": 10.06,
+        "target_pct": 0.1055,
+        "target_label": "$10.06 (+10.5%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -4707,12 +4858,12 @@
       "lead_headline": "Weekly Recap: Starbucks North America sales beat estimates and stores set Saturday sales record",
       "lead_publisher": "TradingView",
       "lead_url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQV3c3c19BRmNaV080Y1JGTEFKd19IVU95d3Z5dXRtMnA5N19JWHktOEFjdFFzOUdGSzl1bzc2NnFBWWdwTzNBelVra3Q3VHd0cFJGWUMxSUkxdUN3YVFBRW5ZaVlzZHBWRHJNS21fTVFYZkljVTJFUXptVDFkQTZNQXlKbzY3N3g1dkVCVTRpaGp0eDRxVjFpUEZ3dHJkeWJfVjI4QmZ0VHc0a3Y2clEtV0VOelpPYW1zdS1zaWFqOVdRRWhsVWc3UjNCWUlheGZlWUNGdHNpMEFXb2llT1N1WjBDT0ZrUndLbVBvNg?oc=5",
-      "latest_published_at": "2026-12-28T17:26:28+00:00",
-      "story_count": 4,
-      "outlet_count": 4,
+      "latest_published_at": "2026-12-29T14:00:01+00:00",
+      "story_count": 6,
+      "outlet_count": 6,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": 3.38,
+      "priority_score": 4.09,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -4732,7 +4883,7 @@
       "why_now": [
         "High-materiality catalyst",
         "Major outlet (TradingView)",
-        "Confirmed across 4 outlets",
+        "Confirmed across 6 outlets",
         "Constructive uptrend (above 20 & 50 SMA)"
       ],
       "missing_confirmations": [
@@ -4776,7 +4927,7 @@
         "gap_pct": 0.0099,
         "session_state": "premarket",
         "intraday_volume": 3896621.0,
-        "as_of_epoch": 1798549900,
+        "as_of_epoch": 1798552500,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -4821,6 +4972,30 @@
           "is_recap": false
         },
         {
+          "published_at": "2026-12-29T14:00:01+00:00",
+          "headline": "Starbucks to test new food items in 2027 as turnaround gains steam",
+          "summary": "Starbucks plans to test new food items in 2027 amid its turnaround efforts.",
+          "publisher": "CNBC",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBDenFZTEg5VllacjJmdFJLTlV5NzhFaVo1V0N6VEp4NjdzdHZGZEFEZGM2TjdfTUxQRjU3ZnVfRzZfdU81TS1jYS04OVpIQVpXakZ6ODRUWkVnRlp1R0JKOV9DYUI5Y3FRazRDdHdFaEtZQTBRQUHSAXtBVV95cUxNMk5NT29nNDk4cmJLWkFuNFk5QkhFX05JTkh3UU9EUTNMNnpQSUVoVnRCT2QxemphUjNLYlo5MkFhaWlwakh0MzFGcWdYWW45SHFTdEdNTG0tMFVkTzBnSXhRNnYtYUx3Z3ZmR29DRk84VWk1U1RMYlpNbGM?oc=5",
+          "direction": "positive",
+          "event_type": "product",
+          "confidence": 0.8,
+          "source_weight": 0.7,
+          "is_recap": false
+        },
+        {
+          "published_at": "2026-12-29T14:00:00+00:00",
+          "headline": "Inside Starbucks food strategy: What’s coming to the menu in 2027",
+          "summary": "Starbucks outlines its long-term food strategy and menu plans through 2027.",
+          "publisher": "Starbucks",
+          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOV3l5S0ZOYmp0M1g3TXBQWmt2WWRkMkhpN2c0MHFJTGpsQjBQNWRjVFBQU29PZmw5SHJaZXA5bGVSV3IyU1ZTMTFNc2hOVFZrYUR6SWFHS3FGRTh2OWFLdVRHb2xuQzFYendNVEw3ZmUwN0RRTVJEVmU5d2RSemF1RGlfTFZ5azBrZ0FxRm50dkt2NFhsb055WU5ZeVZBYnJnYnJrSUFB?oc=5",
+          "direction": "neutral",
+          "event_type": "product",
+          "confidence": 0.75,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
+        {
           "published_at": "2026-12-28T09:00:06+00:00",
           "headline": "Starbucks opens more Xinjiang stores as China’s coffee competition heats up",
           "summary": "Starbucks is expanding its store footprint in Xinjiang amid intensifying coffee market competition in China.",
@@ -4831,18 +5006,6 @@
           "confidence": 0.75,
           "source_weight": 0.3,
           "is_recap": false
-        },
-        {
-          "published_at": "2026-12-28T17:26:28+00:00",
-          "headline": "Starbucks Dividend Took 76% of Free Cash; Buybacks Were $0",
-          "summary": "Starbucks allocated 76% of its free cash flow to dividends while suspending share repurchases.",
-          "publisher": "FourWeekMBA",
-          "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNN1Y4UVpjdHNYNjVGRVdiU2dHS1R3d1gtRGszX3ZoNFJ3b2dCUTdnc2VSSGVvRGJ1VzVZTHllb18yQUZyQnVTT25KblpMQVRuVllkWk1vTEp1MlZVS055VFJNWnhjcndtdUJnMVI0cDRySUQ1VjNoUnFOSk8xOXQ3ZzI0UDlBVHdiSVRmUUh0RDBMTi0tdUE?oc=5",
-          "direction": "unclear",
-          "event_type": "financing",
-          "confidence": 0.85,
-          "source_weight": 0.3,
-          "is_recap": true
         }
       ]
     },
@@ -4879,7 +5042,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $77.56 after the open. Use standard size, set a stop below $74.95, and aim for target $82.20."
+        "summary": "Qualifies as a buy setup if it holds near $77.56 after the open. Use standard size, set a stop below $74.86, and aim for target $82.11."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -4922,12 +5085,12 @@
       },
       "live_quote": {
         "ticker": "MO",
-        "live_price": 77.37,
+        "live_price": 77.28,
         "prev_close": 76.31,
-        "gap_pct": 0.0139,
+        "gap_pct": 0.0127,
         "session_state": "premarket",
         "intraday_volume": 6003982.0,
-        "as_of_epoch": 1798551504,
+        "as_of_epoch": 1798553792,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -4937,12 +5100,12 @@
         "setup_type": "M&A / Strategic Deal",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on hold above prior high ($78.02) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 74.95,
+        "stop_level": 74.86,
         "stop_pct": 0.0312,
-        "stop_label": "Below $74.95 (-3.1%, ~1.5x ATR)",
-        "target_level": 82.2,
-        "target_pct": 0.0624,
-        "target_label": "$82.20 (+6.2%, 2:1 R:R)",
+        "stop_label": "Below $74.86 (-3.1%, ~1.5x ATR)",
+        "target_level": 82.11,
+        "target_pct": 0.0625,
+        "target_label": "$82.11 (+6.2%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -4986,122 +5149,6 @@
       ]
     },
     {
-      "ticker": "DG",
-      "company": "Dollar General",
-      "bucket": "watchlist",
-      "conviction": 86,
-      "net_direction": "positive",
-      "event_type": "earnings",
-      "archetype": "Earnings / Guidance Catalyst",
-      "materiality": "high",
-      "lead_summary": "Dollar General reported an increase in sales and earnings while announcing Fleeman will succeed Vasos as CEO.",
-      "lead_headline": "Weekly Recap: Dollar General sales and earnings rise and Fleeman set to succeed Vasos as CEO",
-      "lead_publisher": "TradingView",
-      "lead_url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNTmx0T3p2UlBweWU4SlJPTllPWVlnQUlMdVZuMC1JZ05TOTFoUHRUTkk4TDBUd1hFVE5EcTdfeVpIZDVQSHJwTDFCQl9uWXM4aDFVNFBGZXJESWJCRENtVnNoQXV6dkxBUTEwTTlTeDJlSzJJWjZnOEtnU2VLUGNHdGdTb2I0Rk1PY295VzdwaVhXaXM1cEEyVzRlMWgyZm9LOUZ6Nk9iSjBadXRqS0wxM2dUaHVjSjVGdVAxN2RMWkFZanRYblk2clVfNS1LaEdYZk80YnpaTGdHS1Z6R2FJZ2JDRmlReEUw?oc=5",
-      "latest_published_at": "2026-12-28T11:00:00+00:00",
-      "story_count": 1,
-      "outlet_count": 1,
-      "max_confidence": 0.95,
-      "best_source_weight": 0.7,
-      "priority_score": 1.46,
-      "has_sec_filing": false,
-      "has_insider_cluster": false,
-      "has_activist_13d": false,
-      "has_dilution_risk": false,
-      "is_recap_only": false,
-      "is_distant_rumor": false,
-      "cap_tier": "large",
-      "sector": "Other",
-      "signal_source": "news",
-      "in_my_watchlist": false,
-      "size_multiplier": 1.0,
-      "action_verdict": {
-        "code": "buy_candidate",
-        "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $144.42 after the open. Use standard size, set a stop below $138.44, and aim for target $155.99."
-      },
-      "why_now": [
-        "High-materiality catalyst",
-        "Major outlet (TradingView)",
-        "Constructive uptrend (above 20 & 50 SMA)",
-        "Near 52-week high (minimal overhead supply)",
-        "Constructive live gap (+3.4%) confirming catalyst demand"
-      ],
-      "missing_confirmations": [
-        "Ranked outside top 8 actionable setups today"
-      ],
-      "risk_flags": [
-        "Selective SPY regime — favor confirmed breakouts only"
-      ],
-      "market": {
-        "ticker": "DG",
-        "as_of_date": "2026-12-28",
-        "last_close": 144.42,
-        "prev_close": 139.51,
-        "last_open": 141.83,
-        "last_high": 145.08,
-        "last_low": 140.0,
-        "ret_1d": 0.0352,
-        "ret_5d": 0.0227,
-        "gap_pct": 0.0166,
-        "sma_20": 138.06,
-        "sma_50": 135.79,
-        "sma_200": null,
-        "above_sma20": true,
-        "above_sma50": true,
-        "atr_14": 3.9,
-        "atr_pct": 0.027,
-        "rvol": 0.81,
-        "rsi_14": 59.6,
-        "dist_52w_high_pct": -0.0045,
-        "rs_5d_vs_spy": 0.0073,
-        "avg_dollar_vol_20d": 400877602.0,
-        "high_volatility": false,
-        "trend_state": "uptrend",
-        "extension_state": "normal"
-      },
-      "live_quote": {
-        "ticker": "DG",
-        "live_price": 144.29,
-        "prev_close": 139.51,
-        "gap_pct": 0.0343,
-        "session_state": "premarket",
-        "intraday_volume": 2193755.0,
-        "as_of_epoch": 1798550100,
-        "market_cap_usd": null,
-        "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+3.4%) confirming catalyst demand"
-      },
-      "insider_cluster": null,
-      "trade_plan": {
-        "setup_type": "Earnings / Guidance Catalyst",
-        "horizon": "3–5 trading days",
-        "entry_trigger": "Enter on hold above prior high ($145.08) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 138.44,
-        "stop_pct": 0.0405,
-        "stop_label": "Below $138.44 (-4.0%, ~1.5x ATR)",
-        "target_level": 155.99,
-        "target_pct": 0.0811,
-        "target_label": "$155.99 (+8.1%, 2:1 R:R)",
-        "rr_ratio": "2.0:1"
-      },
-      "deep_brief": null,
-      "supporting": [
-        {
-          "published_at": "2026-12-28T11:00:00+00:00",
-          "headline": "Weekly Recap: Dollar General sales and earnings rise and Fleeman set to succeed Vasos as CEO",
-          "summary": "Dollar General reported an increase in sales and earnings while announcing Fleeman will succeed Vasos as CEO.",
-          "publisher": "TradingView",
-          "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNTmx0T3p2UlBweWU4SlJPTllPWVlnQUlMdVZuMC1JZ05TOTFoUHRUTkk4TDBUd1hFVE5EcTdfeVpIZDVQSHJwTDFCQl9uWXM4aDFVNFBGZXJESWJCRENtVnNoQXV6dkxBUTEwTTlTeDJlSzJJWjZnOEtnU2VLUGNHdGdTb2I0Rk1PY295VzdwaVhXaXM1cEEyVzRlMWgyZm9LOUZ6Nk9iSjBadXRqS0wxM2dUaHVjSjVGdVAxN2RMWkFZanRYblk2clVfNS1LaEdYZk80YnpaTGdHS1Z6R2FJZ2JDRmlReEUw?oc=5",
-          "direction": "positive",
-          "event_type": "earnings",
-          "confidence": 0.95,
-          "source_weight": 0.7,
-          "is_recap": false
-        }
-      ]
-    },
-    {
       "ticker": "AMZN",
       "company": "Amazon",
       "bucket": "watchlist",
@@ -5115,7 +5162,7 @@
       "lead_publisher": "Investing.com",
       "lead_url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOaWtOaEtUdWRDaTRfNk1tNk4tcG9nM2xqZUtMcmJJdThmMldGeW95X1hsRzhydmFRcGJTdXl2Wm5ZSG1kbkZXa2Fpb1Fxc0dEcFhyNmtveVdWWk9jNUJ3VUZVLTMwRU9EZTFGcW8zUU9qXzliMWN4NWU0OWh3Zl9uQTFLaE9PQWJ6VURkUWVrNWk4YkphX3BoNllvbFhFWDUzSmdfSWZSU3dTRjR0YmFMaUJsVldNVjdEbV8xR2pLTGw2RTNCWDNVVTFvMFE?oc=5",
       "latest_published_at": "2026-12-29T13:22:29+00:00",
-      "story_count": 36,
+      "story_count": 37,
       "outlet_count": 27,
       "max_confidence": 0.9,
       "best_source_weight": 0.9,
@@ -5179,12 +5226,12 @@
       },
       "live_quote": {
         "ticker": "AMZN",
-        "live_price": 273.17,
+        "live_price": 273.2,
         "prev_close": 274.21,
-        "gap_pct": -0.0038,
+        "gap_pct": -0.0037,
         "session_state": "premarket",
         "intraday_volume": 20812721.0,
-        "as_of_epoch": 1798551567,
+        "as_of_epoch": 1798553905,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -5194,12 +5241,12 @@
         "setup_type": "Capital / Financing Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($274.95) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 264.05,
+        "stop_level": 264.08,
         "stop_pct": 0.0334,
-        "stop_label": "Below $264.05 (-3.3%, ~1.5x ATR)",
-        "target_level": 291.41,
+        "stop_label": "Below $264.08 (-3.3%, ~1.5x ATR)",
+        "target_level": 291.44,
         "target_pct": 0.0668,
-        "target_label": "$291.41 (+6.7%, 2:1 R:R)",
+        "target_label": "$291.44 (+6.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -5279,12 +5326,12 @@
       "lead_headline": "Weekly Recap: Mattel reports 4% sales growth and sets earnings guidance",
       "lead_publisher": "TradingView",
       "lead_url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQR01mSk1iQ0tTUHE0S1NnaW9TOG1FUnZTa2RlZXdHQUVHV1JXYkItamlyT3NZWnNPMVZkeC1QTl82ZzdwMjNVakxMYloyal9Lc0RpeTJ5ODlvYk40TktCeFE3dmlsTkJ5N254NnZFYzJuX2c2YmN1VzhEVE9sZWw1dmZMT2MyQ0V1UTNCT293WTZxOEM4YU5rSV9yLUg1bTNkaEhrUUxFb2VtTFNjeVIwaEtCWWJoM1V6d3JnZXVWS0REMVpQeDA5WHU1SQ?oc=5",
-      "latest_published_at": "2026-12-28T21:02:32+00:00",
-      "story_count": 2,
-      "outlet_count": 2,
+      "latest_published_at": "2026-12-29T12:55:00+00:00",
+      "story_count": 3,
+      "outlet_count": 3,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": 2.31,
+      "priority_score": 2.91,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -5304,7 +5351,7 @@
       "why_now": [
         "High-materiality catalyst",
         "Major outlet (TradingView)",
-        "Confirmed across 2 outlets",
+        "Confirmed across 3 outlets",
         "Reclaiming 20 SMA",
         "Constructive live gap (+2.3%) confirming catalyst demand"
       ],
@@ -5381,6 +5428,18 @@
           "is_recap": false
         },
         {
+          "published_at": "2026-12-29T12:55:00+00:00",
+          "headline": "Mattel selects Orlando for new Barbie and Hot Wheels indoor waterpark - Orlando-News.com",
+          "summary": "Mattel has chosen Orlando as the location for a new indoor waterpark featuring its Barbie and Hot Wheels brands.",
+          "publisher": "Orlando-News.com",
+          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOUHpUaWN0em5CNFF5dFo1d2JzM29FQWpsd2MwUVBkWDY0enl0VFNONE5QVlN1bWlrc1pPZ1VjYkhuQWNldXNZSjQ2d0NfcDZ4RU1yamdiSzlVT3VCTU56d01WV0ZrbktpNjlYeEVxNDlvMW8zUzl2SGt0TUc2UlR3VmpIX1B6eW1iaGkzLXpvVGRmX29CQTdOb0lHX1JjNHJVX3lKRFVJbHhKM2NpVlFr?oc=5",
+          "direction": "positive",
+          "event_type": "product",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
+        {
           "published_at": "2026-12-28T21:02:32+00:00",
           "headline": "Mattel tipped to launch ‘Barbie Bank’",
           "summary": "Mattel is reportedly expected to launch a branded banking or financial product under the Barbie name.",
@@ -5427,7 +5486,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $130.62 after the open. Use standard size, set a stop below $119.75, and aim for target $150.99."
+        "summary": "Qualifies as a buy setup if it holds near $130.62 after the open. Use standard size, set a stop below $119.31, and aim for target $150.44."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -5470,12 +5529,12 @@
       },
       "live_quote": {
         "ticker": "AVAV",
-        "live_price": 130.16,
+        "live_price": 129.69,
         "prev_close": 135.39,
-        "gap_pct": -0.0386,
+        "gap_pct": -0.0421,
         "session_state": "premarket",
         "intraday_volume": 911130.0,
-        "as_of_epoch": 1798551188,
+        "as_of_epoch": 1798552905,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -5485,12 +5544,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on hold above prior high ($139.50) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 119.75,
+        "stop_level": 119.31,
         "stop_pct": 0.08,
-        "stop_label": "Below $119.75 (-8.0%, ~1.5x ATR)",
-        "target_level": 150.99,
+        "stop_label": "Below $119.31 (-8.0%, ~1.5x ATR)",
+        "target_level": 150.44,
         "target_pct": 0.16,
-        "target_label": "$150.99 (+16.0%, 2:1 R:R)",
+        "target_label": "$150.44 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -5501,6 +5560,121 @@
           "summary": "AeroVironment reported record revenue for the second quarter and secured a $465 million contract with the U.S. Army.",
           "publisher": "TradingView",
           "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPSlVqejQ0dW5tNzNyQUhMM09jTExUQklEa3RMWTdtNTFnR1BYSkRwVENObHRvTmJuV2FzV2dxa2N2WWNnclU5M3hSXy1jcEVTMi10bjRJRDhOOUt3TkVqQV9wWWk3NVozQzBmcXpMR29ZUHpNNEpXcWhNQURsaHNmZ1N2QnhDdWxRR0lMSjFtakFwNDVlVW1rNlZxLUZFVE9oSlQtdEJQc0pyRXZVSXc1TXNRVVdzRzlhQVA0RWVfZmtmWW9mWmxFdTIwNEVNMS1YMDQtdkRETmxxLWhXczBKTA?oc=5",
+          "direction": "positive",
+          "event_type": "earnings",
+          "confidence": 0.95,
+          "source_weight": 0.7,
+          "is_recap": false
+        }
+      ]
+    },
+    {
+      "ticker": "DG",
+      "company": "Dollar General",
+      "bucket": "watchlist",
+      "conviction": 81,
+      "net_direction": "positive",
+      "event_type": "earnings",
+      "archetype": "Earnings / Guidance Catalyst",
+      "materiality": "high",
+      "lead_summary": "Dollar General reported an increase in sales and earnings while announcing Fleeman will succeed Vasos as CEO.",
+      "lead_headline": "Weekly Recap: Dollar General sales and earnings rise and Fleeman set to succeed Vasos as CEO",
+      "lead_publisher": "TradingView",
+      "lead_url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNTmx0T3p2UlBweWU4SlJPTllPWVlnQUlMdVZuMC1JZ05TOTFoUHRUTkk4TDBUd1hFVE5EcTdfeVpIZDVQSHJwTDFCQl9uWXM4aDFVNFBGZXJESWJCRENtVnNoQXV6dkxBUTEwTTlTeDJlSzJJWjZnOEtnU2VLUGNHdGdTb2I0Rk1PY295VzdwaVhXaXM1cEEyVzRlMWgyZm9LOUZ6Nk9iSjBadXRqS0wxM2dUaHVjSjVGdVAxN2RMWkFZanRYblk2clVfNS1LaEdYZk80YnpaTGdHS1Z6R2FJZ2JDRmlReEUw?oc=5",
+      "latest_published_at": "2026-12-28T11:00:00+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.95,
+      "best_source_weight": 0.7,
+      "priority_score": 1.46,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "large",
+      "sector": "Other",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "buy_candidate",
+        "label": "SETUP PASSES FILTERS · Standard Size",
+        "summary": "Qualifies as a buy setup if it holds near $144.42 after the open. Use standard size, set a stop below $135.27, and aim for target $152.82."
+      },
+      "why_now": [
+        "High-materiality catalyst",
+        "Major outlet (TradingView)",
+        "Constructive uptrend (above 20 & 50 SMA)",
+        "Near 52-week high (minimal overhead supply)"
+      ],
+      "missing_confirmations": [
+        "Ranked outside top 8 actionable setups today"
+      ],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "DG",
+        "as_of_date": "2026-12-28",
+        "last_close": 144.42,
+        "prev_close": 139.51,
+        "last_open": 141.83,
+        "last_high": 145.08,
+        "last_low": 140.0,
+        "ret_1d": 0.0352,
+        "ret_5d": 0.0227,
+        "gap_pct": 0.0166,
+        "sma_20": 138.06,
+        "sma_50": 135.79,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 3.9,
+        "atr_pct": 0.027,
+        "rvol": 0.81,
+        "rsi_14": 59.6,
+        "dist_52w_high_pct": -0.0045,
+        "rs_5d_vs_spy": 0.0073,
+        "avg_dollar_vol_20d": 400877602.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "DG",
+        "live_price": 141.12,
+        "prev_close": 139.51,
+        "gap_pct": 0.0115,
+        "session_state": "premarket",
+        "intraday_volume": 2193755.0,
+        "as_of_epoch": 1798551300,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": {
+        "setup_type": "Earnings / Guidance Catalyst",
+        "horizon": "3–5 trading days",
+        "entry_trigger": "Enter on hold above prior high ($145.08) or 15m Opening Range High with RVOL >= 1.5x.",
+        "stop_level": 135.27,
+        "stop_pct": 0.0415,
+        "stop_label": "Below $135.27 (-4.2%, ~1.5x ATR)",
+        "target_level": 152.82,
+        "target_pct": 0.0829,
+        "target_label": "$152.82 (+8.3%, 2:1 R:R)",
+        "rr_ratio": "2.0:1"
+      },
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T11:00:00+00:00",
+          "headline": "Weekly Recap: Dollar General sales and earnings rise and Fleeman set to succeed Vasos as CEO",
+          "summary": "Dollar General reported an increase in sales and earnings while announcing Fleeman will succeed Vasos as CEO.",
+          "publisher": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNTmx0T3p2UlBweWU4SlJPTllPWVlnQUlMdVZuMC1JZ05TOTFoUHRUTkk4TDBUd1hFVE5EcTdfeVpIZDVQSHJwTDFCQl9uWXM4aDFVNFBGZXJESWJCRENtVnNoQXV6dkxBUTEwTTlTeDJlSzJJWjZnOEtnU2VLUGNHdGdTb2I0Rk1PY295VzdwaVhXaXM1cEEyVzRlMWgyZm9LOUZ6Nk9iSjBadXRqS0wxM2dUaHVjSjVGdVAxN2RMWkFZanRYblk2clVfNS1LaEdYZk80YnpaTGdHS1Z6R2FJZ2JDRmlReEUw?oc=5",
           "direction": "positive",
           "event_type": "earnings",
           "confidence": 0.95,
@@ -5542,7 +5716,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $623.61 after the open. Use standard size, set a stop below $604.85, and aim for target $661.14."
+        "summary": "Qualifies as a buy setup if it holds near $623.61 after the open. Use standard size, set a stop below $605.44, and aim for target $661.73."
       },
       "why_now": [
         "Major outlet (Seeking Alpha)",
@@ -5586,12 +5760,12 @@
       },
       "live_quote": {
         "ticker": "LMT",
-        "live_price": 623.61,
+        "live_price": 624.2,
         "prev_close": 624.79,
-        "gap_pct": -0.0019,
+        "gap_pct": -0.0009,
         "session_state": "premarket",
         "intraday_volume": 576526.0,
-        "as_of_epoch": 1798491602,
+        "as_of_epoch": 1798552717,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -5601,12 +5775,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($634.54) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 604.85,
+        "stop_level": 605.44,
         "stop_pct": 0.0301,
-        "stop_label": "Below $604.85 (-3.0%, ~1.5x ATR)",
-        "target_level": 661.14,
-        "target_pct": 0.0602,
-        "target_label": "$661.14 (+6.0%, 2:1 R:R)",
+        "stop_label": "Below $605.44 (-3.0%, ~1.5x ATR)",
+        "target_level": 661.73,
+        "target_pct": 0.0601,
+        "target_label": "$661.73 (+6.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -5754,7 +5928,7 @@
         "gap_pct": 0.0037,
         "session_state": "premarket",
         "intraday_volume": 15537662.0,
-        "as_of_epoch": 1798551517,
+        "as_of_epoch": 1798553604,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -5960,7 +6134,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $135.30 after the open. Use standard size, set a stop below $131.20, and aim for target $142.76."
+        "summary": "Qualifies as a buy setup if it holds near $135.30 after the open. Use standard size, set a stop below $131.28, and aim for target $142.84."
       },
       "why_now": [
         "Tier-1 primary source (The Walt Disney Company)",
@@ -6004,12 +6178,12 @@
       },
       "live_quote": {
         "ticker": "DIS",
-        "live_price": 135.05,
+        "live_price": 135.13,
         "prev_close": 136.27,
-        "gap_pct": -0.009,
+        "gap_pct": -0.0084,
         "session_state": "premarket",
         "intraday_volume": 7581217.0,
-        "as_of_epoch": 1798551477,
+        "as_of_epoch": 1798553408,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -6019,12 +6193,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($136.02) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 131.2,
+        "stop_level": 131.28,
         "stop_pct": 0.0285,
-        "stop_label": "Below $131.20 (-2.9%, ~1.5x ATR)",
-        "target_level": 142.76,
+        "stop_label": "Below $131.28 (-2.9%, ~1.5x ATR)",
+        "target_level": 142.84,
         "target_pct": 0.0571,
-        "target_label": "$142.76 (+5.7%, 2:1 R:R)",
+        "target_label": "$142.84 (+5.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -6076,7 +6250,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $404.12 after the open. Use standard size, set a stop below $375.55, and aim for target $451.87."
+        "summary": "Qualifies as a buy setup if it holds near $404.12 after the open. Use standard size, set a stop below $376.60, and aim for target $452.92."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -6121,12 +6295,12 @@
       },
       "live_quote": {
         "ticker": "AVGO",
-        "live_price": 400.99,
+        "live_price": 402.04,
         "prev_close": 398.38,
-        "gap_pct": 0.0066,
+        "gap_pct": 0.0092,
         "session_state": "premarket",
         "intraday_volume": 15261755.0,
-        "as_of_epoch": 1798551563,
+        "as_of_epoch": 1798553931,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -6136,12 +6310,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Do not chase open; wait for pullback/hold near VWAP or prior close ($404.12).",
-        "stop_level": 375.55,
-        "stop_pct": 0.0634,
-        "stop_label": "Below $375.55 (-6.3%, ~1.5x ATR)",
-        "target_level": 451.87,
-        "target_pct": 0.1269,
-        "target_label": "$451.87 (+12.7%, 2:1 R:R)",
+        "stop_level": 376.6,
+        "stop_pct": 0.0633,
+        "stop_label": "Below $376.60 (-6.3%, ~1.5x ATR)",
+        "target_level": 452.92,
+        "target_pct": 0.1266,
+        "target_label": "$452.92 (+12.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -7075,7 +7249,7 @@
         "gap_pct": -0.0098,
         "session_state": "premarket",
         "intraday_volume": 2415430.0,
-        "as_of_epoch": 1798491601,
+        "as_of_epoch": 1798553164,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -7423,7 +7597,7 @@
       "action_verdict": {
         "code": "buy_candidate",
         "label": "SETUP PASSES FILTERS · Standard Size",
-        "summary": "Qualifies as a buy setup if it holds near $348.03 after the open. Use standard size, set a stop below $328.31, and aim for target $383.84."
+        "summary": "Qualifies as a buy setup if it holds near $348.03 after the open. Use standard size, set a stop below $328.64, and aim for target $384.17."
       },
       "why_now": [
         "High-materiality catalyst",
@@ -7467,12 +7641,12 @@
       },
       "live_quote": {
         "ticker": "TSM",
-        "live_price": 346.82,
+        "live_price": 347.15,
         "prev_close": 348.11,
-        "gap_pct": -0.0037,
+        "gap_pct": -0.0028,
         "session_state": "premarket",
         "intraday_volume": 8273226.0,
-        "as_of_epoch": 1798551556,
+        "as_of_epoch": 1798553878,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -7499,12 +7673,12 @@
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($349.21) / 20-SMA ($348.06) with RVOL >= 1.5x.",
-        "stop_level": 328.31,
-        "stop_pct": 0.0534,
-        "stop_label": "Below $328.31 (-5.3%, ~1.5x ATR)",
-        "target_level": 383.84,
-        "target_pct": 0.1067,
-        "target_label": "$383.84 (+10.7%, 2:1 R:R)",
+        "stop_level": 328.64,
+        "stop_pct": 0.0533,
+        "stop_label": "Below $328.64 (-5.3%, ~1.5x ATR)",
+        "target_level": 384.17,
+        "target_pct": 0.1066,
+        "target_label": "$384.17 (+10.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -7893,9 +8067,9 @@
       "lead_headline": "Key facts: Intel revenue rose 21%; sees Q4 sales $15-$16B, adjusted EPS $0.25, 38% gross margin",
       "lead_publisher": "TradingView",
       "lead_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNYkxDOFotUXhkRVBGNERRYVFIN0IwaXZPRm51S1ZNOTNhV3JkRGJaRHEzUXN5VnBJUlBuMmZBalNRYmU5ZWp6bllhMklWRTdGQllQZXBXMllHeEZwcVFaMWp4WE1Ha0dvRDBSQk5BNTFvWGVMMWpqaEJUMk9xdVc4d3BhUzRlME9xV3NjZmNEYzlzb2NSOWwwQXZ5NWtzMGdXZndyVnpJUmxPRlpmc3daV0FaX0l1MzhKV3VIUlJGYmFhLTlUZEZFb0YwVlNjMXJ6R19NQS1UR2NzaU13WERkdGJB?oc=5",
-      "latest_published_at": "2026-12-29T10:27:29+00:00",
-      "story_count": 20,
-      "outlet_count": 12,
+      "latest_published_at": "2026-12-29T13:54:47+00:00",
+      "story_count": 22,
+      "outlet_count": 14,
       "max_confidence": 0.95,
       "best_source_weight": 0.7,
       "priority_score": 0.0,
@@ -7918,7 +8092,7 @@
       "why_now": [
         "High-materiality catalyst",
         "Major outlet (TradingView)",
-        "Confirmed across 12 outlets",
+        "Confirmed across 14 outlets",
         "Reclaiming 20 SMA"
       ],
       "missing_confirmations": [
@@ -7956,12 +8130,12 @@
       },
       "live_quote": {
         "ticker": "INTC",
-        "live_price": 57.4,
+        "live_price": 57.54,
         "prev_close": 57.07,
-        "gap_pct": 0.0058,
+        "gap_pct": 0.0082,
         "session_state": "premarket",
         "intraday_volume": 70384115.0,
-        "as_of_epoch": 1798551565,
+        "as_of_epoch": 1798553957,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -7971,12 +8145,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($58.74) / 20-SMA ($57.20) with RVOL >= 1.5x.",
-        "stop_level": 52.81,
+        "stop_level": 52.94,
         "stop_pct": 0.08,
-        "stop_label": "Below $52.81 (-8.0%, ~1.5x ATR)",
-        "target_level": 66.58,
+        "stop_label": "Below $52.94 (-8.0%, ~1.5x ATR)",
+        "target_level": 66.75,
         "target_pct": 0.16,
-        "target_label": "$66.58 (+16.0%, 2:1 R:R)",
+        "target_label": "$66.75 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -8119,12 +8293,12 @@
       },
       "live_quote": {
         "ticker": "MU",
-        "live_price": 742.26,
+        "live_price": 739.61,
         "prev_close": 760.04,
-        "gap_pct": -0.0234,
+        "gap_pct": -0.0269,
         "session_state": "premarket",
         "intraday_volume": 24045217.0,
-        "as_of_epoch": 1798551575,
+        "as_of_epoch": 1798553971,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -8134,12 +8308,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($752.88) / 20-SMA ($749.04) with RVOL >= 1.5x.",
-        "stop_level": 682.88,
+        "stop_level": 680.44,
         "stop_pct": 0.08,
-        "stop_label": "Below $682.88 (-8.0%, ~1.5x ATR)",
-        "target_level": 861.02,
+        "stop_label": "Below $680.44 (-8.0%, ~1.5x ATR)",
+        "target_level": 857.95,
         "target_pct": 0.16,
-        "target_label": "$861.02 (+16.0%, 2:1 R:R)",
+        "target_label": "$857.95 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -8258,12 +8432,12 @@
       },
       "live_quote": {
         "ticker": "SNDK",
-        "live_price": 86.39,
+        "live_price": 86.42,
         "prev_close": 87.46,
-        "gap_pct": -0.0122,
+        "gap_pct": -0.0119,
         "session_state": "premarket",
         "intraday_volume": 72615005.0,
-        "as_of_epoch": 1798551575,
+        "as_of_epoch": 1798553968,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -8273,12 +8447,12 @@
         "setup_type": "Corporate Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($88.28) / 20-SMA ($90.61) with RVOL >= 1.5x.",
-        "stop_level": 79.48,
+        "stop_level": 79.51,
         "stop_pct": 0.08,
-        "stop_label": "Below $79.48 (-8.0%, ~1.5x ATR)",
-        "target_level": 100.21,
+        "stop_label": "Below $79.51 (-8.0%, ~1.5x ATR)",
+        "target_level": 100.25,
         "target_pct": 0.16,
-        "target_label": "$100.21 (+16.0%, 2:1 R:R)",
+        "target_label": "$100.25 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -8541,7 +8715,7 @@
         "gap_pct": -0.0087,
         "session_state": "premarket",
         "intraday_volume": 1650602.0,
-        "as_of_epoch": 1798547700,
+        "as_of_epoch": 1798551153,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -8650,12 +8824,12 @@
       },
       "live_quote": {
         "ticker": "VST",
-        "live_price": 147.72,
+        "live_price": 147.96,
         "prev_close": 148.74,
-        "gap_pct": -0.0069,
+        "gap_pct": -0.0052,
         "session_state": "premarket",
         "intraday_volume": 2041620.0,
-        "as_of_epoch": 1798550270,
+        "as_of_epoch": 1798551900,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -8665,12 +8839,12 @@
         "setup_type": "Corporate Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($148.18) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 139.34,
-        "stop_pct": 0.0568,
-        "stop_label": "Below $139.34 (-5.7%, ~1.5x ATR)",
-        "target_level": 164.49,
-        "target_pct": 0.1135,
-        "target_label": "$164.49 (+11.3%, 2:1 R:R)",
+        "stop_level": 139.58,
+        "stop_pct": 0.0567,
+        "stop_label": "Below $139.58 (-5.7%, ~1.5x ATR)",
+        "target_level": 164.73,
+        "target_pct": 0.1133,
+        "target_label": "$164.73 (+11.3%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -8880,12 +9054,12 @@
       },
       "live_quote": {
         "ticker": "WMT",
-        "live_price": 123.9,
+        "live_price": 124.2,
         "prev_close": 124.71,
-        "gap_pct": -0.0065,
+        "gap_pct": -0.0041,
         "session_state": "premarket",
         "intraday_volume": 18380935.0,
-        "as_of_epoch": 1798551324,
+        "as_of_epoch": 1798553193,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -8895,12 +9069,12 @@
         "setup_type": "Legal / Enforcement Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($125.61) / 20-SMA ($124.26) with RVOL >= 1.5x.",
-        "stop_level": 120.71,
-        "stop_pct": 0.0258,
-        "stop_label": "Below $120.71 (-2.6%, ~1.5x ATR)",
-        "target_level": 130.29,
-        "target_pct": 0.0516,
-        "target_label": "$130.29 (+5.2%, 2:1 R:R)",
+        "stop_level": 121.01,
+        "stop_pct": 0.0257,
+        "stop_label": "Below $121.01 (-2.6%, ~1.5x ATR)",
+        "target_level": 130.59,
+        "target_pct": 0.0514,
+        "target_label": "$130.59 (+5.1%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9123,10 +9297,10 @@
       ],
       "missing_confirmations": [
         "Stock in downtrend (below 20 SMA $11.20 & 50 SMA)",
-        "Sell-the-news live drop (-4.9%) despite positive catalyst — wait for price reclaim"
+        "Sell-the-news live drop (-4.8%) despite positive catalyst — wait for price reclaim"
       ],
       "risk_flags": [
-        "Sell-the-news live drop (-4.9%) despite positive catalyst — wait for price reclaim",
+        "Sell-the-news live drop (-4.8%) despite positive catalyst — wait for price reclaim",
         "Selective SPY regime — favor confirmed breakouts only"
       ],
       "market": {
@@ -9158,15 +9332,15 @@
       },
       "live_quote": {
         "ticker": "CRK",
-        "live_price": 10.22,
+        "live_price": 10.23,
         "prev_close": 10.75,
-        "gap_pct": -0.0493,
+        "gap_pct": -0.0479,
         "session_state": "premarket",
         "intraday_volume": 2224312.0,
-        "as_of_epoch": 1798491602,
+        "as_of_epoch": 1798551493,
         "market_cap_usd": null,
         "gap_guard": "sell_the_news",
-        "gap_note": "Sell-the-news live drop (-4.9%) despite positive catalyst — wait for price reclaim"
+        "gap_note": "Sell-the-news live drop (-4.8%) despite positive catalyst — wait for price reclaim"
       },
       "insider_cluster": {
         "ticker": "CRK",
@@ -9189,12 +9363,12 @@
         "setup_type": "Form 4 Insider Cluster Buy",
         "horizon": "5–15 trading days",
         "entry_trigger": "Live sell-the-news drop — wait for full reclaim above prior close ($10.22) on volume.",
-        "stop_level": 9.43,
-        "stop_pct": 0.0778,
-        "stop_label": "Below $9.43 (-7.8%, ~1.5x ATR)",
-        "target_level": 11.81,
-        "target_pct": 0.1556,
-        "target_label": "$11.81 (+15.6%, 2:1 R:R)",
+        "stop_level": 9.44,
+        "stop_pct": 0.0777,
+        "stop_label": "Below $9.44 (-7.8%, ~1.5x ATR)",
+        "target_level": 11.82,
+        "target_pct": 0.1554,
+        "target_label": "$11.82 (+15.5%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9287,12 +9461,12 @@
       },
       "live_quote": {
         "ticker": "BWXT",
-        "live_price": 140.56,
+        "live_price": 140.3,
         "prev_close": 141.05,
-        "gap_pct": -0.0035,
+        "gap_pct": -0.0053,
         "session_state": "premarket",
         "intraday_volume": 497732.0,
-        "as_of_epoch": 1798547100,
+        "as_of_epoch": 1798550636,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -9302,12 +9476,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on hold above prior high ($141.99) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 134.47,
-        "stop_pct": 0.0433,
-        "stop_label": "Below $134.47 (-4.3%, ~1.5x ATR)",
-        "target_level": 152.74,
-        "target_pct": 0.0867,
-        "target_label": "$152.74 (+8.7%, 2:1 R:R)",
+        "stop_level": 134.21,
+        "stop_pct": 0.0434,
+        "stop_label": "Below $134.21 (-4.3%, ~1.5x ATR)",
+        "target_level": 152.48,
+        "target_pct": 0.0868,
+        "target_label": "$152.48 (+8.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9401,12 +9575,12 @@
       },
       "live_quote": {
         "ticker": "PLTR",
-        "live_price": 206.76,
+        "live_price": 206.53,
         "prev_close": 208.16,
-        "gap_pct": -0.0067,
+        "gap_pct": -0.0078,
         "session_state": "premarket",
         "intraday_volume": 11763182.0,
-        "as_of_epoch": 1798551421,
+        "as_of_epoch": 1798553952,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -9416,12 +9590,12 @@
         "setup_type": "Corporate Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($207.65) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 195.25,
-        "stop_pct": 0.0556,
-        "stop_label": "Below $195.25 (-5.6%, ~1.5x ATR)",
-        "target_level": 229.77,
-        "target_pct": 0.1113,
-        "target_label": "$229.77 (+11.1%, 2:1 R:R)",
+        "stop_level": 195.03,
+        "stop_pct": 0.0557,
+        "stop_label": "Below $195.03 (-5.6%, ~1.5x ATR)",
+        "target_level": 229.54,
+        "target_pct": 0.1114,
+        "target_label": "$229.54 (+11.1%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9517,12 +9691,12 @@
       },
       "live_quote": {
         "ticker": "AMGN",
-        "live_price": 474.01,
+        "live_price": 473.9,
         "prev_close": 476.44,
-        "gap_pct": -0.0051,
+        "gap_pct": -0.0053,
         "session_state": "premarket",
         "intraday_volume": 1478010.0,
-        "as_of_epoch": 1798549999,
+        "as_of_epoch": 1798553372,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -9532,12 +9706,12 @@
         "setup_type": "Capital / Financing Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($478.31) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 460.16,
+        "stop_level": 460.05,
         "stop_pct": 0.0292,
-        "stop_label": "Below $460.16 (-2.9%, ~1.5x ATR)",
-        "target_level": 501.7,
+        "stop_label": "Below $460.05 (-2.9%, ~1.5x ATR)",
+        "target_level": 501.59,
         "target_pct": 0.0584,
-        "target_label": "$501.70 (+5.8%, 2:1 R:R)",
+        "target_label": "$501.59 (+5.8%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9581,12 +9755,12 @@
       "lead_headline": "ExxonMobil, Qatar Petroleum Sign Drilling Deal With Cyprus",
       "lead_publisher": "EkbisNTB.com",
       "lead_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNbmNNNmpNdWM4cXI1dm8wZ1BoZmRtUDNEcXFvYTJtMWhEUHlPb1FyanJPRFFqbkNVZmlwejJOUk5oU1M3Uk5KbldmVldLQ0RkRlBFaHJkMFZhMTBweXBfQ2h1ZVhydnU2a0NvcGYwYXNTXy1FYmwxSFoxbjdLWWhXR3k5WWM0X210dnFXSkdVelpmLTYy?oc=5",
-      "latest_published_at": "2026-12-29T10:31:25+00:00",
-      "story_count": 11,
-      "outlet_count": 10,
+      "latest_published_at": "2026-12-29T13:44:36+00:00",
+      "story_count": 12,
+      "outlet_count": 11,
       "max_confidence": 0.9,
       "best_source_weight": 0.3,
-      "priority_score": 1.44,
+      "priority_score": 1.49,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -9604,7 +9778,7 @@
         "summary": "Hold off on buying right now. What is missing: No Tier-1 wire or major outlet confirmation yet"
       },
       "why_now": [
-        "Confirmed across 10 outlets",
+        "Confirmed across 11 outlets",
         "Reclaiming 20 SMA",
         "Outperforming SPY (+3.0% 5d RS)"
       ],
@@ -9643,12 +9817,12 @@
       },
       "live_quote": {
         "ticker": "XOM",
-        "live_price": 161.8,
+        "live_price": 161.91,
         "prev_close": 160.16,
-        "gap_pct": 0.0102,
+        "gap_pct": 0.0109,
         "session_state": "premarket",
         "intraday_volume": 9819412.0,
-        "as_of_epoch": 1798550009,
+        "as_of_epoch": 1798552709,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -9657,13 +9831,13 @@
       "trade_plan": {
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
-        "entry_trigger": "Enter on confirmed reclaim above prior high ($161.80) / 20-SMA ($157.83) with RVOL >= 1.5x.",
-        "stop_level": 157.0,
-        "stop_pct": 0.0297,
-        "stop_label": "Below $157.00 (-3.0%, ~1.5x ATR)",
-        "target_level": 171.4,
+        "entry_trigger": "Enter on confirmed reclaim above prior high ($161.91) / 20-SMA ($157.83) with RVOL >= 1.5x.",
+        "stop_level": 157.11,
+        "stop_pct": 0.0296,
+        "stop_label": "Below $157.11 (-3.0%, ~1.5x ATR)",
+        "target_level": 171.51,
         "target_pct": 0.0593,
-        "target_label": "$171.40 (+5.9%, 2:1 R:R)",
+        "target_label": "$171.51 (+5.9%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9768,7 +9942,7 @@
       "why_now": [
         "Reclaiming 20 SMA",
         "Outperforming SPY (+4.8% 5d RS)",
-        "Constructive live gap (+2.0%) confirming catalyst demand"
+        "Constructive live gap (+2.1%) confirming catalyst demand"
       ],
       "missing_confirmations": [
         "No Tier-1 wire or major outlet confirmation yet"
@@ -9805,27 +9979,27 @@
       },
       "live_quote": {
         "ticker": "CVX",
-        "live_price": 214.01,
+        "live_price": 214.03,
         "prev_close": 209.73,
-        "gap_pct": 0.0204,
+        "gap_pct": 0.0205,
         "session_state": "premarket",
         "intraday_volume": 6158071.0,
-        "as_of_epoch": 1798549128,
+        "as_of_epoch": 1798553558,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+2.0%) confirming catalyst demand"
+        "gap_note": "Constructive live gap (+2.1%) confirming catalyst demand"
       },
       "insider_cluster": null,
       "trade_plan": {
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
-        "entry_trigger": "Enter on confirmed reclaim above prior high ($214.01) / 20-SMA ($206.69) with RVOL >= 1.5x.",
-        "stop_level": 207.74,
+        "entry_trigger": "Enter on confirmed reclaim above prior high ($214.03) / 20-SMA ($206.69) with RVOL >= 1.5x.",
+        "stop_level": 207.76,
         "stop_pct": 0.0293,
-        "stop_label": "Below $207.74 (-2.9%, ~1.5x ATR)",
-        "target_level": 226.55,
+        "stop_label": "Below $207.76 (-2.9%, ~1.5x ATR)",
+        "target_level": 226.57,
         "target_pct": 0.0586,
-        "target_label": "$226.55 (+5.9%, 2:1 R:R)",
+        "target_label": "$226.57 (+5.9%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -9921,12 +10095,12 @@
       },
       "live_quote": {
         "ticker": "GEV",
-        "live_price": 816.4,
+        "live_price": 815.56,
         "prev_close": 813.74,
-        "gap_pct": 0.0033,
+        "gap_pct": 0.0022,
         "session_state": "premarket",
         "intraday_volume": 1441032.0,
-        "as_of_epoch": 1798550915,
+        "as_of_epoch": 1798553835,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -9952,12 +10126,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($816.50) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 771.38,
-        "stop_pct": 0.0551,
-        "stop_label": "Below $771.38 (-5.5%, ~1.5x ATR)",
-        "target_level": 906.43,
-        "target_pct": 0.1103,
-        "target_label": "$906.43 (+11.0%, 2:1 R:R)",
+        "stop_level": 770.54,
+        "stop_pct": 0.0552,
+        "stop_label": "Below $770.54 (-5.5%, ~1.5x ATR)",
+        "target_level": 905.59,
+        "target_pct": 0.1104,
+        "target_label": "$905.59 (+11.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -10014,11 +10188,11 @@
       "lead_publisher": "Demócrata",
       "lead_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPcGk4Mk9ZV1dHNFp6aENrYy03RkhEZ1FyQjdBZnZLdElHMkV1SWdPY2hBMDhZSnlJT0g3cXdRN20zNFg4MFpNY0plc0lLZ09ZSkhnMFgzU0g3ZHJTM2N1c2ZkSXo2czRfczNLNGRGRnRlNUhJZ0tQX1g2b3dkU2s1eG1iWU94WFNYZkdhUXVSZjhTSFJNbTVvS21UQV9mTDdiNVBpRzFBWklxXzc3VHY0dlh0WWJNbWlob0FvU9IBwgFBVV95cUxPWDdqb3dzRHZpWW42Q0dEVU1kVEFUaUhmZW9Fclp4bHZOQ3FlZHJhQ0p0NTJuSm96a0Z4RnA5NjVEUXpFT3R5cFhkM2NLbkhXeWFWQ2VIbm5GOW04MFRPX0lENTRLMW10QmpGVnlBVVFMakdKVGhQd3phYWlMaXR2U05ScnlJQ3MyUEZyQ09EMU50X3RKeXJ1UHZsY0pKMmNveVhEaW5YNXVJSnh4X3JDbmc2cGltUkdnV0dWZ1oxSEJNZw?oc=5",
       "latest_published_at": "2026-12-29T12:17:45+00:00",
-      "story_count": 15,
-      "outlet_count": 12,
+      "story_count": 16,
+      "outlet_count": 13,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": 5.39,
+      "priority_score": 5.54,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -10037,7 +10211,7 @@
       },
       "why_now": [
         "Major outlet (Yahoo Finance)",
-        "Confirmed across 12 outlets"
+        "Confirmed across 13 outlets"
       ],
       "missing_confirmations": [
         "Stock in downtrend (below 20 SMA $187.07 & 50 SMA)"
@@ -10175,12 +10349,12 @@
       "lead_headline": "K’taka clears SEZ for Lam Research’s $1bn semicon project",
       "lead_publisher": "The Times of India",
       "lead_url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPNXlXM1FsS3ZFNzIyeDJRalRxYUNFcHNteXRDRk9tS19GYURzN0w2WC1kS2htTnlER1FCblBTZ2hVXzkzV29oSWI5a09NUG82N20wSGNWTUZFN0dnazQyYlJsOUZIaE16NHFrTDhGbVJjMzFiM09UcHM1ZGtxWGNiankwWUVuUG9UUEMydGw1bkZQaHZ0UzVZY3JaU1JNRWNEdnhMZzdSb29lTXVaOW52YXRrbVJVWHE4MzhUdUtpWHVIMHdfbURnWk5nZmV0V2xRcEZESGM5TdIB3AFBVV95cUxQRDZGelpkZl8wWjE3NlhiRTBUYjNSaW1zVDFxS3I2a3RuZWRjNld1c2RNMFljc1p1b0ZDeTZPczJIbUp6bTYtMk9nWG1RVkgtN1NGMm1QNmhVY2U4a0FFVGp3ZWlQUWdTOHIzTkhza19GYnlsTGNnSjdYcDRxbk0yZ3ZBa3N1MnJNNUpIdHZCVkpqQkg2aWh3eWVrOWE5ZVJ1b01QeDVSMGxSR05odHF5X2t0MHZMczFSQ2JfNlgtYzRaOHFNbVJhZEhIemhpU2ZLeHJjZFBFNHJyUzJu?oc=5",
-      "latest_published_at": "2026-12-29T01:47:21+00:00",
-      "story_count": 11,
-      "outlet_count": 11,
+      "latest_published_at": "2026-12-29T13:30:00+00:00",
+      "story_count": 12,
+      "outlet_count": 12,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": 5.22,
+      "priority_score": 5.39,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -10199,7 +10373,7 @@
       },
       "why_now": [
         "Major outlet (The Times of India)",
-        "Confirmed across 11 outlets"
+        "Confirmed across 12 outlets"
       ],
       "missing_confirmations": [
         "Stock in downtrend (below 20 SMA $189.39 & 50 SMA)"
@@ -10236,12 +10410,12 @@
       },
       "live_quote": {
         "ticker": "LRCX",
-        "live_price": 183.51,
+        "live_price": 182.53,
         "prev_close": 179.05,
-        "gap_pct": 0.0249,
+        "gap_pct": 0.0194,
         "session_state": "premarket",
         "intraday_volume": 9430579.0,
-        "as_of_epoch": 1798551556,
+        "as_of_epoch": 1798553956,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -10251,12 +10425,12 @@
         "setup_type": "Regulatory / Clinical Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($186.75) / 20-SMA ($189.39) with RVOL >= 1.5x.",
-        "stop_level": 168.83,
+        "stop_level": 167.93,
         "stop_pct": 0.08,
-        "stop_label": "Below $168.83 (-8.0%, ~1.5x ATR)",
-        "target_level": 212.87,
+        "stop_label": "Below $167.93 (-8.0%, ~1.5x ATR)",
+        "target_level": 211.73,
         "target_pct": 0.16,
-        "target_label": "$212.87 (+16.0%, 2:1 R:R)",
+        "target_label": "$211.73 (+16.0%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -10298,23 +10472,23 @@
           "is_recap": false
         },
         {
-          "published_at": "2026-12-29T01:47:21+00:00",
-          "headline": "Lam Research's Indian silicon parts plant wins special economic zone status",
-          "summary": "Lam Research received special economic zone status for its silicon parts facility in India.",
-          "publisher": "digitimes",
-          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNeHd2VXRxM2VxRlBGU0ltVmxiU2Yxalk0aEdHUmxlWXEwX0tmUGhwemVtM0xNLW1aREdUNXRvTjBlY1hPV0JncWhnU3REM2VpaUx2Nnp5LXFsVVNCUEVrNm1FXzVPMlJkbV9OTTA1VEpHdjl0SnBlYnQycThUa1dlaTY5VXVDSmlBMlJNT1FkU2xRUFBHdmF2YWFQSldZZw?oc=5",
-          "direction": "positive",
+          "published_at": "2026-12-29T13:30:00+00:00",
+          "headline": "Lam Research Confronts China Exposure as Semiconductor Equipment Rules Tighten",
+          "summary": "Lam Research faces risks regarding its business exposure to China amid tightening semiconductor equipment restrictions.",
+          "publisher": "kalkine.ca",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNai05a0FzampjdDdTc0Z5RDFGck4tRThIRHdvU1dmbHQ2NEhRN1pfZEE4ZUd3dnhKdEFtR19DcU84WXZiQ3JHczlkZFZTYjBaMUw0Q1VIeWNSaEVFUjBtY3ZYdkVodF9LNEt6NWR2QXBYbVZzekNDVmFSVHlaZG10NkZLLVd6VFJkTDg3ekd4WXJpeTBjcUZyZlV5MDcwVmJzTDUxTThlVURydi1LTVlJYVpzcTVzdw?oc=5",
+          "direction": "negative",
           "event_type": "regulatory",
           "confidence": 0.85,
           "source_weight": 0.3,
           "is_recap": false
         },
         {
-          "published_at": "2026-12-28T21:18:38+00:00",
-          "headline": "Centre notifies SEZ for Lam Research unit’s silicon components plant in Karnataka",
-          "summary": "The Indian central government has notified a Special Economic Zone status for a Lam Research subsidiary's silicon components plant in Karnataka.",
-          "publisher": "Goa Chronicle",
-          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOV0pZRmlWRENaUmNyM0tpLVh1TGFGbkd1T3k5LWNHTldzVnVhRVZLUXVoR1dCcDA0aVVYSEdLXzZ0eU1HT0xDYTAxQUNqZkhaV041NFhMTE9nTGxWT1NaQnFXUVBoUVotZTNxN1VuVVREUFZYX3NrY2lXVU9mMUwzMHpYVmNVc1o1X083TmhVUjJrTGF1eG1DanlrdjlJbjRGNUx3UG1COHphQQ?oc=5",
+          "published_at": "2026-12-29T01:47:21+00:00",
+          "headline": "Lam Research's Indian silicon parts plant wins special economic zone status",
+          "summary": "Lam Research received special economic zone status for its silicon parts facility in India.",
+          "publisher": "digitimes",
+          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNeHd2VXRxM2VxRlBGU0ltVmxiU2Yxalk0aEdHUmxlWXEwX0tmUGhwemVtM0xNLW1aREdUNXRvTjBlY1hPV0JncWhnU3REM2VpaUx2Nnp5LXFsVVNCUEVrNm1FXzVPMlJkbV9OTTA1VEpHdjl0SnBlYnQycThUa1dlaTY5VXVDSmlBMlJNT1FkU2xRUFBHdmF2YWFQSldZZw?oc=5",
           "direction": "positive",
           "event_type": "regulatory",
           "confidence": 0.85,
@@ -10337,11 +10511,11 @@
       "lead_publisher": "TradingView",
       "lead_url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNb1J4bjN2Z2lZX2t6YjZtVWZlUEVac25zd1JFd2MxblZBRXA5Nzg1c1VfT1NiQ19WNktsUWszMldxYWdJM3FJaE56UGpiNHNySFNNSGhpQUdwLUNzUWxOTzE3UW03TjUxampmemtHVTJ3WXNwVjljYjFrbk8wM2VDVVFxUmplb3IwWWd0ak9lR005M3NuVC1DQ1B2dmRYNjVrVThnZVU2WnFrR3NWTjRaNmRvbFREZHBKcEpsNHZubDJzZUNJZFFvV2NzR3BLRlkt?oc=5",
       "latest_published_at": "2026-12-28T18:55:59+00:00",
-      "story_count": 6,
-      "outlet_count": 6,
+      "story_count": 7,
+      "outlet_count": 7,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": 4.09,
+      "priority_score": 4.37,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -10360,7 +10534,7 @@
       },
       "why_now": [
         "Major outlet (TradingView)",
-        "Confirmed across 6 outlets"
+        "Confirmed across 7 outlets"
       ],
       "missing_confirmations": [
         "Stock in downtrend (below 20 SMA $161.88 & 50 SMA)"
@@ -10398,12 +10572,12 @@
       },
       "live_quote": {
         "ticker": "BA",
-        "live_price": 161.5,
+        "live_price": 161.39,
         "prev_close": 162.22,
-        "gap_pct": -0.0044,
+        "gap_pct": -0.0051,
         "session_state": "premarket",
         "intraday_volume": 5274546.0,
-        "as_of_epoch": 1798551126,
+        "as_of_epoch": 1798553696,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -10413,12 +10587,12 @@
         "setup_type": "Earnings / Guidance Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($162.05) / 20-SMA ($161.88) with RVOL >= 1.5x.",
-        "stop_level": 155.34,
+        "stop_level": 155.22,
         "stop_pct": 0.0382,
-        "stop_label": "Below $155.34 (-3.8%, ~1.5x ATR)",
-        "target_level": 173.83,
-        "target_pct": 0.0763,
-        "target_label": "$173.83 (+7.6%, 2:1 R:R)",
+        "stop_label": "Below $155.22 (-3.8%, ~1.5x ATR)",
+        "target_level": 173.72,
+        "target_pct": 0.0764,
+        "target_label": "$173.72 (+7.6%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -10711,12 +10885,12 @@
       },
       "live_quote": {
         "ticker": "IBM",
-        "live_price": 283.4,
+        "live_price": 283.0,
         "prev_close": 284.53,
-        "gap_pct": -0.004,
+        "gap_pct": -0.0054,
         "session_state": "premarket",
         "intraday_volume": 2266957.0,
-        "as_of_epoch": 1798549800,
+        "as_of_epoch": 1798553672,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -10726,12 +10900,12 @@
         "setup_type": "Corporate Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on hold above prior high ($284.59) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 269.9,
-        "stop_pct": 0.0476,
-        "stop_label": "Below $269.90 (-4.8%, ~1.5x ATR)",
-        "target_level": 310.4,
-        "target_pct": 0.0953,
-        "target_label": "$310.40 (+9.5%, 2:1 R:R)",
+        "stop_level": 269.5,
+        "stop_pct": 0.0477,
+        "stop_label": "Below $269.50 (-4.8%, ~1.5x ATR)",
+        "target_level": 310.0,
+        "target_pct": 0.0954,
+        "target_label": "$310.00 (+9.5%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -10800,8 +10974,8 @@
       "lead_publisher": "FourWeekMBA",
       "lead_url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYWt1cGRhbEUyYTN2S3IybTc3amNUM2RSWnR5QklyTFFZcTFsQW9aRUVMYkl3eFFOVk1zN0JQdzRHdmxzbmZTS1d5aFNDWFhfd1BWUjhaTEtlaWtXRzlmZWJkRzRkTHJ3aHgxenpFcWNqNldEaGtiaXBaazhyTG9pY0lnTE00OHZNNE5CSi1n?oc=5",
       "latest_published_at": "2026-12-29T13:00:00+00:00",
-      "story_count": 15,
-      "outlet_count": 12,
+      "story_count": 19,
+      "outlet_count": 15,
       "max_confidence": 0.85,
       "best_source_weight": 0.7,
       "priority_score": 0.0,
@@ -10824,7 +10998,7 @@
       "why_now": [
         "High-materiality catalyst",
         "Major outlet (TradingView)",
-        "Confirmed across 12 outlets"
+        "Confirmed across 15 outlets"
       ],
       "missing_confirmations": [
         "Conflicting positive and negative headlines",
@@ -10862,12 +11036,12 @@
       },
       "live_quote": {
         "ticker": "UBER",
-        "live_price": 60.83,
+        "live_price": 60.78,
         "prev_close": 61.67,
-        "gap_pct": -0.0137,
+        "gap_pct": -0.0144,
         "session_state": "premarket",
         "intraday_volume": 15334675.0,
-        "as_of_epoch": 1798551116,
+        "as_of_epoch": 1798553922,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -10877,12 +11051,12 @@
         "setup_type": "M&A / Strategic Deal",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($61.19) / 20-SMA ($61.83) with RVOL >= 1.5x.",
-        "stop_level": 58.37,
-        "stop_pct": 0.0404,
-        "stop_label": "Below $58.37 (-4.0%, ~1.5x ATR)",
-        "target_level": 65.75,
+        "stop_level": 58.32,
+        "stop_pct": 0.0405,
+        "stop_label": "Below $58.32 (-4.0%, ~1.5x ATR)",
+        "target_level": 65.7,
         "target_pct": 0.0809,
-        "target_label": "$65.75 (+8.1%, 2:1 R:R)",
+        "target_label": "$65.70 (+8.1%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -10912,6 +11086,18 @@
           "is_recap": false
         },
         {
+          "published_at": "2026-12-28T17:18:50+00:00",
+          "headline": "Lucid builds Uber's robotaxi on the same line as its luxury Gravity SUV",
+          "summary": "Lucid is manufacturing robotaxis for Uber on the same assembly line as its Gravity SUV.",
+          "publisher": "Yahoo",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOUtGeGdDelNZQzJBVzZETzhkTmxCVTBWeUhOeW5kV3NCOGJOTlh1NVU5OGhqWDNqdjdjWnFoUHdIX0FXeXkxSjlzRlFYeWVoTm9NSDdtb0VTX05id2JOTm5FbE5zSkROWjlkZF95WVA3LUJyQlpCNmlXNnlZNHZCU1RRWXJBdVhT?oc=5",
+          "direction": "positive",
+          "event_type": "product",
+          "confidence": 0.75,
+          "source_weight": 0.7,
+          "is_recap": false
+        },
+        {
           "published_at": "2026-12-28T10:20:49+00:00",
           "headline": "Tilson Flips to Cybercab Bull. Uber Has a Problem: Austin Cybercab Fares Fell 28% in a Day",
           "summary": "Austin Cybercab fares dropped 28% in a single day, posing an increasing competitive threat to Uber.",
@@ -10931,18 +11117,6 @@
           "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOTzFXbEthbzRsU093ZldNV0ZycTdZb0JkR3d5RzRiNnQzcDEtVVVidG14M2UzV1BCaTlrb3hZZDJsbi1zQXRjZ1p0WVNqYXZianJ4eUd3TzFaQVFVRDRmdU8waG1zcjFPekxYVDBpUUlkT1JCa1hDeDBaUG9LRHM1LXYycDZGQjZCTzBVb1J5RjlZQVV6UkRvYkN3?oc=5",
           "direction": "negative",
           "event_type": "litigation",
-          "confidence": 0.85,
-          "source_weight": 0.3,
-          "is_recap": false
-        },
-        {
-          "published_at": "2026-12-27T21:08:32+00:00",
-          "headline": "Uber Confirms Driver's License Data Exposed By AI Vendor Leak",
-          "summary": "Uber confirmed that driver's license data was exposed following a data leak at a third-party AI vendor.",
-          "publisher": "NewsBreak: Local News & Alerts",
-          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNSlV1UU5MOVhEeThJdUFtd1RmYWNPdXVMd3NJRGpIU3o2LWh1U1B2eEt3T1o2NHA1dWg0MmFxbHpDZnhtUWp6QTNyS3VveTRITTJ3ZjJVWllmcnkzU2JyTlkxcHVjSktnekxMMlpsRDd2MW9uTW5sa1B0RnBsSHB0M2xNTEk2TzFBS1ZzbU9iQjIwc05oRkR4SHV1VWhkM0VlYW5mYjJXZTRja3hYeTRhZHZfa0liR1NES25UN2RkLVRKNUk?oc=5",
-          "direction": "negative",
-          "event_type": "regulatory",
           "confidence": 0.85,
           "source_weight": 0.3,
           "is_recap": false
@@ -11026,12 +11200,12 @@
       },
       "live_quote": {
         "ticker": "VZ",
-        "live_price": 51.32,
+        "live_price": 51.3,
         "prev_close": 51.29,
-        "gap_pct": 0.0007,
+        "gap_pct": 0.0002,
         "session_state": "premarket",
         "intraday_volume": 13096317.0,
-        "as_of_epoch": 1798551518,
+        "as_of_epoch": 1798553496,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -11041,12 +11215,12 @@
         "setup_type": "Regulatory / Clinical Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on hold above prior high ($51.68) or 15m Opening Range High with RVOL >= 1.5x.",
-        "stop_level": 49.98,
+        "stop_level": 49.96,
         "stop_pct": 0.026,
-        "stop_label": "Below $49.98 (-2.6%, ~1.5x ATR)",
-        "target_level": 53.99,
+        "stop_label": "Below $49.96 (-2.6%, ~1.5x ATR)",
+        "target_level": 53.97,
         "target_pct": 0.052,
-        "target_label": "$53.99 (+5.2%, 2:1 R:R)",
+        "target_label": "$53.97 (+5.2%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -11178,12 +11352,12 @@
       },
       "live_quote": {
         "ticker": "C",
-        "live_price": 112.29,
+        "live_price": 111.77,
         "prev_close": 112.22,
-        "gap_pct": 0.0006,
+        "gap_pct": -0.004,
         "session_state": "premarket",
         "intraday_volume": 6224018.0,
-        "as_of_epoch": 1798550707,
+        "as_of_epoch": 1798553533,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -11192,13 +11366,13 @@
       "trade_plan": {
         "setup_type": "Regulatory / Clinical Catalyst",
         "horizon": "3–5 trading days",
-        "entry_trigger": "Enter on confirmed reclaim above prior high ($112.29) / 20-SMA ($111.95) with RVOL >= 1.5x.",
-        "stop_level": 108.44,
-        "stop_pct": 0.0343,
-        "stop_label": "Below $108.44 (-3.4%, ~1.5x ATR)",
-        "target_level": 120.0,
-        "target_pct": 0.0687,
-        "target_label": "$120.00 (+6.9%, 2:1 R:R)",
+        "entry_trigger": "Enter on confirmed reclaim above prior high ($112.13) / 20-SMA ($111.95) with RVOL >= 1.5x.",
+        "stop_level": 107.91,
+        "stop_pct": 0.0345,
+        "stop_label": "Below $107.91 (-3.5%, ~1.5x ATR)",
+        "target_level": 119.48,
+        "target_pct": 0.069,
+        "target_label": "$119.48 (+6.9%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -11329,12 +11503,12 @@
       },
       "live_quote": {
         "ticker": "WFC",
-        "live_price": 79.7,
+        "live_price": 79.73,
         "prev_close": 79.84,
-        "gap_pct": -0.0018,
+        "gap_pct": -0.0014,
         "session_state": "premarket",
         "intraday_volume": 7134934.0,
-        "as_of_epoch": 1798549522,
+        "as_of_epoch": 1798551600,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -11344,12 +11518,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($79.82) / 20-SMA ($78.48) with RVOL >= 1.5x.",
-        "stop_level": 77.14,
+        "stop_level": 77.17,
         "stop_pct": 0.0322,
-        "stop_label": "Below $77.14 (-3.2%, ~1.5x ATR)",
-        "target_level": 84.83,
-        "target_pct": 0.0644,
-        "target_label": "$84.83 (+6.4%, 2:1 R:R)",
+        "stop_label": "Below $77.17 (-3.2%, ~1.5x ATR)",
+        "target_level": 84.86,
+        "target_pct": 0.0643,
+        "target_label": "$84.86 (+6.4%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -12098,12 +12272,12 @@
       },
       "live_quote": {
         "ticker": "AAPL",
-        "live_price": 343.97,
+        "live_price": 344.3,
         "prev_close": 345.67,
-        "gap_pct": -0.0049,
+        "gap_pct": -0.004,
         "session_state": "premarket",
         "intraday_volume": 22678170.0,
-        "as_of_epoch": 1798551569,
+        "as_of_epoch": 1798553930,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -12113,12 +12287,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($347.99) / 20-SMA ($342.68) with RVOL >= 1.5x.",
-        "stop_level": 334.48,
+        "stop_level": 334.81,
         "stop_pct": 0.0276,
-        "stop_label": "Below $334.48 (-2.8%, ~1.5x ATR)",
-        "target_level": 362.96,
+        "stop_label": "Below $334.81 (-2.8%, ~1.5x ATR)",
+        "target_level": 363.29,
         "target_pct": 0.0552,
-        "target_label": "$362.96 (+5.5%, 2:1 R:R)",
+        "target_label": "$363.29 (+5.5%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -12224,12 +12398,12 @@
       },
       "live_quote": {
         "ticker": "COST",
-        "live_price": 1051.91,
+        "live_price": 1052.0,
         "prev_close": 1051.81,
-        "gap_pct": 0.0001,
+        "gap_pct": 0.0002,
         "session_state": "premarket",
         "intraday_volume": 1059305.0,
-        "as_of_epoch": 1798546200,
+        "as_of_epoch": 1798553427,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -12239,12 +12413,12 @@
         "setup_type": "Regulatory / Clinical Catalyst",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($1059.75) / 20-SMA ($1058.94) with RVOL >= 1.5x.",
-        "stop_level": 1026.74,
+        "stop_level": 1026.83,
         "stop_pct": 0.0239,
-        "stop_label": "Below $1026.74 (-2.4%, ~1.5x ATR)",
-        "target_level": 1102.25,
+        "stop_label": "Below $1026.83 (-2.4%, ~1.5x ATR)",
+        "target_level": 1102.34,
         "target_pct": 0.0479,
-        "target_label": "$1102.25 (+4.8%, 2:1 R:R)",
+        "target_label": "$1102.34 (+4.8%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -12362,12 +12536,12 @@
       },
       "live_quote": {
         "ticker": "JNJ",
-        "live_price": 258.89,
+        "live_price": 258.49,
         "prev_close": 257.76,
-        "gap_pct": 0.0044,
+        "gap_pct": 0.0028,
         "session_state": "premarket",
         "intraday_volume": 3892770.0,
-        "as_of_epoch": 1798551573,
+        "as_of_epoch": 1798553751,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -12377,12 +12551,12 @@
         "setup_type": "M&A / Strategic Deal",
         "horizon": "3–5 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($260.74) / 20-SMA ($260.63) with RVOL >= 1.5x.",
-        "stop_level": 251.57,
+        "stop_level": 251.17,
         "stop_pct": 0.0283,
-        "stop_label": "Below $251.57 (-2.8%, ~1.5x ATR)",
-        "target_level": 273.53,
-        "target_pct": 0.0565,
-        "target_label": "$273.53 (+5.7%, 2:1 R:R)",
+        "stop_label": "Below $251.17 (-2.8%, ~1.5x ATR)",
+        "target_level": 273.13,
+        "target_pct": 0.0566,
+        "target_label": "$273.13 (+5.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -12667,7 +12841,7 @@
         "gap_pct": 0.0002,
         "session_state": "premarket",
         "intraday_volume": 2138820.0,
-        "as_of_epoch": 1798551201,
+        "as_of_epoch": 1798553591,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -13403,12 +13577,12 @@
       },
       "live_quote": {
         "ticker": "PEGA",
-        "live_price": 28.51,
+        "live_price": 28.6,
         "prev_close": 28.26,
-        "gap_pct": 0.0088,
+        "gap_pct": 0.012,
         "session_state": "premarket",
         "intraday_volume": 1009314.0,
-        "as_of_epoch": 1798491600,
+        "as_of_epoch": 1798552084,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -13418,12 +13592,12 @@
         "setup_type": "Capital / Financing Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($28.60) / 20-SMA ($28.36) with RVOL >= 1.5x.",
-        "stop_level": 26.91,
-        "stop_pct": 0.0563,
-        "stop_label": "Below $26.91 (-5.6%, ~1.5x ATR)",
-        "target_level": 31.72,
-        "target_pct": 0.1126,
-        "target_label": "$31.72 (+11.3%, 2:1 R:R)",
+        "stop_level": 27.0,
+        "stop_pct": 0.0561,
+        "stop_label": "Below $27.00 (-5.6%, ~1.5x ATR)",
+        "target_level": 31.81,
+        "target_pct": 0.1122,
+        "target_label": "$31.81 (+11.2%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -13518,12 +13692,12 @@
       },
       "live_quote": {
         "ticker": "NVDA",
-        "live_price": 142.1,
+        "live_price": 141.93,
         "prev_close": 141.83,
-        "gap_pct": 0.0019,
+        "gap_pct": 0.0007,
         "session_state": "premarket",
         "intraday_volume": 139791083.0,
-        "as_of_epoch": 1798551573,
+        "as_of_epoch": 1798553959,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -13533,12 +13707,12 @@
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($142.29) / 20-SMA ($137.15) with RVOL >= 1.5x.",
-        "stop_level": 132.33,
-        "stop_pct": 0.0687,
-        "stop_label": "Below $132.33 (-6.9%, ~1.5x ATR)",
-        "target_level": 161.63,
-        "target_pct": 0.1374,
-        "target_label": "$161.63 (+13.7%, 2:1 R:R)",
+        "stop_level": 132.17,
+        "stop_pct": 0.0688,
+        "stop_label": "Below $132.17 (-6.9%, ~1.5x ATR)",
+        "target_level": 161.46,
+        "target_pct": 0.1376,
+        "target_label": "$161.46 (+13.8%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -13564,6 +13738,132 @@
           "direction": "positive",
           "event_type": "earnings",
           "confidence": 0.75,
+          "source_weight": 0.3,
+          "is_recap": true
+        }
+      ]
+    },
+    {
+      "ticker": "AA",
+      "company": "Alcoa",
+      "bucket": "watchlist",
+      "conviction": 19,
+      "net_direction": "positive",
+      "event_type": "regulatory",
+      "archetype": "Regulatory / Clinical Catalyst",
+      "materiality": "low",
+      "lead_summary": "Equus Energy is accelerating offshore project approval preparations in collaboration with Alcoa.",
+      "lead_headline": "Equus Energy (ASX:EQU) Accelerates Offshore Project Approval Preparations With Alcoa",
+      "lead_publisher": "Kalkine",
+      "lead_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNeEo3UU5QbkNENkI2dTUtU09LdXh5aGdwcngyZjIxX2sxY1RmdVRVU0sxenBEWEFjS3JjUjJCSVJXM3ZUS0Vfcm9HclNXaktIYjJ1RkNTRkhuVmIycG5ydWQtREt6NDRHb0V1OGdyVjY1UVJ1dnVkTTRrenB3eHgyQWJVZFpGYlZWMEtqZU5UbnpHR0NmSUxUbFpiLWRVVy1jbmRXaHEwSXVvWExIQjhFMm5ZMG5Wb2M?oc=5",
+      "latest_published_at": "2026-12-28T14:37:26+00:00",
+      "story_count": 2,
+      "outlet_count": 2,
+      "max_confidence": 0.7,
+      "best_source_weight": 0.3,
+      "priority_score": 0.99,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Energy",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "wait_watch",
+        "label": "WAIT / WATCH — Not Ready to Buy Yet",
+        "summary": "Hold off on buying right now. What is missing: Low financial materiality relative to company scale"
+      },
+      "why_now": [
+        "Confirmed across 2 outlets",
+        "Reclaiming 20 SMA"
+      ],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet"
+      ],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "AA",
+        "as_of_date": "2026-12-28",
+        "last_close": 36.48,
+        "prev_close": 35.89,
+        "last_open": 35.54,
+        "last_high": 36.71,
+        "last_low": 35.5,
+        "ret_1d": 0.0164,
+        "ret_5d": 0.01,
+        "gap_pct": -0.0098,
+        "sma_20": 35.94,
+        "sma_50": 37.62,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": false,
+        "atr_14": 1.1,
+        "atr_pct": 0.0303,
+        "rvol": 0.97,
+        "rsi_14": 51.7,
+        "dist_52w_high_pct": -0.3139,
+        "rs_5d_vs_spy": -0.0054,
+        "avg_dollar_vol_20d": 156931976.0,
+        "high_volatility": false,
+        "trend_state": "rebound",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "AA",
+        "live_price": 36.43,
+        "prev_close": 35.89,
+        "gap_pct": 0.015,
+        "session_state": "premarket",
+        "intraday_volume": 4053824.0,
+        "as_of_epoch": 1798552365,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": {
+        "setup_type": "Regulatory / Clinical Catalyst",
+        "horizon": "3–5 trading days",
+        "entry_trigger": "Enter on confirmed reclaim above prior high ($36.71) / 20-SMA ($35.94) with RVOL >= 1.5x.",
+        "stop_level": 34.78,
+        "stop_pct": 0.0453,
+        "stop_label": "Below $34.78 (-4.5%, ~1.5x ATR)",
+        "target_level": 39.73,
+        "target_pct": 0.0906,
+        "target_label": "$39.73 (+9.1%, 2:1 R:R)",
+        "rr_ratio": "2.0:1"
+      },
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T11:06:00+00:00",
+          "headline": "Equus Energy (ASX:EQU) Accelerates Offshore Project Approval Preparations With Alcoa",
+          "summary": "Equus Energy is accelerating offshore project approval preparations in collaboration with Alcoa.",
+          "publisher": "Kalkine",
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNeEo3UU5QbkNENkI2dTUtU09LdXh5aGdwcngyZjIxX2sxY1RmdVRVU0sxenBEWEFjS3JjUjJCSVJXM3ZUS0Vfcm9HclNXaktIYjJ1RkNTRkhuVmIycG5ydWQtREt6NDRHb0V1OGdyVjY1UVJ1dnVkTTRrenB3eHgyQWJVZFpGYlZWMEtqZU5UbnpHR0NmSUxUbFpiLWRVVy1jbmRXaHEwSXVvWExIQjhFMm5ZMG5Wb2M?oc=5",
+          "direction": "positive",
+          "event_type": "regulatory",
+          "confidence": 0.7,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
+        {
+          "published_at": "2026-12-28T14:37:26+00:00",
+          "headline": "Jefferies maintains Buy on Alcoa, cuts price target to $55",
+          "summary": "Jefferies maintained its Buy rating on Alcoa while lowering its price target to $55.",
+          "publisher": "scanx.trade",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPbXpBSHVFcmtNcV9hYjJfbTlUaVk5U3kyYTBXdWNRR2VtNzdTalZ0XzcxYnU5SmZXTHA0TVUwSlBHSk85aEo1LWc2NnNZU0lJOTZkcWdaajlYN1QxVmkxZC1GaXV0SGFJNC1oVmdFT0RxR3ZRdWU3dXF5bGJaQk1JbDZ0dm9HN0R1aVZpaVh1U3JGWmRUS3NqRjg2SzVOMXNaVG1Uc2NfU1gtZWM?oc=5",
+          "direction": "negative",
+          "event_type": "other",
+          "confidence": 0.85,
           "source_weight": 0.3,
           "is_recap": true
         }
@@ -13645,12 +13945,12 @@
       },
       "live_quote": {
         "ticker": "BLK",
-        "live_price": 1147.14,
+        "live_price": 1137.51,
         "prev_close": 1142.03,
-        "gap_pct": 0.0045,
+        "gap_pct": -0.004,
         "session_state": "premarket",
         "intraday_volume": 391279.0,
-        "as_of_epoch": 1798551545,
+        "as_of_epoch": 1798552245,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -13659,13 +13959,13 @@
       "trade_plan": {
         "setup_type": "Product / Commercial Catalyst",
         "horizon": "1–3 trading days",
-        "entry_trigger": "Enter on confirmed reclaim above prior high ($1147.14) / 20-SMA ($1122.64) with RVOL >= 1.5x.",
-        "stop_level": 1112.55,
-        "stop_pct": 0.0302,
-        "stop_label": "Below $1112.55 (-3.0%, ~1.5x ATR)",
-        "target_level": 1216.32,
-        "target_pct": 0.0603,
-        "target_label": "$1216.32 (+6.0%, 2:1 R:R)",
+        "entry_trigger": "Enter on confirmed reclaim above prior high ($1141.83) / 20-SMA ($1122.64) with RVOL >= 1.5x.",
+        "stop_level": 1102.92,
+        "stop_pct": 0.0304,
+        "stop_label": "Below $1102.92 (-3.0%, ~1.5x ATR)",
+        "target_level": 1206.69,
+        "target_pct": 0.0608,
+        "target_label": "$1206.69 (+6.1%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -13691,120 +13991,6 @@
           "direction": "positive",
           "event_type": "other",
           "confidence": 0.75,
-          "source_weight": 0.3,
-          "is_recap": false
-        }
-      ]
-    },
-    {
-      "ticker": "AA",
-      "company": "Alcoa",
-      "bucket": "watchlist",
-      "conviction": 18,
-      "net_direction": "positive",
-      "event_type": "regulatory",
-      "archetype": "Regulatory / Clinical Catalyst",
-      "materiality": "low",
-      "lead_summary": "Equus Energy is accelerating offshore project approval preparations in collaboration with Alcoa.",
-      "lead_headline": "Equus Energy (ASX:EQU) Accelerates Offshore Project Approval Preparations With Alcoa",
-      "lead_publisher": "Kalkine",
-      "lead_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNeEo3UU5QbkNENkI2dTUtU09LdXh5aGdwcngyZjIxX2sxY1RmdVRVU0sxenBEWEFjS3JjUjJCSVJXM3ZUS0Vfcm9HclNXaktIYjJ1RkNTRkhuVmIycG5ydWQtREt6NDRHb0V1OGdyVjY1UVJ1dnVkTTRrenB3eHgyQWJVZFpGYlZWMEtqZU5UbnpHR0NmSUxUbFpiLWRVVy1jbmRXaHEwSXVvWExIQjhFMm5ZMG5Wb2M?oc=5",
-      "latest_published_at": "2026-12-28T11:06:00+00:00",
-      "story_count": 1,
-      "outlet_count": 1,
-      "max_confidence": 0.7,
-      "best_source_weight": 0.3,
-      "priority_score": 0.62,
-      "has_sec_filing": false,
-      "has_insider_cluster": false,
-      "has_activist_13d": false,
-      "has_dilution_risk": false,
-      "is_recap_only": false,
-      "is_distant_rumor": false,
-      "cap_tier": "mid",
-      "sector": "Energy",
-      "signal_source": "news",
-      "in_my_watchlist": false,
-      "size_multiplier": 1.0,
-      "action_verdict": {
-        "code": "wait_watch",
-        "label": "WAIT / WATCH — Not Ready to Buy Yet",
-        "summary": "Hold off on buying right now. What is missing: Low financial materiality relative to company scale"
-      },
-      "why_now": [
-        "Reclaiming 20 SMA",
-        "Constructive live gap (+2.0%) confirming catalyst demand"
-      ],
-      "missing_confirmations": [
-        "Low financial materiality relative to company scale",
-        "No Tier-1 wire or major outlet confirmation yet"
-      ],
-      "risk_flags": [
-        "Selective SPY regime — favor confirmed breakouts only"
-      ],
-      "market": {
-        "ticker": "AA",
-        "as_of_date": "2026-12-28",
-        "last_close": 36.48,
-        "prev_close": 35.89,
-        "last_open": 35.54,
-        "last_high": 36.71,
-        "last_low": 35.5,
-        "ret_1d": 0.0164,
-        "ret_5d": 0.01,
-        "gap_pct": -0.0098,
-        "sma_20": 35.94,
-        "sma_50": 37.62,
-        "sma_200": null,
-        "above_sma20": true,
-        "above_sma50": false,
-        "atr_14": 1.1,
-        "atr_pct": 0.0303,
-        "rvol": 0.97,
-        "rsi_14": 51.7,
-        "dist_52w_high_pct": -0.3139,
-        "rs_5d_vs_spy": -0.0054,
-        "avg_dollar_vol_20d": 156931976.0,
-        "high_volatility": false,
-        "trend_state": "rebound",
-        "extension_state": "normal"
-      },
-      "live_quote": {
-        "ticker": "AA",
-        "live_price": 36.6,
-        "prev_close": 35.89,
-        "gap_pct": 0.0198,
-        "session_state": "premarket",
-        "intraday_volume": 4053824.0,
-        "as_of_epoch": 1798548900,
-        "market_cap_usd": null,
-        "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+2.0%) confirming catalyst demand"
-      },
-      "insider_cluster": null,
-      "trade_plan": {
-        "setup_type": "Regulatory / Clinical Catalyst",
-        "horizon": "3–5 trading days",
-        "entry_trigger": "Enter on confirmed reclaim above prior high ($36.71) / 20-SMA ($35.94) with RVOL >= 1.5x.",
-        "stop_level": 34.95,
-        "stop_pct": 0.0451,
-        "stop_label": "Below $34.95 (-4.5%, ~1.5x ATR)",
-        "target_level": 39.9,
-        "target_pct": 0.0902,
-        "target_label": "$39.90 (+9.0%, 2:1 R:R)",
-        "rr_ratio": "2.0:1"
-      },
-      "deep_brief": null,
-      "supporting": [
-        {
-          "published_at": "2026-12-28T11:06:00+00:00",
-          "headline": "Equus Energy (ASX:EQU) Accelerates Offshore Project Approval Preparations With Alcoa",
-          "summary": "Equus Energy is accelerating offshore project approval preparations in collaboration with Alcoa.",
-          "publisher": "Kalkine",
-          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNeEo3UU5QbkNENkI2dTUtU09LdXh5aGdwcngyZjIxX2sxY1RmdVRVU0sxenBEWEFjS3JjUjJCSVJXM3ZUS0Vfcm9HclNXaktIYjJ1RkNTRkhuVmIycG5ydWQtREt6NDRHb0V1OGdyVjY1UVJ1dnVkTTRrenB3eHgyQWJVZFpGYlZWMEtqZU5UbnpHR0NmSUxUbFpiLWRVVy1jbmRXaHEwSXVvWExIQjhFMm5ZMG5Wb2M?oc=5",
-          "direction": "positive",
-          "event_type": "regulatory",
-          "confidence": 0.7,
           "source_weight": 0.3,
           "is_recap": false
         }
@@ -14040,6 +14226,121 @@
       ]
     },
     {
+      "ticker": "MMM",
+      "company": "3M",
+      "bucket": "watchlist",
+      "conviction": 2,
+      "net_direction": "positive",
+      "event_type": "product",
+      "archetype": "Product / Commercial Catalyst",
+      "materiality": "low",
+      "lead_summary": "3M plans to showcase materials for AI hardware at the CES trade show.",
+      "lead_headline": "3M to Show AI Hardware Materials at CES 2027, Jan. 6–9",
+      "lead_publisher": "StockTitan",
+      "lead_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMjcxWm5hdGg5WlltWDNldVBXbFJDMWxRaHlHcDR1ZUR1eUpSTExSQnNVQm5McDRkZ1NsbmxScEZCclFHR29UeGVtUThfWG9MMXg5TXhKd1pvMU9vLWU0cHF2dGpieHRZNDNlSnBHR0Q0NWpDdnNXWDJia0VTeVVSNlJoWTMxZk93R2tQeW13LWtVdE9hRFczUEF6bFlGNEpBRkE4X1k2NHBDcGI2Qkhtdk5lNA?oc=5",
+      "latest_published_at": "2026-12-29T13:35:00+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.75,
+      "best_source_weight": 0.3,
+      "priority_score": 0.42,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": true,
+      "cap_tier": "mega",
+      "sector": "Industrials / Transport",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "wait_watch",
+        "label": "WAIT / WATCH — Not Ready to Buy Yet",
+        "summary": "Hold off on buying right now. What is missing: Low financial materiality relative to company scale"
+      },
+      "why_now": [
+        "Constructive uptrend (above 20 & 50 SMA)"
+      ],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet",
+        "Distant timeline / speculative rumor (not immediate)"
+      ],
+      "risk_flags": [
+        "Light recent volume (RVOL 0.66x) — wait for open surge",
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "MMM",
+        "as_of_date": "2026-12-28",
+        "last_close": 189.33,
+        "prev_close": 186.99,
+        "last_open": 186.28,
+        "last_high": 189.37,
+        "last_low": 186.25,
+        "ret_1d": 0.0125,
+        "ret_5d": 0.021,
+        "gap_pct": -0.0038,
+        "sma_20": 186.97,
+        "sma_50": 182.84,
+        "sma_200": 165.7,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 3.98,
+        "atr_pct": 0.021,
+        "rvol": 0.66,
+        "rsi_14": 47.3,
+        "dist_52w_high_pct": -0.0384,
+        "rs_5d_vs_spy": 0.0056,
+        "avg_dollar_vol_20d": 539759963.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "MMM",
+        "live_price": 189.33,
+        "prev_close": 186.99,
+        "gap_pct": 0.0125,
+        "session_state": "premarket",
+        "intraday_volume": 1906549.0,
+        "as_of_epoch": 1798491602,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": {
+        "setup_type": "Product / Commercial Catalyst",
+        "horizon": "1–3 trading days",
+        "entry_trigger": "Enter on hold above prior high ($189.37) or 15m Opening Range High with RVOL >= 1.5x.",
+        "stop_level": 183.36,
+        "stop_pct": 0.0315,
+        "stop_label": "Below $183.36 (-3.1%, ~1.5x ATR)",
+        "target_level": 201.27,
+        "target_pct": 0.0631,
+        "target_label": "$201.27 (+6.3%, 2:1 R:R)",
+        "rr_ratio": "2.0:1"
+      },
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-29T13:35:00+00:00",
+          "headline": "3M to Show AI Hardware Materials at CES 2027, Jan. 6–9",
+          "summary": "3M plans to showcase materials for AI hardware at the CES trade show.",
+          "publisher": "StockTitan",
+          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMjcxWm5hdGg5WlltWDNldVBXbFJDMWxRaHlHcDR1ZUR1eUpSTExSQnNVQm5McDRkZ1NsbmxScEZCclFHR29UeGVtUThfWG9MMXg5TXhKd1pvMU9vLWU0cHF2dGpieHRZNDNlSnBHR0Q0NWpDdnNXWDJia0VTeVVSNlJoWTMxZk93R2tQeW13LWtVdE9hRFczUEF6bFlGNEpBRkE4X1k2NHBDcGI2Qkhtdk5lNA?oc=5",
+          "direction": "positive",
+          "event_type": "product",
+          "confidence": 0.75,
+          "source_weight": 0.3,
+          "is_recap": false
+        }
+      ]
+    },
+    {
       "ticker": "OZK",
       "company": "Bank OZK",
       "bucket": "watchlist",
@@ -14228,12 +14529,12 @@
       },
       "live_quote": {
         "ticker": "GS",
-        "live_price": 815.0,
+        "live_price": 816.78,
         "prev_close": 819.19,
-        "gap_pct": -0.0051,
+        "gap_pct": -0.0029,
         "session_state": "premarket",
         "intraday_volume": 973861.0,
-        "as_of_epoch": 1798548268,
+        "as_of_epoch": 1798552544,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -14243,12 +14544,12 @@
         "setup_type": "Capital / Financing Catalyst",
         "horizon": "1–3 trading days",
         "entry_trigger": "Enter on confirmed reclaim above prior high ($818.30) / 20-SMA ($813.12) with RVOL >= 1.5x.",
-        "stop_level": 787.72,
-        "stop_pct": 0.0335,
-        "stop_label": "Below $787.72 (-3.4%, ~1.5x ATR)",
-        "target_level": 869.57,
-        "target_pct": 0.067,
-        "target_label": "$869.57 (+6.7%, 2:1 R:R)",
+        "stop_level": 789.5,
+        "stop_pct": 0.0334,
+        "stop_label": "Below $789.50 (-3.3%, ~1.5x ATR)",
+        "target_level": 871.35,
+        "target_pct": 0.0668,
+        "target_label": "$871.35 (+6.7%, 2:1 R:R)",
         "rr_ratio": "2.0:1"
       },
       "deep_brief": null,
@@ -14523,12 +14824,12 @@
       "lead_headline": "American Express Cardholder Benefits Costs Jump More Than $1 Billion Amid Premium Card Race",
       "lead_publisher": "TradingView",
       "lead_url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNM2t5dXFpakJmLWdVRTZnNHBFdWs3THkzbFNoUXN2WXNNaFlLRmhfLWQ1b0xmSFVpa1dYNEY0X2pDa3VGZ1ZwTjlmVnAyNUVzMENlcE8tMkl6ZnY2TW0zMjQ0dWhpU2xHS080cWVTdHM4eDItUUZnUm9leE5XQlZGN0xkaVJ0bEpmQ2V1SGRpbDlSN1RFMnVDT1c4OUdOYUZYYTh4b0pQVWxSbDloRDZucGpaRlo3bkN0V0EwNWpoY1ZyU2xueTJJWDJuVE1VMXZkSlBmcUU0QU9WUjM4Ri03djFFUFFjcnRt?oc=5",
-      "latest_published_at": "2026-12-28T08:00:00+00:00",
-      "story_count": 3,
-      "outlet_count": 2,
+      "latest_published_at": "2026-12-28T19:42:15+00:00",
+      "story_count": 4,
+      "outlet_count": 3,
       "max_confidence": 0.9,
       "best_source_weight": 0.7,
-      "priority_score": -2.31,
+      "priority_score": -2.91,
       "has_sec_filing": false,
       "has_insider_cluster": false,
       "has_activist_13d": false,
@@ -14547,7 +14848,7 @@
       },
       "why_now": [
         "Major outlet (TradingView)",
-        "Confirmed across 2 outlets",
+        "Confirmed across 3 outlets",
         "Reclaiming 20 SMA"
       ],
       "missing_confirmations": [],
@@ -14583,12 +14884,12 @@
       },
       "live_quote": {
         "ticker": "AXP",
-        "live_price": 308.0,
+        "live_price": 306.5,
         "prev_close": 306.66,
-        "gap_pct": 0.0044,
+        "gap_pct": -0.0005,
         "session_state": "premarket",
         "intraday_volume": 2081966.0,
-        "as_of_epoch": 1798550600,
+        "as_of_epoch": 1798553265,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -14630,6 +14931,18 @@
           "direction": "negative",
           "event_type": "litigation",
           "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
+        {
+          "published_at": "2026-12-28T19:42:15+00:00",
+          "headline": "American Express Robocall Settlement: Only Non-Customers Can Claim",
+          "summary": "American Express reached a robocall class action settlement where claims are restricted to non-customers.",
+          "publisher": "Digital Boom",
+          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5vWi1UMFZFcUVhUEFnOENPYzFQdE9INjhJLXVveTRxWElzY1FUOWJ6bVhlNFprMmN3SUtMNW1WczQ1dkYtT0p0UU9iaTNCUUxaOUJEWHRvZUpkOEZ2UTlzLWlubktmREFJYnc?oc=5",
+          "direction": "negative",
+          "event_type": "litigation",
+          "confidence": 0.75,
           "source_weight": 0.3,
           "is_recap": false
         }
@@ -14825,12 +15138,12 @@
       },
       "live_quote": {
         "ticker": "BAC",
-        "live_price": 47.31,
+        "live_price": 47.25,
         "prev_close": 47.45,
-        "gap_pct": -0.0029,
+        "gap_pct": -0.0042,
         "session_state": "premarket",
         "intraday_volume": 16089572.0,
-        "as_of_epoch": 1798550996,
+        "as_of_epoch": 1798553776,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -14954,12 +15267,12 @@
       },
       "live_quote": {
         "ticker": "PFE",
-        "live_price": 26.66,
+        "live_price": 26.67,
         "prev_close": 26.71,
-        "gap_pct": -0.0017,
+        "gap_pct": -0.0015,
         "session_state": "premarket",
         "intraday_volume": 21116253.0,
-        "as_of_epoch": 1798551547,
+        "as_of_epoch": 1798553790,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -15107,12 +15420,12 @@
       },
       "live_quote": {
         "ticker": "T",
-        "live_price": 24.48,
+        "live_price": 24.53,
         "prev_close": 24.44,
-        "gap_pct": 0.0018,
+        "gap_pct": 0.0037,
         "session_state": "premarket",
         "intraday_volume": 20536645.0,
-        "as_of_epoch": 1798551301,
+        "as_of_epoch": 1798553855,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -15228,7 +15541,7 @@
         "gap_pct": 0.0026,
         "session_state": "premarket",
         "intraday_volume": 9045174.0,
-        "as_of_epoch": 1798548975,
+        "as_of_epoch": 1798548900,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -15294,6 +15607,107 @@
           "direction": "negative",
           "event_type": "litigation",
           "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": false
+        }
+      ]
+    },
+    {
+      "ticker": "PPC",
+      "company": "Pilgrim's Pride",
+      "bucket": "avoid",
+      "conviction": 53,
+      "net_direction": "negative",
+      "event_type": "litigation",
+      "archetype": "Legal / Enforcement Catalyst",
+      "materiality": "medium",
+      "lead_summary": "Pilgrim's Pride has agreed to pay $100 million to settle a class action lawsuit involving broiler chicken farmers.",
+      "lead_headline": "Pilgrim’s Pride to pay $100M in broiler chicken farmers compensation class action",
+      "lead_publisher": "Top Class Actions",
+      "lead_url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPX1ZQTUE1MlE1dmd5dmxHWEdRQlFIY2VzSEVJRHd1OERXUXNzNm84N2FpQlJvR0dxRGotSld6Z2Zzcnh3ZXF2b20zV3VENjh5V1YxbzZvVTVOeTJ0djVxN0tOY2s1ZHJXWDVpVnBMUTROQWR4c1FlV1VFMWRPU2llX1VPSlhfaFNQQUdqbjVVWHVIamVra3ZaeG5LMW10RVNuN2doT3VvZDdseGRJT2o3aUZKdnRQVGV6REZVR1BCeTdQTW5XQVNjS2ZXXzhsd2pfX1c3M2Mzem1RTWhVYzYyemdhbk1vRG8w?oc=5",
+      "latest_published_at": "2026-12-28T14:29:58+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.95,
+      "best_source_weight": 0.3,
+      "priority_score": -0.62,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "avoid",
+        "label": "VETO — Negative Catalyst",
+        "summary": "Bearish news or filing risk — avoid buying. If you already own it, review your stop-loss."
+      },
+      "why_now": [
+        "Constructive uptrend (above 20 & 50 SMA)"
+      ],
+      "missing_confirmations": [
+        "No Tier-1 wire or major outlet confirmation yet"
+      ],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "PPC",
+        "as_of_date": "2026-12-28",
+        "last_close": 30.56,
+        "prev_close": 30.09,
+        "last_open": 29.83,
+        "last_high": 30.77,
+        "last_low": 29.83,
+        "ret_1d": 0.0156,
+        "ret_5d": 0.0252,
+        "gap_pct": -0.0086,
+        "sma_20": 29.38,
+        "sma_50": 28.72,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 1.28,
+        "atr_pct": 0.0417,
+        "rvol": 1.25,
+        "rsi_14": 53.7,
+        "dist_52w_high_pct": -0.0503,
+        "rs_5d_vs_spy": 0.0098,
+        "avg_dollar_vol_20d": 28204633.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "PPC",
+        "live_price": 30.56,
+        "prev_close": 30.09,
+        "gap_pct": 0.0156,
+        "session_state": "premarket",
+        "intraday_volume": 1025332.0,
+        "as_of_epoch": 1798491600,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T14:29:58+00:00",
+          "headline": "Pilgrim’s Pride to pay $100M in broiler chicken farmers compensation class action",
+          "summary": "Pilgrim's Pride has agreed to pay $100 million to settle a class action lawsuit involving broiler chicken farmers.",
+          "publisher": "Top Class Actions",
+          "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPX1ZQTUE1MlE1dmd5dmxHWEdRQlFIY2VzSEVJRHd1OERXUXNzNm84N2FpQlJvR0dxRGotSld6Z2Zzcnh3ZXF2b20zV3VENjh5V1YxbzZvVTVOeTJ0djVxN0tOY2s1ZHJXWDVpVnBMUTROQWR4c1FlV1VFMWRPU2llX1VPSlhfaFNQQUdqbjVVWHVIamVra3ZaeG5LMW10RVNuN2doT3VvZDdseGRJT2o3aUZKdnRQVGV6REZVR1BCeTdQTW5XQVNjS2ZXXzhsd2pfX1c3M2Mzem1RTWhVYzYyemdhbk1vRG8w?oc=5",
+          "direction": "negative",
+          "event_type": "litigation",
+          "confidence": 0.95,
           "source_weight": 0.3,
           "is_recap": false
         }
@@ -15380,7 +15794,7 @@
         "gap_pct": 0.0076,
         "session_state": "premarket",
         "intraday_volume": 1749467.0,
-        "as_of_epoch": 1798546416,
+        "as_of_epoch": 1798550700,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -15836,12 +16250,12 @@
       },
       "live_quote": {
         "ticker": "SMCI",
-        "live_price": 26.55,
+        "live_price": 26.61,
         "prev_close": 27.68,
-        "gap_pct": -0.0408,
+        "gap_pct": -0.0387,
         "session_state": "premarket",
         "intraday_volume": 19385145.0,
-        "as_of_epoch": 1798551561,
+        "as_of_epoch": 1798553956,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -15939,12 +16353,12 @@
       },
       "live_quote": {
         "ticker": "CAT",
-        "live_price": 585.25,
+        "live_price": 583.32,
         "prev_close": 588.78,
-        "gap_pct": -0.006,
+        "gap_pct": -0.0093,
         "session_state": "premarket",
         "intraday_volume": 1965470.0,
-        "as_of_epoch": 1798551057,
+        "as_of_epoch": 1798553786,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -16322,12 +16736,12 @@
       },
       "live_quote": {
         "ticker": "RH",
-        "live_price": 55.13,
+        "live_price": 55.01,
         "prev_close": 56.89,
-        "gap_pct": -0.0309,
+        "gap_pct": -0.033,
         "session_state": "premarket",
         "intraday_volume": 2120266.0,
-        "as_of_epoch": 1798551506,
+        "as_of_epoch": 1798551600,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -16450,12 +16864,12 @@
       },
       "live_quote": {
         "ticker": "META",
-        "live_price": 727.03,
+        "live_price": 726.48,
         "prev_close": 736.89,
-        "gap_pct": -0.0134,
+        "gap_pct": -0.0141,
         "session_state": "premarket",
         "intraday_volume": 8686036.0,
-        "as_of_epoch": 1798551542,
+        "as_of_epoch": 1798553690,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -16906,7 +17320,7 @@
         "gap_pct": -0.0114,
         "session_state": "premarket",
         "intraday_volume": 27164663.0,
-        "as_of_epoch": 1798551523,
+        "as_of_epoch": 1798553727,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -17525,7 +17939,7 @@
         "gap_pct": -0.0121,
         "session_state": "premarket",
         "intraday_volume": 21432142.0,
-        "as_of_epoch": 1798551562,
+        "as_of_epoch": 1798553836,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -17623,12 +18037,12 @@
       },
       "live_quote": {
         "ticker": "AMAT",
-        "live_price": 299.82,
+        "live_price": 299.15,
         "prev_close": 297.52,
-        "gap_pct": 0.0077,
+        "gap_pct": 0.0055,
         "session_state": "premarket",
         "intraday_volume": 6225309.0,
-        "as_of_epoch": 1798551576,
+        "as_of_epoch": 1798553932,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -17838,12 +18252,12 @@
       },
       "live_quote": {
         "ticker": "AMKR",
-        "live_price": 30.98,
+        "live_price": 30.8,
         "prev_close": 30.58,
-        "gap_pct": 0.0131,
+        "gap_pct": 0.0072,
         "session_state": "premarket",
         "intraday_volume": 2419472.0,
-        "as_of_epoch": 1798546373,
+        "as_of_epoch": 1798553886,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -17950,7 +18364,7 @@
         "gap_pct": -0.0574,
         "session_state": "premarket",
         "intraday_volume": 48488883.0,
-        "as_of_epoch": 1798551540,
+        "as_of_epoch": 1798553945,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -18052,7 +18466,7 @@
         "gap_pct": 0.0111,
         "session_state": "premarket",
         "intraday_volume": 1060824.0,
-        "as_of_epoch": 1798540958,
+        "as_of_epoch": 1798540800,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -18274,12 +18688,12 @@
       },
       "live_quote": {
         "ticker": "BMY",
-        "live_price": 56.97,
+        "live_price": 56.87,
         "prev_close": 56.53,
-        "gap_pct": 0.0078,
+        "gap_pct": 0.006,
         "session_state": "premarket",
         "intraday_volume": 7212004.0,
-        "as_of_epoch": 1798550886,
+        "as_of_epoch": 1798553669,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -18379,12 +18793,12 @@
       },
       "live_quote": {
         "ticker": "BRK.B",
-        "live_price": 589.08,
+        "live_price": 589.23,
         "prev_close": 587.84,
-        "gap_pct": 0.0021,
+        "gap_pct": 0.0024,
         "session_state": "premarket",
         "intraday_volume": 3211049.0,
-        "as_of_epoch": 1798551534,
+        "as_of_epoch": 1798553892,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -18421,7 +18835,7 @@
       "lead_publisher": "kalkine.com",
       "lead_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQMGlaTWxJTzM4eUtWbm5lZEJENDd3OVAwT1VmOVk1bTdjbWMtbzBqT21fT0dRN1JJWF9aWVluSjNUS3cwb2FxQUZOX2U3NFEyQWE1bEpnc0pqeUdPMlNvQXJqRXhsWEhnTVFUWUFyTHRVaGhPdUFkS0p5c2NuOXU0WW5DQ0hFYWR6ZkM2eHU1RlpaYU1WQ0ItUDlMbmliQ1lKVDB3ZDUwRkdPV0xVV00yLXdNYms0MDVSS2dCYjFB?oc=5",
       "latest_published_at": "2026-12-28T13:42:00+00:00",
-      "story_count": 1,
+      "story_count": 2,
       "outlet_count": 1,
       "max_confidence": 0.85,
       "best_source_weight": 0.3,
@@ -18503,6 +18917,18 @@
           "summary": "Macquarie upgraded Boyd Gaming to an Outperform rating.",
           "publisher": "kalkine.com",
           "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQMGlaTWxJTzM4eUtWbm5lZEJENDd3OVAwT1VmOVk1bTdjbWMtbzBqT21fT0dRN1JJWF9aWVluSjNUS3cwb2FxQUZOX2U3NFEyQWE1bEpnc0pqeUdPMlNvQXJqRXhsWEhnTVFUWUFyTHRVaGhPdUFkS0p5c2NuOXU0WW5DQ0hFYWR6ZkM2eHU1RlpaYU1WQ0ItUDlMbmliQ1lKVDB3ZDUwRkdPV0xVV00yLXdNYms0MDVSS2dCYjFB?oc=5",
+          "direction": "positive",
+          "event_type": "other",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": true
+        },
+        {
+          "published_at": "2026-12-28T13:42:00+00:00",
+          "headline": "Why Boyd Gaming (NYSE:BYD) Climbed on the S&P MidCap 400",
+          "summary": "Boyd Gaming shares gained ground on the S&P MidCap 400.",
+          "publisher": "kalkine.com",
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPdU1yX1JJY1NnZmRtLUFOUkdlZzRva1EwdFJ2cmFGbDl6SjQzcElyay1JbWNPQlpXZ3pzT05fS1VpWC1FOS1HUENGcU8zM1B0blRQbERBVXd2VS1STTFSMjZuS3BjaE9XRFlteThKTk1BcHFzMlkyYnVRSVh1UW91Z2NnbHlybHRaVE1vNw?oc=5",
           "direction": "positive",
           "event_type": "other",
           "confidence": 0.85,
@@ -18634,6 +19060,108 @@
       ]
     },
     {
+      "ticker": "CAVA",
+      "company": "Cava Group",
+      "bucket": "filtered_noise",
+      "conviction": 2,
+      "net_direction": "negative",
+      "event_type": "other",
+      "archetype": "Corporate Catalyst",
+      "materiality": "low",
+      "lead_summary": "CAVA Group shares fell 2.1% to $53.21 during morning market trading.",
+      "lead_headline": "CAVA Group Shares Fall 2.1% in Morning Trading to $53.21",
+      "lead_publisher": "재경일보",
+      "lead_url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9WMXR5aUR5dFVkSTdJQ3ZReV9PMWtQbHZ6S21TdC13WHlQSjhqVG11bXlJNWFDWExxYUUtM0RFQmg0eXVGUFZRUkRKLTRpUWI4clR0WnV0U0tMRkhUUkRKQU5n?oc=5",
+      "latest_published_at": "2026-12-28T14:45:31+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.95,
+      "best_source_weight": 0.3,
+      "priority_score": -0.21,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": true,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet",
+        "Stock in downtrend (below 20 SMA $57.81 & 50 SMA)",
+        "Retrospective price recap or ex-dividend notice, not a new catalyst"
+      ],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "CAVA",
+        "as_of_date": "2026-12-28",
+        "last_close": 54.41,
+        "prev_close": 54.37,
+        "last_open": 53.44,
+        "last_high": 55.36,
+        "last_low": 53.13,
+        "ret_1d": 0.0007,
+        "ret_5d": -0.0361,
+        "gap_pct": -0.0171,
+        "sma_20": 57.81,
+        "sma_50": 56.94,
+        "sma_200": null,
+        "above_sma20": false,
+        "above_sma50": false,
+        "atr_14": 2.48,
+        "atr_pct": 0.0455,
+        "rvol": 0.81,
+        "rsi_14": 31.7,
+        "dist_52w_high_pct": -0.2033,
+        "rs_5d_vs_spy": -0.0515,
+        "avg_dollar_vol_20d": 117583891.0,
+        "high_volatility": false,
+        "trend_state": "downtrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "CAVA",
+        "live_price": 54.41,
+        "prev_close": 54.37,
+        "gap_pct": 0.0007,
+        "session_state": "premarket",
+        "intraday_volume": 1511072.0,
+        "as_of_epoch": 1798491602,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T14:45:31+00:00",
+          "headline": "CAVA Group Shares Fall 2.1% in Morning Trading to $53.21",
+          "summary": "CAVA Group shares fell 2.1% to $53.21 during morning market trading.",
+          "publisher": "재경일보",
+          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9WMXR5aUR5dFVkSTdJQ3ZReV9PMWtQbHZ6S21TdC13WHlQSjhqVG11bXlJNWFDWExxYUUtM0RFQmg0eXVGUFZRUkRKLTRpUWI4clR0WnV0U0tMRkhUUkRKQU5n?oc=5",
+          "direction": "negative",
+          "event_type": "other",
+          "confidence": 0.95,
+          "source_weight": 0.3,
+          "is_recap": true
+        }
+      ]
+    },
+    {
       "ticker": "CHYM",
       "company": "Chime Financial",
       "bucket": "filtered_noise",
@@ -18714,7 +19242,7 @@
         "gap_pct": -0.0119,
         "session_state": "premarket",
         "intraday_volume": 2084633.0,
-        "as_of_epoch": 1798546436,
+        "as_of_epoch": 1798546200,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -19304,7 +19832,7 @@
       "ticker": "DUO",
       "company": "Fangdd Network Group Ltd.",
       "bucket": "filtered_noise",
-      "conviction": 76,
+      "conviction": 61,
       "net_direction": "positive",
       "event_type": "mna",
       "archetype": "M&A / Strategic Deal",
@@ -19339,14 +19867,14 @@
         "High-materiality catalyst",
         "Tier-1 primary source (GlobeNewswire)",
         "Elevated volume participation (RVOL 86.7x)",
-        "Outperforming SPY (+8.1% 5d RS)",
-        "Constructive live gap (+10.2%) confirming catalyst demand"
+        "Outperforming SPY (+8.1% 5d RS)"
       ],
       "missing_confirmations": [
         "Stock in downtrend (below 20 SMA $4.51 & 50 SMA)",
         "20d avg dollar volume $0.48M below $2.0M floor"
       ],
       "risk_flags": [
+        "Extended live gap (+906.3%) — do not chase open; wait for VWAP/pullback hold",
         "Selective SPY regime — favor confirmed breakouts only",
         "High volatility small-cap/biotech (ATR 21.0% > 10%) — cap position size at 0.5x",
         "LIQUIDITY FILTER: 20d avg dollar volume $0.48M below $2.0M floor"
@@ -19380,15 +19908,15 @@
       },
       "live_quote": {
         "ticker": "DUO",
-        "live_price": 0.44,
+        "live_price": 4.0,
         "prev_close": 0.4,
-        "gap_pct": 0.1024,
+        "gap_pct": 9.0629,
         "session_state": "premarket",
         "intraday_volume": 17270993.0,
-        "as_of_epoch": 1798491601,
+        "as_of_epoch": 1798553884,
         "market_cap_usd": null,
-        "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+10.2%) confirming catalyst demand"
+        "gap_guard": "gap_extended",
+        "gap_note": "Extended live gap (+906.3%) — do not chase open; wait for VWAP/pullback hold"
       },
       "insider_cluster": null,
       "trade_plan": null,
@@ -19482,12 +20010,12 @@
       },
       "live_quote": {
         "ticker": "ELF",
-        "live_price": 96.4,
+        "live_price": 96.45,
         "prev_close": 96.14,
-        "gap_pct": 0.0027,
+        "gap_pct": 0.0032,
         "session_state": "premarket",
         "intraday_volume": 1360583.0,
-        "as_of_epoch": 1798535100,
+        "as_of_epoch": 1798552275,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -19748,8 +20276,8 @@
       "event_type": "financing",
       "archetype": "Capital / Financing Catalyst",
       "materiality": "low",
-      "lead_summary": "FibroBiologics raised $1.9 million in follow-on investments from a new board member and its Chief Scientific Officer.",
-      "lead_headline": "SEC 8-K/A (1.01,3.02,7.01,9.01): FibroBiologics raised $1.9 million in follow-on investments from a new board member and its Chief Scientific Officer.",
+      "lead_summary": "FibroBiologics raised $1.9 million through insider follow-on investments ahead of an upcoming interim clinical trial data readout.",
+      "lead_headline": "SEC 8-K/A (1.01,3.02,7.01,9.01): FibroBiologics raised $1.9 million through insider follow-on investments ahead of an upcoming interim clinical trial data readout.",
       "lead_publisher": "SEC EDGAR 8-K",
       "lead_url": "https://www.sec.gov/Archives/edgar/data/1958777/000119312526510697/fblg-20261217.htm",
       "latest_published_at": "2026-12-28",
@@ -19765,7 +20293,7 @@
       "is_recap_only": false,
       "is_distant_rumor": false,
       "cap_tier": "discovery",
-      "sector": "Other",
+      "sector": "Biotech / Healthcare",
       "signal_source": "8k_ex99",
       "in_my_watchlist": false,
       "size_multiplier": 0.5,
@@ -19836,8 +20364,8 @@
       "supporting": [
         {
           "published_at": "2026-12-28",
-          "headline": "SEC 8-K/A (1.01,3.02,7.01,9.01): FibroBiologics raised $1.9 million in follow-on investments from a new board member and its Chief Scientific Officer.",
-          "summary": "FibroBiologics raised $1.9 million in follow-on investments from a new board member and its Chief Scientific Officer.",
+          "headline": "SEC 8-K/A (1.01,3.02,7.01,9.01): FibroBiologics raised $1.9 million through insider follow-on investments ahead of an upcoming interim clinical trial data readout.",
+          "summary": "FibroBiologics raised $1.9 million through insider follow-on investments ahead of an upcoming interim clinical trial data readout.",
           "publisher": "SEC EDGAR 8-K",
           "url": "https://www.sec.gov/Archives/edgar/data/1958777/000119312526510697/fblg-20261217.htm",
           "direction": "positive",
@@ -19926,12 +20454,12 @@
       },
       "live_quote": {
         "ticker": "FOUR",
-        "live_price": 42.23,
+        "live_price": 42.41,
         "prev_close": 43.0,
-        "gap_pct": -0.0179,
+        "gap_pct": -0.0137,
         "session_state": "premarket",
         "intraday_volume": 979508.0,
-        "as_of_epoch": 1798550663,
+        "as_of_epoch": 1798552349,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20042,12 +20570,12 @@
       },
       "live_quote": {
         "ticker": "FSLR",
-        "live_price": 150.74,
+        "live_price": 150.04,
         "prev_close": 149.78,
-        "gap_pct": 0.0064,
+        "gap_pct": 0.0017,
         "session_state": "premarket",
         "intraday_volume": 1901517.0,
-        "as_of_epoch": 1798550472,
+        "as_of_epoch": 1798552876,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20149,7 +20677,7 @@
         "gap_pct": -0.0063,
         "session_state": "premarket",
         "intraday_volume": 5164793.0,
-        "as_of_epoch": 1798546371,
+        "as_of_epoch": 1798551152,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20185,6 +20713,107 @@
       ]
     },
     {
+      "ticker": "GATX",
+      "company": "GATX",
+      "bucket": "filtered_noise",
+      "conviction": 25,
+      "net_direction": "neutral",
+      "event_type": "management",
+      "archetype": "Leadership / Governance Shift",
+      "materiality": "medium",
+      "lead_summary": "GATX has appointed new leadership for its European rail business unit.",
+      "lead_headline": "GATX stock gets new leadership at European rail unit",
+      "lead_publisher": "AD HOC NEWS",
+      "lead_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcDRUcG8yT2QtVlhtU1lGb1M5c19FWm1RclJSQ0tCYzk1QUJMdVUyNDEySGVFX01LMVpxcUlpWGRKZ1FOUEE1TmE2LTRqSEkzUlhIdFdpR1pScm5hNFJOVGU1UHg5WHlKVmEwbzdNdDZnRlZlakNZd0FsMmNMQldqZXRiQjRZTTR3UzRVbXc4N3VBMjZ6dnY3MGNYUDM4MzJYSjJVWlg0NzlXbzBrSS12eA?oc=5",
+      "latest_published_at": "2026-12-28T23:43:35+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.85,
+      "best_source_weight": 0.3,
+      "priority_score": 0.0,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [],
+      "missing_confirmations": [
+        "No Tier-1 wire or major outlet confirmation yet",
+        "Stock in downtrend (below 20 SMA $184.21 & 50 SMA)"
+      ],
+      "risk_flags": [
+        "Light recent volume (RVOL 0.45x) — wait for open surge",
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "GATX",
+        "as_of_date": "2026-12-28",
+        "last_close": 181.33,
+        "prev_close": 181.08,
+        "last_open": 180.59,
+        "last_high": 182.27,
+        "last_low": 180.59,
+        "ret_1d": 0.0014,
+        "ret_5d": 0.033,
+        "gap_pct": -0.0027,
+        "sma_20": 184.21,
+        "sma_50": 181.67,
+        "sma_200": null,
+        "above_sma20": false,
+        "above_sma50": false,
+        "atr_14": 5.03,
+        "atr_pct": 0.0277,
+        "rvol": 0.45,
+        "rsi_14": 31.7,
+        "dist_52w_high_pct": -0.0871,
+        "rs_5d_vs_spy": 0.0176,
+        "avg_dollar_vol_20d": 42675130.0,
+        "high_volatility": false,
+        "trend_state": "downtrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "GATX",
+        "live_price": 181.33,
+        "prev_close": 181.08,
+        "gap_pct": 0.0014,
+        "session_state": "premarket",
+        "intraday_volume": 105987.0,
+        "as_of_epoch": 1798491602,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T23:43:35+00:00",
+          "headline": "GATX stock gets new leadership at European rail unit",
+          "summary": "GATX has appointed new leadership for its European rail business unit.",
+          "publisher": "AD HOC NEWS",
+          "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcDRUcG8yT2QtVlhtU1lGb1M5c19FWm1RclJSQ0tCYzk1QUJMdVUyNDEySGVFX01LMVpxcUlpWGRKZ1FOUEE1TmE2LTRqSEkzUlhIdFdpR1pScm5hNFJOVGU1UHg5WHlKVmEwbzdNdDZnRlZlakNZd0FsMmNMQldqZXRiQjRZTTR3UzRVbXc4N3VBMjZ6dnY3MGNYUDM4MzJYSjJVWlg0NzlXbzBrSS12eA?oc=5",
+          "direction": "neutral",
+          "event_type": "management",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": false
+        }
+      ]
+    },
+    {
       "ticker": "GE",
       "company": "GE Aerospace",
       "bucket": "filtered_noise",
@@ -20193,12 +20822,12 @@
       "event_type": "other",
       "archetype": "Corporate Catalyst",
       "materiality": "low",
-      "lead_summary": "A bank initiated or downgraded GE Aerospace with a rare sell rating and warned shares could drop 18%.",
-      "lead_headline": "Veteran Bank Warns GE Aerospace Stock Could Fall 18% With Rare 'Sell' Rating",
+      "lead_summary": "DZ Bank downgraded GE Aerospace ahead of its fourth-quarter earnings release and multi-year cost projections.",
+      "lead_headline": "Key facts: GE Aerospace Q4 set; DZ Bank downgrades GE; 2027 costs near $300 million projected",
       "lead_publisher": "TradingView",
-      "lead_url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOLWFyTEE2T1hkLW5Id0FBcTJhcmhWbzZVTFoxeG9vZGpuVkE0aElsWlJKWklwX1h2RlFIVXNtaF95bHgwUW5sN1RTeEhIcG5DSVpmcVdkXzZYYzk4N0JLQ0xVMDdMaWRkVm1PM3FfdEx6ZG5jR1N4WmpyR0NWQ1BUamYzQXNLUDY4bExLTTZ6dDhrLUJXMExScHZNVzduTktvY0RweDdwYmEtWG90R29mZG5xbm5rYXpwWVowdHcyZFNZOUhNR1lHdENiZ0hmUQ?oc=5",
-      "latest_published_at": "2026-12-28T16:58:28+00:00",
-      "story_count": 1,
+      "lead_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNX2Ztc1F6ZGFpTVY1aHlUTk51VzlwTlU1b01jb2JQQ21LbzRjNnowekxPLTdIdEM4NnFzSXRyQzRNOGVaWXVpMTVjcXpzOHBBaGp4QURwc0pDcWY3c0FzY1dJMngxNGNVRmwyQmN3QUN1V1JOSnpfTEhNRVoyWVJhelU5eUJQbms2MXVETnh6ZGcwR2VwbFlJbUhEb19PX0FOSFNWdTlIOUE0eTU4RUtLVGk3Q2cxT2FMNEN4UUZVWDI2cm8wZ2JtMmtLWS0wRzlJNXktMml2Q0F2ckVXaFlPS3I5T2xvdw?oc=5",
+      "latest_published_at": "2026-12-29T08:00:00+00:00",
+      "story_count": 2,
       "outlet_count": 1,
       "max_confidence": 0.85,
       "best_source_weight": 0.7,
@@ -20266,7 +20895,7 @@
         "gap_pct": -0.0018,
         "session_state": "premarket",
         "intraday_volume": 2830855.0,
-        "as_of_epoch": 1798550047,
+        "as_of_epoch": 1798549800,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20275,6 +20904,18 @@
       "trade_plan": null,
       "deep_brief": null,
       "supporting": [
+        {
+          "published_at": "2026-12-29T08:00:00+00:00",
+          "headline": "Key facts: GE Aerospace Q4 set; DZ Bank downgrades GE; 2027 costs near $300 million projected",
+          "summary": "DZ Bank downgraded GE Aerospace ahead of its fourth-quarter earnings release and multi-year cost projections.",
+          "publisher": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNX2Ztc1F6ZGFpTVY1aHlUTk51VzlwTlU1b01jb2JQQ21LbzRjNnowekxPLTdIdEM4NnFzSXRyQzRNOGVaWXVpMTVjcXpzOHBBaGp4QURwc0pDcWY3c0FzY1dJMngxNGNVRmwyQmN3QUN1V1JOSnpfTEhNRVoyWVJhelU5eUJQbms2MXVETnh6ZGcwR2VwbFlJbUhEb19PX0FOSFNWdTlIOUE0eTU4RUtLVGk3Q2cxT2FMNEN4UUZVWDI2cm8wZ2JtMmtLWS0wRzlJNXktMml2Q0F2ckVXaFlPS3I5T2xvdw?oc=5",
+          "direction": "negative",
+          "event_type": "other",
+          "confidence": 0.85,
+          "source_weight": 0.7,
+          "is_recap": true
+        },
         {
           "published_at": "2026-12-28T16:58:28+00:00",
           "headline": "Veteran Bank Warns GE Aerospace Stock Could Fall 18% With Rare 'Sell' Rating",
@@ -20365,12 +21006,12 @@
       },
       "live_quote": {
         "ticker": "GME",
-        "live_price": 21.45,
+        "live_price": 21.51,
         "prev_close": 22.22,
-        "gap_pct": -0.0347,
+        "gap_pct": -0.032,
         "session_state": "premarket",
         "intraday_volume": 5879253.0,
-        "as_of_epoch": 1798550987,
+        "as_of_epoch": 1798553562,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20712,10 +21353,10 @@
         "ticker": "HIMS",
         "live_price": 12.8,
         "prev_close": 13.26,
-        "gap_pct": -0.0347,
+        "gap_pct": -0.0345,
         "session_state": "premarket",
         "intraday_volume": 9144488.0,
-        "as_of_epoch": 1798551078,
+        "as_of_epoch": 1798553960,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -20812,12 +21453,12 @@
       },
       "live_quote": {
         "ticker": "HOG",
-        "live_price": 30.14,
+        "live_price": 30.01,
         "prev_close": 29.24,
-        "gap_pct": 0.0308,
+        "gap_pct": 0.0263,
         "session_state": "premarket",
         "intraday_volume": 1592955.0,
-        "as_of_epoch": 1798491602,
+        "as_of_epoch": 1798553008,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -21238,12 +21879,12 @@
       },
       "live_quote": {
         "ticker": "LEN",
-        "live_price": 64.11,
+        "live_price": 63.68,
         "prev_close": 63.16,
-        "gap_pct": 0.015,
+        "gap_pct": 0.0082,
         "session_state": "premarket",
         "intraday_volume": 4898787.0,
-        "as_of_epoch": 1798549200,
+        "as_of_epoch": 1798553612,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -21382,7 +22023,7 @@
       "lead_publisher": "Yahoo Finance",
       "lead_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOdUUwRFpsekMtZG13NW5kTmMtbmUtMmItWHN5QWJyc1dWMHAtWm9kQ3p0RXFmYTZjVVBZVHVyQXd0ai1tQi0xQnhhMlQxSnhOb0Y3VUEwdFhQQUNjVml0R2x2UkJhZXR0VzZkbThXaTVIQUV4QWFZY0g3Z202akxrSmx0ai14NXBPWlFjVjNfN21BQmVUamNkN2ZR?oc=5",
       "latest_published_at": "2026-12-29T11:25:00+00:00",
-      "story_count": 3,
+      "story_count": 4,
       "outlet_count": 3,
       "max_confidence": 0.85,
       "best_source_weight": 0.7,
@@ -21446,12 +22087,12 @@
       },
       "live_quote": {
         "ticker": "MP",
-        "live_price": 42.78,
+        "live_price": 42.52,
         "prev_close": 41.56,
-        "gap_pct": 0.0293,
+        "gap_pct": 0.0231,
         "session_state": "premarket",
         "intraday_volume": 30812483.0,
-        "as_of_epoch": 1798551572,
+        "as_of_epoch": 1798553969,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -21492,6 +22133,18 @@
           "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPUEloaWgwMjltaXRoX0htbnB1UGNaTW5rY3hXQlFlQlpQdnNnaGttQzRZTWQxeUZQeUhJZzRFdWpzRndBa3RuMEMyVFhJM2VaS0x4SDlpZVVzdWRkaTVrUVlVWVNSSnVNbnppc0hpdW9TMzRHa3RfZmRtT1hzX0pSaG1BOEhFUEVPaG5CZ3E1XzlMRFFmYnVQelI3Smt1OEhvT3Z3NXhDUHR6bnFHazljbWN0TGgwZ3hWY3AwNjJkSmdSdw?oc=5",
           "direction": "positive",
           "event_type": "macro",
+          "confidence": 0.75,
+          "source_weight": 0.3,
+          "is_recap": true
+        },
+        {
+          "published_at": "2026-12-28T14:30:00+00:00",
+          "headline": "Why MP Materials (NYSE:MP) Whipsawed on the NYSE Composite",
+          "summary": "MP Materials experienced volatile trading sessions on the NYSE Composite.",
+          "publisher": "kalkine.com",
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOSm9uMWZVQlphT2s0RUFJZFlpTjZaX0ZmZHZsdGtnRnlkb1g0cjRZcVlHVVN5S0pXMUl2TmdveFRhNTdPSktySTdUbXZKN09pb0VsakppQ1c1QlNoT2JVNzVwRVZUZTNwZHpXODQ3aDVlV1lMWUhuc2Zmd1RzUFRmc0dYYVg0WlFKUWJFaXZINHI?oc=5",
+          "direction": "unclear",
+          "event_type": "other",
           "confidence": 0.75,
           "source_weight": 0.3,
           "is_recap": true
@@ -21573,12 +22226,12 @@
       },
       "live_quote": {
         "ticker": "MSFT",
-        "live_price": 464.87,
+        "live_price": 465.38,
         "prev_close": 466.63,
-        "gap_pct": -0.0038,
+        "gap_pct": -0.0027,
         "session_state": "premarket",
         "intraday_volume": 11003117.0,
-        "as_of_epoch": 1798551541,
+        "as_of_epoch": 1798553950,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -21610,6 +22263,225 @@
           "confidence": 0.85,
           "source_weight": 0.3,
           "is_recap": true
+        }
+      ]
+    },
+    {
+      "ticker": "NFG",
+      "company": "National Fuel Gas",
+      "bucket": "filtered_noise",
+      "conviction": 12,
+      "net_direction": "neutral",
+      "event_type": "financing",
+      "archetype": "Capital / Financing Catalyst",
+      "materiality": "low",
+      "lead_summary": "National Fuel Gas announced a quarterly dividend of $0.56 per share.",
+      "lead_headline": "National Fuel Gas Company (NYSE:NFG) Plans Quarterly Dividend of $0.56",
+      "lead_publisher": "MarketBeat",
+      "lead_url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOS242OUZTRVlsLXo4cThmYWJEaUV2RFQ1azVJS1ZrU3hCcWI5Vm4zeGQ4SWgxRVRuRVJLMW9xU2FWNjY4X0tTUTY3Z2tLLUpDMFdySGh5Tm1idlhwMi1Rd1p4b2FHd1FCSnF3V3JIUEM3bDZ5ODhTN3ZJNG1YSGFzbHZnZEVLMGpMYmpJLWFYVm9tenhnSlpYRGdCaTJLeVVtZUl5SkprODNDVlpQTnJFMU1sQ05LWGNMVWJ1WEJEak4xd2xtamZYaA?oc=5",
+      "latest_published_at": "2026-12-29T13:34:04+00:00",
+      "story_count": 2,
+      "outlet_count": 2,
+      "max_confidence": 0.9,
+      "best_source_weight": 0.3,
+      "priority_score": 0.0,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Energy",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [
+        "Confirmed across 2 outlets",
+        "Outperforming SPY (+2.1% 5d RS)"
+      ],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet",
+        "Stock in downtrend (below 20 SMA $71.30 & 50 SMA)"
+      ],
+      "risk_flags": [
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "NFG",
+        "as_of_date": "2026-12-28",
+        "last_close": 70.34,
+        "prev_close": 71.05,
+        "last_open": 71.07,
+        "last_high": 71.1,
+        "last_low": 70.3,
+        "ret_1d": -0.01,
+        "ret_5d": 0.0369,
+        "gap_pct": 0.0003,
+        "sma_20": 71.3,
+        "sma_50": 74.79,
+        "sma_200": null,
+        "above_sma20": false,
+        "above_sma50": false,
+        "atr_14": 1.5,
+        "atr_pct": 0.0213,
+        "rvol": 0.9,
+        "rsi_14": 38.5,
+        "dist_52w_high_pct": -0.1661,
+        "rs_5d_vs_spy": 0.0215,
+        "avg_dollar_vol_20d": 73591626.0,
+        "high_volatility": false,
+        "trend_state": "downtrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "NFG",
+        "live_price": 70.34,
+        "prev_close": 71.05,
+        "gap_pct": -0.01,
+        "session_state": "premarket",
+        "intraday_volume": 754507.0,
+        "as_of_epoch": 1798491602,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-29T13:34:04+00:00",
+          "headline": "National Fuel Gas Company (NYSE:NFG) Plans Quarterly Dividend of $0.56",
+          "summary": "National Fuel Gas announced a quarterly dividend of $0.56 per share.",
+          "publisher": "MarketBeat",
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOS242OUZTRVlsLXo4cThmYWJEaUV2RFQ1azVJS1ZrU3hCcWI5Vm4zeGQ4SWgxRVRuRVJLMW9xU2FWNjY4X0tTUTY3Z2tLLUpDMFdySGh5Tm1idlhwMi1Rd1p4b2FHd1FCSnF3V3JIUEM3bDZ5ODhTN3ZJNG1YSGFzbHZnZEVLMGpMYmpJLWFYVm9tenhnSlpYRGdCaTJLeVVtZUl5SkprODNDVlpQTnJFMU1sQ05LWGNMVWJ1WEJEak4xd2xtamZYaA?oc=5",
+          "direction": "neutral",
+          "event_type": "financing",
+          "confidence": 0.9,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
+        {
+          "published_at": "2026-12-29T13:13:00+00:00",
+          "headline": "With Seneca Resources Set to Be Separated, National Fuel Gas (NYSE:NFG) Declares USD 0.555 Going Ex December 31",
+          "summary": "National Fuel Gas declared a dividend of $0.555 per share with an ex-dividend date of December 31.",
+          "publisher": "kalkine.ca",
+          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQOHNjeVJ2b3ZPUzBjV2RNNk1yTEJ6aklRalYxNHFHQ1FQZTZZa09tZTRQZW1MRGlrWktNeFNRN3V2V0NYOWktakVmSDhCbDNNUnI0RjdseUJGeEhNQUNna0dHMlp1RThtV3lUenROcWRCV0lWZ2RKaHIzSW5yUEVDWlFwTUVWaFBZRkdKUmlIYkd3a043SlZDc1NLSGYzazg0ei1fRXBraExRYmxmbVl4TmxEdFFJNTlWMnlmVVpnMl8xeFlfamZ6YV9IWGRQUkloZzhvTzNJQVNVZXZSalFz?oc=5",
+          "direction": "neutral",
+          "event_type": "financing",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": true
+        }
+      ]
+    },
+    {
+      "ticker": "NLY",
+      "company": "Annaly Capital Management",
+      "bucket": "filtered_noise",
+      "conviction": 30,
+      "net_direction": "neutral",
+      "event_type": "financing",
+      "archetype": "Capital / Financing Catalyst",
+      "materiality": "low",
+      "lead_summary": "Annaly Capital Management will go ex-dividend on December 31 with a $0.75 per share payout.",
+      "lead_headline": "Annaly Capital Management (NYSE:NLY) Goes Ex-Dividend December 31 With a USD 0.75 Payout: What Supports It",
+      "lead_publisher": "kalkine.ca",
+      "lead_url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQRFYxd3F3NXZfT2JhSkxwVHN0Wng3MjlLUE01UnZpSDI3bjA2T2wzeS0tZld0bGhXUURsbU5qX196ZXotNXRkWXhlQ3NnRm1Uc2xyVmtZQXlIZWFvQmoxbHRRX1o5SEdCTUVFZWR2bWRCYUc5OUJ4OWhzcjhhLWp3azdDYXN3R2tWV1p1dkp1Vk9EOTNZRVFRcDNGVTZtVWw5SGEyNGhtd2dmQnhkcl9XSWxqYTZEc2UzVHFXNXZyUVJoUG5DQmxaTHQ3c0RUdTcxaWtkS3BHT0E?oc=5",
+      "latest_published_at": "2026-12-29T13:13:00+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.9,
+      "best_source_weight": 0.3,
+      "priority_score": 0.0,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Financials",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [
+        "Constructive uptrend (above 20 & 50 SMA)"
+      ],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet"
+      ],
+      "risk_flags": [
+        "Light recent volume (RVOL 0.66x) — wait for open surge",
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "NLY",
+        "as_of_date": "2026-12-28",
+        "last_close": 18.04,
+        "prev_close": 18.2,
+        "last_open": 18.17,
+        "last_high": 18.25,
+        "last_low": 17.97,
+        "ret_1d": -0.0088,
+        "ret_5d": 0.0297,
+        "gap_pct": -0.0016,
+        "sma_20": 17.64,
+        "sma_50": 17.87,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 0.39,
+        "atr_pct": 0.0217,
+        "rvol": 0.66,
+        "rsi_14": 61.7,
+        "dist_52w_high_pct": -0.2214,
+        "rs_5d_vs_spy": 0.0143,
+        "avg_dollar_vol_20d": 292396465.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "NLY",
+        "live_price": 18.06,
+        "prev_close": 18.2,
+        "gap_pct": -0.0076,
+        "session_state": "premarket",
+        "intraday_volume": 10187067.0,
+        "as_of_epoch": 1798552627,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-29T13:13:00+00:00",
+          "headline": "Annaly Capital Management (NYSE:NLY) Goes Ex-Dividend December 31 With a USD 0.75 Payout: What Supports It",
+          "summary": "Annaly Capital Management will go ex-dividend on December 31 with a $0.75 per share payout.",
+          "publisher": "kalkine.ca",
+          "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQRFYxd3F3NXZfT2JhSkxwVHN0Wng3MjlLUE01UnZpSDI3bjA2T2wzeS0tZld0bGhXUURsbU5qX196ZXotNXRkWXhlQ3NnRm1Uc2xyVmtZQXlIZWFvQmoxbHRRX1o5SEdCTUVFZWR2bWRCYUc5OUJ4OWhzcjhhLWp3azdDYXN3R2tWV1p1dkp1Vk9EOTNZRVFRcDNGVTZtVWw5SGEyNGhtd2dmQnhkcl9XSWxqYTZEc2UzVHFXNXZyUVJoUG5DQmxaTHQ3c0RUdTcxaWtkS3BHT0E?oc=5",
+          "direction": "neutral",
+          "event_type": "financing",
+          "confidence": 0.9,
+          "source_weight": 0.3,
+          "is_recap": false
         }
       ]
     },
@@ -21756,7 +22628,7 @@
       "why_now": [
         "Major outlet (TradingView)",
         "Reclaiming 20 SMA",
-        "Constructive live gap (+2.9%) confirming catalyst demand"
+        "Constructive live gap (+3.0%) confirming catalyst demand"
       ],
       "missing_confirmations": [
         "Low financial materiality relative to company scale",
@@ -21794,15 +22666,15 @@
       },
       "live_quote": {
         "ticker": "NXT",
-        "live_price": 77.11,
+        "live_price": 77.21,
         "prev_close": 74.97,
-        "gap_pct": 0.0285,
+        "gap_pct": 0.0298,
         "session_state": "premarket",
         "intraday_volume": 1579838.0,
-        "as_of_epoch": 1798546416,
+        "as_of_epoch": 1798552744,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+2.9%) confirming catalyst demand"
+        "gap_note": "Constructive live gap (+3.0%) confirming catalyst demand"
       },
       "insider_cluster": null,
       "trade_plan": null,
@@ -22026,10 +22898,10 @@
         "ticker": "OPEN",
         "live_price": 1.14,
         "prev_close": 1.19,
-        "gap_pct": -0.0413,
+        "gap_pct": -0.0418,
         "session_state": "premarket",
         "intraday_volume": 29469198.0,
-        "as_of_epoch": 1798551507,
+        "as_of_epoch": 1798553894,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -22579,12 +23451,12 @@
       },
       "live_quote": {
         "ticker": "PINS",
-        "live_price": 20.51,
+        "live_price": 20.2,
         "prev_close": 20.61,
-        "gap_pct": -0.0049,
+        "gap_pct": -0.0199,
         "session_state": "premarket",
         "intraday_volume": 6782506.0,
-        "as_of_epoch": 1798491744,
+        "as_of_epoch": 1798552358,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -22829,9 +23701,9 @@
       "lead_headline": "Snapdragon 7 Gen 6: Qualcomm may keep old CPU cores",
       "lead_publisher": "gizchina.net",
       "lead_url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNRTA4cmZrNEpjMXNkTDc0WVp5YmI4YUlHTnhrVnQxN09CVzZOX2hjRDRwd0RieENVSFNLVDJWU2Jtd3V3OFhYZzFDQ0Y0anNBYmY4RzJBMlhXZmFteEZVUVZOWTBCYjU3aHJvUExxZzFtSFA3d1pQS0FnaEN3TkpqdE9VU3BlR0NhUzJkaENkcUZNemRXRXNQUmpHNUsycHBYdHVYdW9BNGJQcTNPUGJmQ0ViNGlYUFVieXJZR01rRmxzVXVDTmxGWg?oc=5",
-      "latest_published_at": "2026-12-27T19:24:27+00:00",
-      "story_count": 1,
-      "outlet_count": 1,
+      "latest_published_at": "2026-12-28T17:07:00+00:00",
+      "story_count": 2,
+      "outlet_count": 2,
       "max_confidence": 0.65,
       "best_source_weight": 0.3,
       "priority_score": 0.0,
@@ -22852,6 +23724,7 @@
         "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
       },
       "why_now": [
+        "Confirmed across 2 outlets",
         "Reclaiming 20 SMA"
       ],
       "missing_confirmations": [
@@ -22893,12 +23766,12 @@
       },
       "live_quote": {
         "ticker": "QCOM",
-        "live_price": 162.84,
+        "live_price": 162.75,
         "prev_close": 164.86,
-        "gap_pct": -0.0123,
+        "gap_pct": -0.0128,
         "session_state": "premarket",
         "intraday_volume": 4254157.0,
-        "as_of_epoch": 1798550649,
+        "as_of_epoch": 1798552548,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -22918,6 +23791,18 @@
           "confidence": 0.65,
           "source_weight": 0.3,
           "is_recap": false
+        },
+        {
+          "published_at": "2026-12-28T17:07:00+00:00",
+          "headline": "QUALCOMM Incorporated Shares Decline as Investor Focus Shifts to Smartphone Market Sensitivity",
+          "summary": "Qualcomm shares declined as investor focus turned toward its exposure and sensitivity to the smartphone market.",
+          "publisher": "재경일보",
+          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5mWm1UUTFOWGNIMUFLTnNzZWtQYTltWmp2X1RNWDBaRDBZcFhnMzlDdW9OaGwzUDc0a2NXclozZXhLMl9DVFlYVDQydFh4Mm95VklLSzJrWUx4Q3JEZTdNQ09B?oc=5",
+          "direction": "negative",
+          "event_type": "other",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": true
         }
       ]
     },
@@ -23191,7 +24076,7 @@
         "Healthy pullback above 50 SMA",
         "Outperforming SPY (+13.4% 5d RS)",
         "Form 4 insider cluster buy: 1 insider(s) bought $5,775,000 on open market",
-        "Constructive live gap (+16.9%) confirming catalyst demand"
+        "Constructive live gap (+19.7%) confirming catalyst demand"
       ],
       "missing_confirmations": [
         "Price $0.88 below $3.00 floor"
@@ -23229,15 +24114,15 @@
       },
       "live_quote": {
         "ticker": "SAGT",
-        "live_price": 0.95,
+        "live_price": 0.97,
         "prev_close": 0.81,
-        "gap_pct": 0.1685,
+        "gap_pct": 0.1974,
         "session_state": "premarket",
         "intraday_volume": 97832.0,
-        "as_of_epoch": 1798551574,
+        "as_of_epoch": 1798553946,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
-        "gap_note": "Constructive live gap (+16.9%) confirming catalyst demand"
+        "gap_note": "Constructive live gap (+19.7%) confirming catalyst demand"
       },
       "insider_cluster": {
         "ticker": "SAGT",
@@ -23277,18 +24162,18 @@
       "ticker": "SFM",
       "company": "Sprouts Farmers Market",
       "bucket": "filtered_noise",
-      "conviction": 6,
+      "conviction": 12,
       "net_direction": "neutral",
       "event_type": "financing",
       "archetype": "Capital / Financing Catalyst",
       "materiality": "low",
-      "lead_summary": "FMR LLC and Johnson disclosed a 5.5% passive stake in Sprouts Farmers Market via an amended Schedule 13G filing.",
-      "lead_headline": "FMR LLC and Johnson Report 5.5% Stake in Sprouts Farmers Market | SFM SEC Filing - Form SCHEDULE 13G/A",
-      "lead_publisher": "StockTitan",
-      "lead_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOMUl0U1RGMFNuX00zZ3EtMWZ2RmdmV3pzLWlrVEtORUxOSk0yQnptV04xc2tubXlFSk9Ya1daZWlHcDlmUDYxaXFERGtJZkRJdW5UT1d5S2hXa1VvYjgtWlpVR2JsUWc2bnZod3I1aGd0RGZBSDlYOTBacFJaeHFlbGpqV05jZmJCR0cyZkwzdHhCMW01T05nWUtoNTU3aF9ySms1emhMTUZXX1J0Q3FtbG16cnl4NU5ETmRreElGYzc3NGJmcTRXYW13?oc=5",
-      "latest_published_at": "2026-12-28T19:33:10+00:00",
-      "story_count": 1,
-      "outlet_count": 1,
+      "lead_summary": "FMR LLC and Abigail P. Johnson disclosed a 5.5% ownership stake in Sprouts Farmers Market.",
+      "lead_headline": "FMR LLC and Abigail P. Johnson Reveal 5.5% Ownership Stake in Sprouts Farmers Market",
+      "lead_publisher": "Kalkine Media",
+      "lead_url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQSjZueXAyZ3RxOVNBOTVVZVJ4YjhvME9xZGdCZWZ2enZfa05wVDRyS01HakRzM1Qyd0t6V1VSUnh6N1pXUTExck83anNMV2RGUVhTeVhyR3gxZUhHMFRIQXdYSkt2X2FwQVNLU2p3N2VzSUlEcUtNZUhVSDVGMlY0aDAtRm9ncGRFTG9jZDhCZ1ZUYmlqX25NbzdUMi1vNlRJakFjZnhVLXpkZE5oLVNfNnFnUm91SkRaTktxY0pBV0N3ck03X05n?oc=5",
+      "latest_published_at": "2026-12-28T19:39:35+00:00",
+      "story_count": 2,
+      "outlet_count": 2,
       "max_confidence": 0.85,
       "best_source_weight": 0.3,
       "priority_score": 0.0,
@@ -23309,6 +24194,7 @@
         "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
       },
       "why_now": [
+        "Confirmed across 2 outlets",
         "Outperforming SPY (+2.5% 5d RS)"
       ],
       "missing_confirmations": [
@@ -23348,12 +24234,12 @@
       },
       "live_quote": {
         "ticker": "SFM",
-        "live_price": 49.36,
+        "live_price": 49.75,
         "prev_close": 49.56,
-        "gap_pct": -0.004,
+        "gap_pct": 0.0038,
         "session_state": "premarket",
         "intraday_volume": 1497130.0,
-        "as_of_epoch": 1798491600,
+        "as_of_epoch": 1798550709,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -23362,6 +24248,18 @@
       "trade_plan": null,
       "deep_brief": null,
       "supporting": [
+        {
+          "published_at": "2026-12-28T19:39:35+00:00",
+          "headline": "FMR LLC and Abigail P. Johnson Reveal 5.5% Ownership Stake in Sprouts Farmers Market",
+          "summary": "FMR LLC and Abigail P. Johnson disclosed a 5.5% ownership stake in Sprouts Farmers Market.",
+          "publisher": "Kalkine Media",
+          "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQSjZueXAyZ3RxOVNBOTVVZVJ4YjhvME9xZGdCZWZ2enZfa05wVDRyS01HakRzM1Qyd0t6V1VSUnh6N1pXUTExck83anNMV2RGUVhTeVhyR3gxZUhHMFRIQXdYSkt2X2FwQVNLU2p3N2VzSUlEcUtNZUhVSDVGMlY0aDAtRm9ncGRFTG9jZDhCZ1ZUYmlqX25NbzdUMi1vNlRJakFjZnhVLXpkZE5oLVNfNnFnUm91SkRaTktxY0pBV0N3ck03X05n?oc=5",
+          "direction": "neutral",
+          "event_type": "financing",
+          "confidence": 0.85,
+          "source_weight": 0.3,
+          "is_recap": false
+        },
         {
           "published_at": "2026-12-28T19:33:10+00:00",
           "headline": "FMR LLC and Johnson Report 5.5% Stake in Sprouts Farmers Market | SFM SEC Filing - Form SCHEDULE 13G/A",
@@ -23584,6 +24482,219 @@
       ]
     },
     {
+      "ticker": "SLM",
+      "company": "SLM Corp",
+      "bucket": "filtered_noise",
+      "conviction": 2,
+      "net_direction": "negative",
+      "event_type": "other",
+      "archetype": "Corporate Catalyst",
+      "materiality": "low",
+      "lead_summary": "JPMorgan Chase issued a Sell rating on SLM Corp.",
+      "lead_headline": "SLM Corp.: Sell by JPMorgan Chase Co (Jul 13, 2026)",
+      "lead_publisher": "www.sharewise.com",
+      "lead_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQeW43ME9VSmk4TjNsZEQ0dzdKSmVZUVBBaV9WRURoUHRCWF9hM3JhR3Z0Tzh0dXJqQ3VXU3pBc25hTU5BSW9Ja2s5emlXNDRPUVpfa2hZSm4xNzJlVkZ3aGc0cV8ydnZjSUNlV05jb1p1djZTVTlncUVrcFpRbnhtell0UQ?oc=5",
+      "latest_published_at": "2026-12-28T15:52:43+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.9,
+      "best_source_weight": 0.3,
+      "priority_score": -0.21,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": true,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Financials",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet",
+        "Stock in downtrend (below 20 SMA $15.40 & 50 SMA)",
+        "Retrospective price recap or ex-dividend notice, not a new catalyst"
+      ],
+      "risk_flags": [
+        "Light recent volume (RVOL 0.43x) — wait for open surge",
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "SLM",
+        "as_of_date": "2026-12-28",
+        "last_close": 15.29,
+        "prev_close": 15.52,
+        "last_open": 15.39,
+        "last_high": 15.58,
+        "last_low": 15.19,
+        "ret_1d": -0.0148,
+        "ret_5d": 0.0269,
+        "gap_pct": -0.0084,
+        "sma_20": 15.4,
+        "sma_50": 17.01,
+        "sma_200": null,
+        "above_sma20": false,
+        "above_sma50": false,
+        "atr_14": 0.66,
+        "atr_pct": 0.0429,
+        "rvol": 0.43,
+        "rsi_14": 48.1,
+        "dist_52w_high_pct": -0.4383,
+        "rs_5d_vs_spy": 0.0115,
+        "avg_dollar_vol_20d": 52693450.0,
+        "high_volatility": false,
+        "trend_state": "downtrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "SLM",
+        "live_price": 15.29,
+        "prev_close": 15.52,
+        "gap_pct": -0.0148,
+        "session_state": "premarket",
+        "intraday_volume": 1470280.0,
+        "as_of_epoch": 1798491600,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-28T15:52:43+00:00",
+          "headline": "SLM Corp.: Sell by JPMorgan Chase Co (Jul 13, 2026)",
+          "summary": "JPMorgan Chase issued a Sell rating on SLM Corp.",
+          "publisher": "www.sharewise.com",
+          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQeW43ME9VSmk4TjNsZEQ0dzdKSmVZUVBBaV9WRURoUHRCWF9hM3JhR3Z0Tzh0dXJqQ3VXU3pBc25hTU5BSW9Ja2s5emlXNDRPUVpfa2hZSm4xNzJlVkZ3aGc0cV8ydnZjSUNlV05jb1p1djZTVTlncUVrcFpRbnhtell0UQ?oc=5",
+          "direction": "negative",
+          "event_type": "other",
+          "confidence": 0.9,
+          "source_weight": 0.3,
+          "is_recap": true
+        }
+      ]
+    },
+    {
+      "ticker": "SOC",
+      "company": "Sable Offshore Corp.",
+      "bucket": "filtered_noise",
+      "conviction": 80,
+      "net_direction": "positive",
+      "event_type": "mna",
+      "archetype": "M&A / Strategic Deal",
+      "materiality": "high",
+      "lead_summary": "Sable Offshore closed an approximately $101.9 million private placement priced at a 52% premium and satisfied conditions for credit facility amendments.",
+      "lead_headline": "SEC 8-K/A (1.01,2.03,3.02,7.01,9.01): Sable Offshore closed an approximately $101.9 million private placement priced at a 52% premium and satisfied conditions for credit facility amendments.",
+      "lead_publisher": "SEC EDGAR 8-K",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/1831481/000183148126000137/socc-20261222.htm",
+      "latest_published_at": "2026-12-29",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.9,
+      "best_source_weight": 0.95,
+      "priority_score": 1.98,
+      "has_sec_filing": true,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "8k_ex99",
+      "in_my_watchlist": false,
+      "size_multiplier": 0.5,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Too Small / Illiquid",
+        "summary": "Filtered out automatically for safety: Sell-the-news live drop (-10.3%) despite positive catalyst — wait for price reclaim"
+      },
+      "why_now": [
+        "High-materiality catalyst",
+        "Tier-1 primary source (SEC EDGAR 8-K)",
+        "Backed by recent SEC 8-K filing",
+        "Reclaiming 20 SMA",
+        "Elevated volume participation (RVOL 2.5x)",
+        "Outperforming SPY (+24.5% 5d RS)"
+      ],
+      "missing_confirmations": [
+        "Sell-the-news live drop (-10.3%) despite positive catalyst — wait for price reclaim",
+        "Price $0.64 below $3.00 floor"
+      ],
+      "risk_flags": [
+        "Sell-the-news live drop (-10.3%) despite positive catalyst — wait for price reclaim",
+        "Selective SPY regime — favor confirmed breakouts only",
+        "High volatility small-cap/biotech (ATR 21.9% > 10%) — cap position size at 0.5x",
+        "LIQUIDITY FILTER: Price $0.64 below $3.00 floor"
+      ],
+      "market": {
+        "ticker": "SOC",
+        "as_of_date": "2026-12-28",
+        "last_close": 0.64,
+        "prev_close": 0.74,
+        "last_open": 0.81,
+        "last_high": 0.81,
+        "last_low": 0.61,
+        "ret_1d": -0.125,
+        "ret_5d": 0.2603,
+        "gap_pct": 0.0978,
+        "sma_20": 0.6,
+        "sma_50": 1.31,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": false,
+        "atr_14": 0.14,
+        "atr_pct": 0.2187,
+        "rvol": 2.46,
+        "rsi_14": 50.7,
+        "dist_52w_high_pct": -0.8803,
+        "rs_5d_vs_spy": 0.2449,
+        "avg_dollar_vol_20d": 16775055.0,
+        "high_volatility": true,
+        "trend_state": "rebound",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "SOC",
+        "live_price": 0.66,
+        "prev_close": 0.74,
+        "gap_pct": -0.1031,
+        "session_state": "premarket",
+        "intraday_volume": 58848877.0,
+        "as_of_epoch": 1798553850,
+        "market_cap_usd": null,
+        "gap_guard": "sell_the_news",
+        "gap_note": "Sell-the-news live drop (-10.3%) despite positive catalyst — wait for price reclaim"
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-29",
+          "headline": "SEC 8-K/A (1.01,2.03,3.02,7.01,9.01): Sable Offshore closed an approximately $101.9 million private placement priced at a 52% premium and satisfied conditions for credit facility amendments.",
+          "summary": "Sable Offshore closed an approximately $101.9 million private placement priced at a 52% premium and satisfied conditions for credit facility amendments.",
+          "publisher": "SEC EDGAR 8-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1831481/000183148126000137/socc-20261222.htm",
+          "direction": "positive",
+          "event_type": "mna",
+          "confidence": 0.9,
+          "source_weight": 0.95,
+          "is_recap": false
+        }
+      ]
+    },
+    {
       "ticker": "STWD",
       "company": "Starwood Property Trust",
       "bucket": "filtered_noise",
@@ -23659,12 +24770,12 @@
       },
       "live_quote": {
         "ticker": "STWD",
-        "live_price": 11.39,
+        "live_price": 11.38,
         "prev_close": 11.3,
-        "gap_pct": 0.008,
+        "gap_pct": 0.0071,
         "session_state": "premarket",
         "intraday_volume": 6402598.0,
-        "as_of_epoch": 1798549145,
+        "as_of_epoch": 1798552656,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -23770,7 +24881,7 @@
         "gap_pct": -0.0011,
         "session_state": "premarket",
         "intraday_volume": 582977.0,
-        "as_of_epoch": 1798547700,
+        "as_of_epoch": 1798551000,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -24021,12 +25132,12 @@
       },
       "live_quote": {
         "ticker": "TGT",
-        "live_price": 161.52,
+        "live_price": 161.53,
         "prev_close": 157.95,
-        "gap_pct": 0.0226,
+        "gap_pct": 0.0227,
         "session_state": "premarket",
         "intraday_volume": 3960981.0,
-        "as_of_epoch": 1798547274,
+        "as_of_epoch": 1798551059,
         "market_cap_usd": null,
         "gap_guard": "breakaway_gap",
         "gap_note": "Constructive live gap (+2.3%) confirming catalyst demand"
@@ -24246,12 +25357,12 @@
       },
       "live_quote": {
         "ticker": "TSLA",
-        "live_price": 385.04,
+        "live_price": 384.51,
         "prev_close": 393.52,
-        "gap_pct": -0.0215,
+        "gap_pct": -0.0229,
         "session_state": "premarket",
         "intraday_volume": 21754201.0,
-        "as_of_epoch": 1798551563,
+        "as_of_epoch": 1798553971,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -24477,12 +25588,12 @@
       },
       "live_quote": {
         "ticker": "UNH",
-        "live_price": 355.0,
+        "live_price": 355.07,
         "prev_close": 350.35,
-        "gap_pct": 0.0133,
+        "gap_pct": 0.0135,
         "session_state": "premarket",
         "intraday_volume": 3565017.0,
-        "as_of_epoch": 1798551510,
+        "as_of_epoch": 1798553405,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -24758,7 +25869,7 @@
         "gap_pct": 0.0123,
         "session_state": "premarket",
         "intraday_volume": 1109094.0,
-        "as_of_epoch": 1798547700,
+        "as_of_epoch": 1798552334,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -24922,6 +26033,109 @@
       ]
     },
     {
+      "ticker": "WCC",
+      "company": "WESCO International",
+      "bucket": "filtered_noise",
+      "conviction": 24,
+      "net_direction": "neutral",
+      "event_type": "management",
+      "archetype": "Leadership / Governance Shift",
+      "materiality": "low",
+      "lead_summary": "Recent insider trading activity was reported for Wesco International Inc.",
+      "lead_headline": "Wesco International Inc Insider Trading Activity",
+      "lead_publisher": "StockTitan",
+      "lead_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOdnRrcHNGU3hGUzJsbE1wLUlCX192bkhzdFNmYWVXcmxIVXg2YXFSM3oyR2d2S3RTUjd1N3lZbUF0VUFQNmNTVzdCVEwyZjZFM0dNUHRUUlR5OEV3c2oyNW43UWI3Qk1FbmhwOVZNQi1nSDVXdWY0cGp2LTRXckxzVlVZTmxTa2pwdUxId2l4dkwxX3cyNzlGTWlfMHhnLTZ4QzhwMHkxVGlfOEtoZURiS29rYzBNSUE?oc=5",
+      "latest_published_at": "2026-12-29T05:38:05+00:00",
+      "story_count": 1,
+      "outlet_count": 1,
+      "max_confidence": 0.7,
+      "best_source_weight": 0.3,
+      "priority_score": 0.0,
+      "has_sec_filing": false,
+      "has_insider_cluster": false,
+      "has_activist_13d": false,
+      "has_dilution_risk": false,
+      "is_recap_only": false,
+      "is_distant_rumor": false,
+      "cap_tier": "mid",
+      "sector": "Other",
+      "signal_source": "news",
+      "in_my_watchlist": false,
+      "size_multiplier": 1.0,
+      "action_verdict": {
+        "code": "skip",
+        "label": "SKIP — Recap / Routine Noise",
+        "summary": "No fresh actionable catalyst (already-priced-in move, transcript, or routine notice)."
+      },
+      "why_now": [
+        "Constructive uptrend (above 20 & 50 SMA)"
+      ],
+      "missing_confirmations": [
+        "Low financial materiality relative to company scale",
+        "No Tier-1 wire or major outlet confirmation yet"
+      ],
+      "risk_flags": [
+        "Light recent volume (RVOL 0.38x) — wait for open surge",
+        "Selective SPY regime — favor confirmed breakouts only"
+      ],
+      "market": {
+        "ticker": "WCC",
+        "as_of_date": "2026-12-28",
+        "last_close": 321.69,
+        "prev_close": 320.98,
+        "last_open": 320.12,
+        "last_high": 322.32,
+        "last_low": 319.0,
+        "ret_1d": 0.0022,
+        "ret_5d": 0.0051,
+        "gap_pct": -0.0027,
+        "sma_20": 313.91,
+        "sma_50": 318.56,
+        "sma_200": null,
+        "above_sma20": true,
+        "above_sma50": true,
+        "atr_14": 9.95,
+        "atr_pct": 0.0309,
+        "rvol": 0.38,
+        "rsi_14": 57.2,
+        "dist_52w_high_pct": -0.1723,
+        "rs_5d_vs_spy": -0.0103,
+        "avg_dollar_vol_20d": 160011798.0,
+        "high_volatility": false,
+        "trend_state": "uptrend",
+        "extension_state": "normal"
+      },
+      "live_quote": {
+        "ticker": "WCC",
+        "live_price": 321.21,
+        "prev_close": 320.98,
+        "gap_pct": 0.0007,
+        "session_state": "premarket",
+        "intraday_volume": 195706.0,
+        "as_of_epoch": 1798553061,
+        "market_cap_usd": null,
+        "gap_guard": "normal",
+        "gap_note": null
+      },
+      "insider_cluster": null,
+      "trade_plan": null,
+      "deep_brief": null,
+      "supporting": [
+        {
+          "published_at": "2026-12-29T05:38:05+00:00",
+          "headline": "Wesco International Inc Insider Trading Activity",
+          "summary": "Recent insider trading activity was reported for Wesco International Inc.",
+          "publisher": "StockTitan",
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOdnRrcHNGU3hGUzJsbE1wLUlCX192bkhzdFNmYWVXcmxIVXg2YXFSM3oyR2d2S3RTUjd1N3lZbUF0VUFQNmNTVzdCVEwyZjZFM0dNUHRUUlR5OEV3c2oyNW43UWI3Qk1FbmhwOVZNQi1nSDVXdWY0cGp2LTRXckxzVlVZTmxTa2pwdUxId2l4dkwxX3cyNzlGTWlfMHhnLTZ4QzhwMHkxVGlfOEtoZURiS29rYzBNSUE?oc=5",
+          "direction": "unclear",
+          "event_type": "management",
+          "confidence": 0.7,
+          "source_weight": 0.3,
+          "is_recap": false
+        }
+      ]
+    },
+    {
       "ticker": "WPC",
       "company": "W. P. Carey",
       "bucket": "filtered_noise",
@@ -25003,7 +26217,7 @@
         "gap_pct": 0.0009,
         "session_state": "premarket",
         "intraday_volume": 811694.0,
-        "as_of_epoch": 1798549127,
+        "as_of_epoch": 1798548900,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
@@ -25106,7 +26320,7 @@
         "gap_pct": -0.0015,
         "session_state": "premarket",
         "intraday_volume": 1156434.0,
-        "as_of_epoch": 1798549635,
+        "as_of_epoch": 1798551000,
         "market_cap_usd": null,
         "gap_guard": "normal",
         "gap_note": null
