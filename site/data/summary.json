@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-29T04:23:30+00:00",
+  "generated_at": "2026-12-29T13:39:38+00:00",
   "counts": {
     "filings": 35982,
     "runs": 17,
-    "extractions": 36827,
-    "extractions_passed": 11277,
+    "extractions": 37327,
+    "extractions_passed": 11360,
     "prices": 1026850,
     "event_returns": 41063,
-    "articles": 49580,
-    "articles_unique": 41513,
-    "articles_syndicated": 8067
+    "articles": 50197,
+    "articles_unique": 42071,
+    "articles_syndicated": 8126
   },
   "news": {
-    "headlines": 41513,
-    "syndicated_copies": 8067,
-    "headlines_read": 36827,
-    "events_flagged": 11277
+    "headlines": 42071,
+    "syndicated_copies": 8126,
+    "headlines_read": 37327,
+    "events_flagged": 11360
   },
   "filings": {
     "filings": 35982,
@@ -29,17 +29,17 @@
     "event_returns": 41063
   },
   "runner_counts": {
-    "articles": 49580,
-    "articles_unique": 41513,
-    "articles_syndicated": 8067,
+    "articles": 50197,
+    "articles_unique": 42071,
+    "articles_syndicated": 8126,
     "filings": 9573,
     "runs": 6,
-    "extractions": 36827,
-    "extractions_passed": 11277,
-    "prices": 702265,
-    "event_returns": 18460,
-    "insider_trades": 239,
-    "sec_signals": 648,
+    "extractions": 37327,
+    "extractions_passed": 11360,
+    "prices": 704174,
+    "event_returns": 18967,
+    "insider_trades": 240,
+    "sec_signals": 655,
     "paper_trades": 147
   }
 }
