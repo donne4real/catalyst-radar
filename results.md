@@ -8,9 +8,9 @@ The ranking, measured against five baselines on a window it was not fitted on. E
 |---|---|---|---|---|---|---|---|---|
 | filing | 1d | preview | 2020-01-01 → 2026-12-31 | 0 | — | — | — | — |
 | filing | 5d | preview | 2020-01-01 → 2026-12-31 | 0 | — | — | — | — |
-| news (every headline collected) | 1d | headline | 2026-12-01 → 2026-12-31 | 245 | 37.1% | -40.1 | [-72.9, -10.0] | 0.101 |
+| news (every headline collected) | 1d | headline | 2026-12-01 → 2026-12-31 | 294 | 37.1% | -33.3 | [-58.9, -6.4] | 0.137 |
 | news (backfilled headlines only) | 1d | headline | 2026-12-01 → 2026-12-31 | 35 | 40.0% | -20.9 | [-87.0, 48.9] | 0.640 |
-| news (every headline collected) | 5d | headline | 2026-12-01 → 2026-12-31 | 163 | 38.0% | -132.8 | [-218.1, -53.4] | 0.139 |
+| news (every headline collected) | 5d | headline | 2026-12-01 → 2026-12-31 | 207 | 39.6% | -123.1 | [-193.4, -54.8] | 0.091 |
 | news (backfilled headlines only) | 5d | headline | 2026-12-01 → 2026-12-31 | 35 | 54.3% | 69.6 | [-98.0, 237.4] | 0.444 |
 
 *Headline* means the window produced enough picks to compare anything. *Preview* means it did not — the numbers are shown because they are what the pipeline currently produces, not because they are a measurement.
@@ -23,7 +23,7 @@ _Train window 2004-01-01 → 2019-12-31 · report window 2020-01-01 → 2026-12-
 
 Sixteen years of tuning, seven years of reporting. The report window covers the pandemic, the 2022 drawdown and the rate shock, so the number is not read off a quiet market.
 
-**0** measurable events in the report window across **1,755** trading days. **0** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**0** measurable events in the report window across **1,758** trading days. **0** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
@@ -32,8 +32,8 @@ Sixteen years of tuning, seven years of reporting. The report window covers the 
 | SYS-FIXED | Fixed priority score (nothing fitted) | 0 | — | — | — | — | — | — | 0.0% | — |
 | B0 | Random name from the ones mentioned (average of 200 draws) | 0 | — | — | — | — | — | — | 0.0% | — |
 | B1 | Equal-weight basket of every name mentioned | 0 | — | — | — | — | — | — | 0.0% | — |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use) | 1,753 | 13.7% | — | 1.9 | [0.5, 3.2] | — | — | 99.9% | 0.0% |
-| B3 | Buy and hold the index over the same window | 1,753 | 39.6% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use) | 1,756 | 13.7% | — | 1.9 | [0.6, 3.3] | — | — | 99.9% | 0.0% |
+| B3 | Buy and hold the index over the same window | 1,756 | 39.6% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
@@ -73,7 +73,7 @@ Nothing was fitted: the train window does not hold enough measurable events to f
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
 - The train window holds only 0 measurable events, below the 200 needed to fit anything. Nothing was fitted, so there is no learned system in this table — only the fixed score and the baselines.
-- The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,767 days the series covers. The basket is measured on 1,753 of the 1,755 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,770 days the series covers. The basket is measured on 1,756 of the 1,758 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
@@ -87,7 +87,7 @@ _Train window 2004-01-01 → 2019-12-31 · report window 2020-01-01 → 2026-12-
 
 Sixteen years of tuning, seven years of reporting. The report window covers the pandemic, the 2022 drawdown and the rate shock, so the number is not read off a quiet market.
 
-**0** measurable events in the report window across **1,755** trading days. **0** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**0** measurable events in the report window across **1,758** trading days. **0** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
@@ -96,8 +96,8 @@ Sixteen years of tuning, seven years of reporting. The report window covers the 
 | SYS-FIXED | Fixed priority score (nothing fitted) | 0 | — | — | — | — | — | — | 0.0% | — |
 | B0 | Random name from the ones mentioned (average of 200 draws) | 0 | — | — | — | — | — | — | 0.0% | — |
 | B1 | Equal-weight basket of every name mentioned | 0 | — | — | — | — | — | — | 0.0% | — |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use) | 1,749 | 34.0% | — | 9.5 | [6.5, 12.5] | — | — | 99.7% | 0.0% |
-| B3 | Buy and hold the index over the same window | 1,749 | 52.9% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the next close, the rule the baselines in this channel use) | 1,752 | 34.0% | — | 9.5 | [6.7, 12.5] | — | — | 99.7% | 0.0% |
+| B3 | Buy and hold the index over the same window | 1,752 | 53.0% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
@@ -137,7 +137,7 @@ Nothing was fitted: the train window does not hold enough measurable events to f
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
 - The train window holds only 0 measurable events, below the 200 needed to fit anything. Nothing was fitted, so there is no learned system in this table — only the fixed score and the baselines.
-- The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,767 days the series covers. The basket is measured on 1,749 of the 1,755 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 20.0% against the index's 20.1%, it moves with the index at a correlation of 0.974, and 98–101 of the 101 names are present on every one of the 1,770 days the series covers. The basket is measured on 1,752 of the 1,758 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
@@ -151,34 +151,34 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. The split was frozen before the backfill existed and has not been moved since; the backfill filled November under the same collection rule the report window is measured under, and the channel is published twice — once on every headline collected and once on the backfilled ones alone.
 
-**8,042** measurable events in the report window across **18** trading days, up to 2026-12-23. **1,897** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**9,139** measurable events in the report window across **21** trading days, up to 2026-12-29. **1,897** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | 95% interval, clustered by company | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 245 | 44.5% | 43.6% (6215) | -10.4 | [-39.7, 17.6] | [-39.8, 18.1] | 0.063 | 94.4% | 86.6% |
-| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 245 | 37.1% | 41.1% (8042) | -40.1 | [-72.9, -10.0] | [-76.4, -4.4] | -0.010 | 94.4% | 84.7% |
-| SYS-BOOSTED | Boosted Catalyst×Market ranker (20 trees, ATR-norm) | 245 | 43.3% | 42.2% (8042) | 19.3 | [-13.5, 51.7] | [-13.5, 53.0] | -0.094 | 94.4% | 75.9% |
-| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 23 | 39.1% | 42.2% (8042) | -101.0 | [-205.0, -8.3] | [-219.9, 11.6] | -0.094 | 72.2% | 51.5% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 23 | 40.8% | — | 3.7 | [-79.2, 89.7] | — | — | 94.4% | 99.0% |
-| B1 | Equal-weight basket of every name mentioned | 1,913 | 40.7% | — | 1.3 | [-8.5, 10.8] | [-8.9, 11.6] | — | 94.4% | 24.5% |
-| B2 | VADER sentiment, top decile of the day's headlines | 201 | 38.8% | 39.4% (1684) | -16.5 | [-42.7, 9.6] | [-47.5, 12.8] | -0.007 | 94.4% | 87.4% |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 17 | 17.6% | — | 2.7 | [-13.3, 18.7] | — | — | 94.4% | 0.0% |
-| B3 | Buy and hold the index over the same window | 16 | 43.8% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 294 | 44.2% | 43.0% (6996) | -11.0 | [-36.3, 13.3] | [-41.0, 14.5] | 0.063 | 95.2% | 87.9% |
+| SYS-LEARNED | Learned ranker (L2=0.1, fitted on the train window) | 294 | 37.1% | 40.3% (9139) | -33.3 | [-58.9, -6.4] | [-64.1, -3.7] | -0.006 | 95.2% | 87.0% |
+| SYS-BOOSTED | Boosted Catalyst×Market ranker (20 trees, ATR-norm) | 294 | 41.5% | 41.6% (9139) | 15.5 | [-11.1, 42.9] | [-15.6, 42.7] | -0.069 | 95.2% | 80.7% |
+| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 38 | 31.6% | 41.6% (9139) | -90.5 | [-159.2, -27.6] | [-169.1, -9.4] | -0.069 | 76.2% | 57.4% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 29 | 38.9% | — | 9.2 | [-58.3, 77.6] | — | — | 95.2% | 98.8% |
+| B1 | Equal-weight basket of every name mentioned | 2,329 | 39.5% | — | 2.9 | [-4.7, 10.8] | [-5.8, 11.9] | — | 95.2% | 27.8% |
+| B2 | VADER sentiment, top decile of the day's headlines | 244 | 38.1% | 38.6% (2030) | -8.9 | [-30.7, 12.6] | [-33.8, 16.4] | 0.005 | 95.2% | 89.2% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 20 | 15.0% | — | 3.6 | [-10.0, 16.3] | — | — | 95.2% | 0.0% |
+| B3 | Buy and hold the index over the same window | 19 | 36.8% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
 ## What the comparison says
 
-- SYS-LEARNED is **behind** B0 by 43.8 bps (-40.1 vs 3.7).
-- SYS-LEARNED is **behind** B1 by 41.4 bps (-40.1 vs 1.3).
-- SYS-LEARNED is **behind** B2 by 23.6 bps (-40.1 vs -16.5).
-- SYS-LEARNED is **behind** B3 by 40.1 bps (-40.1 vs 0.0).
-- SYS-LEARNED is **behind** B4 by 42.8 bps (-40.1 vs 2.7).
-- Fitting the ranker on the train window left it **behind** the unfitted fixed score by 29.7 bps.
-- The 95% interval on SYS-LEARNED's excess return is [-72.9, -10.0] bps and does not include zero.
-- The permutation test puts SYS-LEARNED's result at p = 0.101 — which is what a ranking with no edge looks like.
+- SYS-LEARNED is **behind** B0 by 42.5 bps (-33.3 vs 9.2).
+- SYS-LEARNED is **behind** B1 by 36.2 bps (-33.3 vs 2.9).
+- SYS-LEARNED is **behind** B2 by 24.5 bps (-33.3 vs -8.9).
+- SYS-LEARNED is **behind** B3 by 33.3 bps (-33.3 vs 0.0).
+- SYS-LEARNED is **behind** B4 by 36.9 bps (-33.3 vs 3.6).
+- Fitting the ranker on the train window left it **behind** the unfitted fixed score by 22.3 bps.
+- The 95% interval on SYS-LEARNED's excess return is [-58.9, -6.4] bps and does not include zero.
+- The permutation test puts SYS-LEARNED's result at p = 0.137 — which is what a ranking with no edge looks like.
 
 ## The permutation test
 
@@ -186,10 +186,10 @@ The picks are fixed — they come from the scores, which do not depend on the re
 
 | System | p-value | Null mean (bps) | Draws |
 |---|---|---|---|
-| SYS-FIXED | 0.748 | -18.9 | 2,000 |
-| SYS-LEARNED | 0.101 | -19.3 | 2,000 |
-| SYS-BOOSTED | 0.501 | -18.8 | 2,000 |
-| SYS-SELECTIVE | 0.133 | -19.7 | 2,000 |
+| SYS-FIXED | 0.703 | -17.5 | 2,000 |
+| SYS-LEARNED | 0.137 | -17.1 | 2,000 |
+| SYS-BOOSTED | 0.583 | -17.5 | 2,000 |
+| SYS-SELECTIVE | 0.059 | -16.2 | 2,000 |
 
 ## The permutation test, with the market's runs kept intact
 
@@ -199,10 +199,10 @@ So the same test is run again, permuting returns *within* a trading week, which 
 
 | System | p-value (block permutation) | Null mean (bps) | Weeks | Draws |
 |---|---|---|---|---|
-| SYS-FIXED | 0.748 | -19.4 | 4 | 2,000 |
-| SYS-LEARNED | 0.093 | -19.4 | 4 | 2,000 |
-| SYS-BOOSTED | 0.519 | -19.4 | 4 | 2,000 |
-| SYS-SELECTIVE | 0.090 | -18.0 | 4 | 2,000 |
+| SYS-FIXED | 0.709 | -17.5 | 5 | 2,000 |
+| SYS-LEARNED | 0.126 | -17.5 | 5 | 2,000 |
+| SYS-BOOSTED | 0.569 | -17.5 | 5 | 2,000 |
+| SYS-SELECTIVE | 0.035 | -16.8 | 5 | 2,000 |
 
 The confidence intervals above have the same problem, and the same answer: the plain bootstrap resamples picks one at a time as if they were unrelated observations. The clustered interval resamples whole **companies**, so the dependence inside a company is kept. It can only be wider, and it is in the table above as `95% interval, clustered by company`.
 
@@ -218,18 +218,18 @@ The confidence intervals above have the same problem, and the same answer: the p
 
 | Archetype | Events | Hit rate | Gross (bps) | Net (bps) | 95% interval (net) | Mean ATR | Verified? |
 |---|---:|---:|---:|---:|---|---:|---|
-| earnings · neutral · downtrend | 16 | 68.8% | 277.3 | 267.3 | [111.8, 444.6] | +0.513 | no |
-| earnings · positive · downtrend | 71 | 59.2% | 263.3 | 253.3 | [163.3, 346.2] | +0.404 | yes |
-| litigation · positive · uptrend | 15 | 60.0% | 137.2 | 127.2 | [33.4, 232.7] | +0.439 | no |
-| macro · positive · unknown | 11 | 63.6% | 136.5 | 126.5 | [-38.9, 276.6] | +0.683 | no |
-| litigation · neutral · uptrend | 17 | 58.8% | 112.2 | 102.2 | [37.2, 163.8] | +0.404 | no |
+| earnings · neutral · downtrend | 17 | 64.7% | 243.5 | 233.5 | [73.7, 416.2] | +0.418 | no |
+| earnings · positive · downtrend | 81 | 56.8% | 226.5 | 216.5 | [134.0, 302.4] | +0.336 | yes |
 | mna · positive · pullback | 18 | 38.9% | 104.0 | 94.0 | [-29.3, 232.4] | +0.154 | no |
-| guidance · positive · downtrend | 77 | 44.2% | 103.1 | 93.1 | [16.3, 172.0] | +0.107 | yes |
 | management · neutral · pullback | 11 | 54.5% | 103.0 | 93.0 | [37.0, 149.0] | +0.514 | no |
 | management · positive · uptrend | 12 | 66.7% | 101.1 | 91.1 | [12.2, 172.0] | +0.371 | no |
-| earnings · unclear · downtrend | 29 | 48.3% | 99.1 | 89.1 | [-37.9, 212.0] | +0.163 | no |
-| litigation · negative · uptrend | 73 | 57.5% | 88.8 | 78.8 | [44.0, 111.9] | +0.348 | yes |
-| financing · unclear · unknown | 25 | 64.0% | 86.7 | 76.7 | [-12.0, 161.8] | +0.434 | no |
+| guidance · positive · downtrend | 81 | 44.4% | 97.3 | 87.3 | [14.0, 163.8] | +0.104 | yes |
+| litigation · positive · uptrend | 20 | 50.0% | 94.7 | 84.7 | [2.9, 170.1] | +0.326 | yes |
+| earnings · unclear · downtrend | 30 | 46.7% | 92.9 | 82.9 | [-36.9, 208.4] | +0.140 | no |
+| macro · positive · unknown | 18 | 55.6% | 85.9 | 75.9 | [-26.6, 182.0] | +0.430 | no |
+| management · unclear · uptrend | 11 | 63.6% | 84.1 | 74.1 | [6.7, 142.3] | +0.317 | no |
+| litigation · neutral · uptrend | 23 | 43.5% | 83.0 | 73.0 | [23.7, 123.6] | +0.301 | yes |
+| litigation · negative · uptrend | 87 | 54.0% | 77.7 | 67.7 | [37.3, 97.0] | +0.300 | yes |
 
 *Verified* requires at least 20 out-of-sample events, positive net mean excess after 10 bps round-trip slippage, and a 95% bootstrap interval strictly above zero.
 
@@ -239,7 +239,7 @@ The confidence intervals above have the same problem, and the same answer: the p
 - The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
-- The basket itself, measured: its annualised volatility is 22.1% against the index's 26.1%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 30 days the series covers. The basket is measured on 17 of the 18 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 21.1% against the index's 24.9%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 33 days the series covers. The basket is measured on 20 of the 21 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
@@ -253,31 +253,31 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. The split was frozen before the backfill existed and has not been moved since; the backfill filled November under the same collection rule the report window is measured under, and the channel is published twice — once on every headline collected and once on the backfilled ones alone.
 
-**723** measurable events in the report window across **18** trading days, up to 2026-12-08. **1,864** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**723** measurable events in the report window across **21** trading days, up to 2026-12-08. **1,864** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | 95% interval, clustered by company | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 35 | 54.3% | 53.5% (553) | 28.1 | [-78.0, 115.2] | [-88.8, 118.6] | 0.143 | 33.3% | 97.4% |
-| SYS-LEARNED | Learned ranker (L2=10, fitted on the train window) | 35 | 40.0% | 43.8% (723) | -20.9 | [-87.0, 48.9] | [-90.6, 40.9] | -0.071 | 33.3% | 93.9% |
-| SYS-BOOSTED | Boosted Catalyst×Market ranker (20 trees, ATR-norm) | 35 | 28.6% | 39.1% (723) | -108.2 | [-207.2, -7.3] | [-213.5, -7.8] | -0.075 | 33.3% | 87.4% |
-| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 5 | 0.0% | 39.1% (723) | -90.4 | [-147.6, -33.3] | [-147.6, -4.7] | -0.075 | 22.2% | 25.0% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 23 | 40.8% | — | 3.7 | [-79.2, 89.7] | — | — | 94.4% | 99.0% |
-| B1 | Equal-weight basket of every name mentioned | 1,913 | 40.7% | — | 1.3 | [-8.5, 10.8] | [-8.9, 11.6] | — | 94.4% | 24.5% |
-| B2 | VADER sentiment, top decile of the day's headlines | 201 | 38.8% | 39.4% (1684) | -16.5 | [-42.7, 9.6] | [-47.5, 12.8] | -0.007 | 94.4% | 87.4% |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 17 | 17.6% | — | 2.7 | [-13.3, 18.7] | — | — | 94.4% | 0.0% |
-| B3 | Buy and hold the index over the same window | 16 | 43.8% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 35 | 54.3% | 53.5% (553) | 28.1 | [-78.0, 115.2] | [-88.8, 118.6] | 0.143 | 28.6% | 97.4% |
+| SYS-LEARNED | Learned ranker (L2=10, fitted on the train window) | 35 | 40.0% | 43.8% (723) | -20.9 | [-87.0, 48.9] | [-90.6, 40.9] | -0.071 | 28.6% | 93.9% |
+| SYS-BOOSTED | Boosted Catalyst×Market ranker (20 trees, ATR-norm) | 35 | 28.6% | 39.1% (723) | -108.2 | [-207.2, -7.3] | [-213.5, -7.8] | -0.075 | 28.6% | 87.4% |
+| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 5 | 0.0% | 39.1% (723) | -90.4 | [-147.6, -33.3] | [-147.6, -4.7] | -0.075 | 19.0% | 25.0% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 29 | 38.9% | — | 9.2 | [-58.3, 77.6] | — | — | 95.2% | 98.8% |
+| B1 | Equal-weight basket of every name mentioned | 2,329 | 39.5% | — | 2.9 | [-4.7, 10.8] | [-5.8, 11.9] | — | 95.2% | 27.8% |
+| B2 | VADER sentiment, top decile of the day's headlines | 244 | 38.1% | 38.6% (2030) | -8.9 | [-30.7, 12.6] | [-33.8, 16.4] | 0.005 | 95.2% | 89.2% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 20 | 15.0% | — | 3.6 | [-10.0, 16.3] | — | — | 95.2% | 0.0% |
+| B3 | Buy and hold the index over the same window | 19 | 36.8% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
 ## What the comparison says
 
-- SYS-LEARNED is **behind** B0 by 24.6 bps (-20.9 vs 3.7).
-- SYS-LEARNED is **behind** B1 by 22.2 bps (-20.9 vs 1.3).
-- SYS-LEARNED is **behind** B2 by 4.4 bps (-20.9 vs -16.5).
+- SYS-LEARNED is **behind** B0 by 30.1 bps (-20.9 vs 9.2).
+- SYS-LEARNED is **behind** B1 by 23.9 bps (-20.9 vs 2.9).
+- SYS-LEARNED is **behind** B2 by 12.1 bps (-20.9 vs -8.9).
 - SYS-LEARNED is **behind** B3 by 20.9 bps (-20.9 vs 0.0).
-- SYS-LEARNED is **behind** B4 by 23.6 bps (-20.9 vs 2.7).
+- SYS-LEARNED is **behind** B4 by 24.5 bps (-20.9 vs 3.6).
 - Fitting the ranker on the train window left it **behind** the unfitted fixed score by 49.0 bps.
 - The 95% interval on SYS-LEARNED's excess return is [-87.0, 48.9] bps and includes zero, so the gap between the systems is not established by this window.
 - The permutation test puts SYS-LEARNED's result at p = 0.640 — which is what a ranking with no edge looks like.
@@ -341,7 +341,7 @@ The confidence intervals above have the same problem, and the same answer: the p
 - The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
-- The basket itself, measured: its annualised volatility is 22.1% against the index's 26.1%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 30 days the series covers. The basket is measured on 17 of the 18 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 21.1% against the index's 24.9%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 33 days the series covers. The basket is measured on 20 of the 21 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
@@ -355,34 +355,34 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. The split was frozen before the backfill existed and has not been moved since; the backfill filled November under the same collection rule the report window is measured under, and the channel is published twice — once on every headline collected and once on the backfilled ones alone.
 
-**5,804** measurable events in the report window across **18** trading days, up to 2026-12-17. **1,897** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**7,196** measurable events in the report window across **21** trading days, up to 2026-12-22. **1,897** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | 95% interval, clustered by company | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 163 | 42.3% | 47.9% (4492) | -19.0 | [-102.6, 67.1] | [-130.9, 98.4] | 0.092 | 72.2% | 87.2% |
-| SYS-LEARNED | Learned ranker (L2=10, fitted on the train window) | 163 | 38.0% | 39.5% (5804) | -132.8 | [-218.1, -53.4] | [-229.3, -35.3] | 0.056 | 72.2% | 87.5% |
-| SYS-BOOSTED | Boosted Catalyst×Market ranker (60 trees, ATR-norm) | 163 | 45.4% | 53.7% (5804) | -34.5 | [-96.5, 27.7] | [-123.4, 51.3] | 0.121 | 72.2% | 74.0% |
-| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 91 | 50.5% | 53.7% (5804) | 25.2 | [-52.7, 109.1] | [-75.9, 138.7] | 0.121 | 66.7% | 78.8% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 17 | 42.9% | — | -14.1 | [-237.3, 221.1] | — | — | 72.2% | 99.2% |
-| B1 | Equal-weight basket of every name mentioned | 1,492 | 41.6% | — | -15.2 | [-40.5, 9.8] | [-65.4, 35.8] | — | 72.2% | 17.5% |
-| B2 | VADER sentiment, top decile of the day's headlines | 155 | 41.9% | 45.2% (1325) | -63.8 | [-126.3, 2.1] | [-137.1, 17.6] | -0.001 | 72.2% | 87.1% |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 13 | 30.8% | — | -12.4 | [-45.2, 23.1] | — | — | 72.2% | 0.0% |
-| B3 | Buy and hold the index over the same window | 12 | 50.0% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 207 | 44.9% | 47.3% (5592) | -6.0 | [-78.1, 65.2] | [-103.7, 99.3] | 0.073 | 76.2% | 86.8% |
+| SYS-LEARNED | Learned ranker (L2=10, fitted on the train window) | 207 | 39.6% | 40.9% (7196) | -123.1 | [-193.4, -54.8] | [-203.8, -47.3] | 0.057 | 76.2% | 87.7% |
+| SYS-BOOSTED | Boosted Catalyst×Market ranker (60 trees, ATR-norm) | 207 | 48.8% | 55.6% (7196) | -27.6 | [-80.7, 25.0] | [-104.3, 49.3] | 0.164 | 76.2% | 77.5% |
+| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 130 | 53.1% | 55.6% (7196) | 20.0 | [-42.8, 82.0] | [-64.4, 107.3] | 0.164 | 71.4% | 82.2% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 22 | 45.2% | — | -3.9 | [-182.9, 183.2] | — | — | 76.2% | 99.1% |
+| B1 | Equal-weight basket of every name mentioned | 1,824 | 44.3% | — | -8.0 | [-29.1, 13.5] | [-49.3, 34.1] | — | 76.2% | 25.4% |
+| B2 | VADER sentiment, top decile of the day's headlines | 191 | 45.0% | 46.9% (1604) | -43.2 | [-96.9, 13.4] | [-111.9, 32.4] | 0.012 | 76.2% | 88.0% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 16 | 31.2% | — | -4.7 | [-33.0, 24.1] | — | — | 76.2% | 0.0% |
+| B3 | Buy and hold the index over the same window | 15 | 53.3% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
 ## What the comparison says
 
-- SYS-LEARNED is **behind** B0 by 118.7 bps (-132.8 vs -14.1).
-- SYS-LEARNED is **behind** B1 by 117.6 bps (-132.8 vs -15.2).
-- SYS-LEARNED is **behind** B2 by 69.0 bps (-132.8 vs -63.8).
-- SYS-LEARNED is **behind** B3 by 132.8 bps (-132.8 vs 0.0).
-- SYS-LEARNED is **behind** B4 by 120.4 bps (-132.8 vs -12.4).
-- Fitting the ranker on the train window left it **behind** the unfitted fixed score by 113.8 bps.
-- The 95% interval on SYS-LEARNED's excess return is [-218.1, -53.4] bps and does not include zero.
-- The permutation test puts SYS-LEARNED's result at p = 0.139 — which is what a ranking with no edge looks like.
+- SYS-LEARNED is **behind** B0 by 119.2 bps (-123.1 vs -3.9).
+- SYS-LEARNED is **behind** B1 by 115.1 bps (-123.1 vs -8.0).
+- SYS-LEARNED is **behind** B2 by 79.9 bps (-123.1 vs -43.2).
+- SYS-LEARNED is **behind** B3 by 123.1 bps (-123.1 vs 0.0).
+- SYS-LEARNED is **behind** B4 by 118.5 bps (-123.1 vs -4.7).
+- Fitting the ranker on the train window left it **behind** the unfitted fixed score by 117.2 bps.
+- The 95% interval on SYS-LEARNED's excess return is [-193.4, -54.8] bps and does not include zero.
+- The permutation test puts SYS-LEARNED's result at p = 0.091 — which is what a ranking with no edge looks like.
 
 ## The permutation test
 
@@ -390,10 +390,10 @@ The picks are fixed — they come from the scores, which do not depend on the re
 
 | System | p-value | Null mean (bps) | Draws |
 |---|---|---|---|
-| SYS-FIXED | 0.938 | -85.8 | 2,000 |
-| SYS-LEARNED | 0.139 | -85.5 | 2,000 |
-| SYS-BOOSTED | 0.882 | -84.5 | 2,000 |
-| SYS-SELECTIVE | 0.836 | -82.9 | 2,000 |
+| SYS-FIXED | 0.988 | -74.7 | 2,000 |
+| SYS-LEARNED | 0.091 | -75.8 | 2,000 |
+| SYS-BOOSTED | 0.919 | -77.1 | 2,000 |
+| SYS-SELECTIVE | 0.855 | -77.6 | 2,000 |
 
 ## The permutation test, with the market's runs kept intact
 
@@ -403,10 +403,10 @@ So the same test is run again, permuting returns *within* a trading week, which 
 
 | System | p-value (block permutation) | Null mean (bps) | Weeks | Draws |
 |---|---|---|---|---|
-| SYS-FIXED | 0.947 | -86.1 | 3 | 2,000 |
-| SYS-LEARNED | 0.143 | -86.1 | 3 | 2,000 |
-| SYS-BOOSTED | 0.880 | -86.1 | 3 | 2,000 |
-| SYS-SELECTIVE | 0.795 | -77.2 | 3 | 2,000 |
+| SYS-FIXED | 0.987 | -76.7 | 4 | 2,000 |
+| SYS-LEARNED | 0.104 | -76.7 | 4 | 2,000 |
+| SYS-BOOSTED | 0.919 | -76.7 | 4 | 2,000 |
+| SYS-SELECTIVE | 0.791 | -64.9 | 4 | 2,000 |
 
 The confidence intervals above have the same problem, and the same answer: the plain bootstrap resamples picks one at a time as if they were unrelated observations. The clustered interval resamples whole **companies**, so the dependence inside a company is kept. It can only be wider, and it is in the table above as `95% interval, clustered by company`.
 
@@ -422,18 +422,18 @@ The confidence intervals above have the same problem, and the same answer: the p
 
 | Archetype | Events | Hit rate | Gross (bps) | Net (bps) | 95% interval (net) | Mean ATR | Verified? |
 |---|---:|---:|---:|---:|---|---:|---|
-| earnings · positive · downtrend | 62 | 64.5% | 605.9 | 595.9 | [354.1, 838.9] | +0.797 | yes |
-| earnings · neutral · downtrend | 15 | 53.3% | 594.1 | 584.1 | [138.7, 1,029.2] | +0.849 | no |
-| earnings · unclear · downtrend | 28 | 60.7% | 534.4 | 524.4 | [231.5, 866.4] | +0.707 | yes |
+| earnings · neutral · downtrend | 16 | 56.2% | 563.6 | 553.6 | [126.1, 987.3] | +0.825 | no |
+| earnings · positive · downtrend | 70 | 62.9% | 539.8 | 529.8 | [324.6, 743.6] | +0.730 | yes |
+| earnings · unclear · downtrend | 29 | 58.6% | 495.9 | 485.9 | [184.6, 812.8] | +0.651 | yes |
+| litigation · positive · uptrend | 14 | 85.7% | 430.4 | 420.4 | [159.4, 725.0] | +1.433 | no |
 | mna · negative · downtrend | 15 | 100.0% | 386.7 | 376.7 | [263.1, 490.2] | +0.627 | no |
-| management · unclear · uptrend | 10 | 70.0% | 293.3 | 283.3 | [40.9, 572.0] | +0.882 | no |
-| guidance · positive · downtrend | 75 | 49.3% | 257.0 | 247.0 | [75.3, 429.2] | +0.266 | yes |
-| product · negative · uptrend | 47 | 76.6% | 250.2 | 240.2 | [102.5, 351.5] | +0.627 | yes |
-| earnings · positive · uptrend | 31 | 48.4% | 216.5 | 206.5 | [6.6, 411.0] | +0.255 | yes |
-| litigation · negative · uptrend | 32 | 68.8% | 199.1 | 189.1 | [72.0, 293.7] | +0.692 | yes |
-| regulatory · negative · uptrend | 58 | 81.0% | 181.1 | 171.1 | [109.2, 229.4] | +0.652 | yes |
+| macro · negative · downtrend | 10 | 60.0% | 373.0 | 363.0 | [-53.7, 815.7] | +0.418 | no |
+| management · unclear · uptrend | 11 | 72.7% | 280.3 | 270.3 | [55.5, 547.8] | +0.839 | no |
+| guidance · positive · downtrend | 77 | 49.4% | 252.7 | 242.7 | [72.6, 408.2] | +0.271 | yes |
+| product · negative · uptrend | 56 | 75.0% | 221.0 | 211.0 | [102.0, 304.6] | +0.581 | yes |
+| litigation · negative · uptrend | 68 | 77.9% | 184.1 | 174.1 | [116.7, 229.9] | +0.695 | yes |
 | mna · positive · uptrend | 32 | 75.0% | 180.8 | 170.8 | [80.8, 259.0] | +0.756 | yes |
-| other · positive · downtrend | 147 | 59.9% | 176.7 | 166.7 | [74.9, 256.4] | +0.200 | yes |
+| regulatory · negative · uptrend | 131 | 87.8% | 179.8 | 169.8 | [142.1, 196.9] | +0.671 | yes |
 
 *Verified* requires at least 20 out-of-sample events, positive net mean excess after 10 bps round-trip slippage, and a 95% bootstrap interval strictly above zero.
 
@@ -443,7 +443,7 @@ The confidence intervals above have the same problem, and the same answer: the p
 - The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
-- The basket itself, measured: its annualised volatility is 22.1% against the index's 26.1%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 30 days the series covers. The basket is measured on 13 of the 18 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 21.1% against the index's 24.9%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 33 days the series covers. The basket is measured on 16 of the 21 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
@@ -457,31 +457,31 @@ _Train window 2026-11-01 → 2026-11-30 · report window 2026-12-01 → 2026-12-
 
 November is tuned on, December is reported on. The split was frozen before the backfill existed and has not been moved since; the backfill filled November under the same collection rule the report window is measured under, and the channel is published twice — once on every headline collected and once on the backfilled ones alone.
 
-**723** measurable events in the report window across **18** trading days, up to 2026-12-08. **1,864** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
+**723** measurable events in the report window across **21** trading days, up to 2026-12-08. **1,864** measurable events in the train window. Top decile selected each day. Noise band 0.3%.
 
 ## The systems
 
 | | System | Picks | Hit rate | Direction hit rate | Mean excess (bps) | 95% interval | 95% interval, clustered by company | IC | Coverage | Turnover |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| SYS-FIXED | Fixed priority score (nothing fitted) | 35 | 51.4% | 54.1% (553) | 82.4 | [-123.5, 285.6] | [-122.1, 278.4] | 0.131 | 33.3% | 97.4% |
-| SYS-LEARNED | Learned ranker (L2=1, fitted on the train window) | 35 | 54.3% | 53.3% (723) | 69.6 | [-98.0, 237.4] | [-73.8, 233.1] | 0.102 | 33.3% | 88.9% |
-| SYS-BOOSTED | Boosted Catalyst×Market ranker (40 trees, ATR-norm) | 35 | 71.4% | 59.1% (723) | 151.3 | [65.1, 231.9] | [48.6, 238.6] | 0.233 | 33.3% | 83.2% |
-| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 35 | 68.6% | 59.1% (723) | 141.3 | [55.1, 221.9] | [38.6, 228.6] | 0.233 | 33.3% | 83.2% |
-| B0 | Random name from the ones mentioned (average of 200 draws) | 17 | 42.9% | — | -14.1 | [-237.3, 221.1] | — | — | 72.2% | 99.2% |
-| B1 | Equal-weight basket of every name mentioned | 1,492 | 41.6% | — | -15.2 | [-40.5, 9.8] | [-65.4, 35.8] | — | 72.2% | 17.5% |
-| B2 | VADER sentiment, top decile of the day's headlines | 155 | 41.9% | 45.2% (1325) | -63.8 | [-126.3, 2.1] | [-137.1, 17.6] | -0.001 | 72.2% | 87.1% |
-| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 13 | 30.8% | — | -12.4 | [-45.2, 23.1] | — | — | 72.2% | 0.0% |
-| B3 | Buy and hold the index over the same window | 12 | 50.0% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
+| SYS-FIXED | Fixed priority score (nothing fitted) | 35 | 51.4% | 54.1% (553) | 82.4 | [-123.5, 285.6] | [-122.1, 278.4] | 0.131 | 28.6% | 97.4% |
+| SYS-LEARNED | Learned ranker (L2=1, fitted on the train window) | 35 | 54.3% | 53.3% (723) | 69.6 | [-98.0, 237.4] | [-73.8, 233.1] | 0.102 | 28.6% | 88.9% |
+| SYS-BOOSTED | Boosted Catalyst×Market ranker (40 trees, ATR-norm) | 35 | 71.4% | 59.1% (723) | 151.3 | [65.1, 231.9] | [48.6, 238.6] | 0.233 | 28.6% | 83.2% |
+| SYS-SELECTIVE | Boosted + abstention (net of 10 bps slippage) | 35 | 68.6% | 59.1% (723) | 141.3 | [55.1, 221.9] | [38.6, 228.6] | 0.233 | 28.6% | 83.2% |
+| B0 | Random name from the ones mentioned (average of 200 draws) | 22 | 45.2% | — | -3.9 | [-182.9, 183.2] | — | — | 76.2% | 99.1% |
+| B1 | Equal-weight basket of every name mentioned | 1,824 | 44.3% | — | -8.0 | [-29.1, 13.5] | [-49.3, 34.1] | — | 76.2% | 25.4% |
+| B2 | VADER sentiment, top decile of the day's headlines | 191 | 45.0% | 46.9% (1604) | -43.2 | [-96.9, 13.4] | [-111.9, 32.4] | 0.012 | 76.2% | 88.0% |
+| B4 | Equal-weighted basket of the watchlist over the same window (entered at the same day's close, the rule the baselines in this channel use) | 16 | 31.2% | — | -4.7 | [-33.0, 24.1] | — | — | 76.2% | 0.0% |
+| B3 | Buy and hold the index over the same window | 15 | 53.3% | — | 0.0 | [0.0, 0.0] | — | — | 100.0% | 0.0% |
 
 *Hit rate* is the share of picks that beat the index by more than the noise band; a move inside the band counts as a miss. *Direction hit rate* is over the events where the system made a direction call — the fixed score calls from the extractor's direction, the learned one from its fitted probability — and the figure in brackets is how many calls it made. *Excess* is against the index over the same days. *IC* is the rank correlation between the score and the realised excess return. *Coverage* is the share of trading days on which the system produced a pick. *Turnover* is how much of the basket changed from one day to the next.
 
 ## What the comparison says
 
-- SYS-LEARNED is **ahead of** B0 by 83.7 bps (69.6 vs -14.1).
-- SYS-LEARNED is **ahead of** B1 by 84.8 bps (69.6 vs -15.2).
-- SYS-LEARNED is **ahead of** B2 by 133.4 bps (69.6 vs -63.8).
+- SYS-LEARNED is **ahead of** B0 by 73.5 bps (69.6 vs -3.9).
+- SYS-LEARNED is **ahead of** B1 by 77.6 bps (69.6 vs -8.0).
+- SYS-LEARNED is **ahead of** B2 by 112.7 bps (69.6 vs -43.2).
 - SYS-LEARNED is **ahead of** B3 by 69.6 bps (69.6 vs 0.0).
-- SYS-LEARNED is **ahead of** B4 by 82.0 bps (69.6 vs -12.4).
+- SYS-LEARNED is **ahead of** B4 by 74.2 bps (69.6 vs -4.7).
 - Fitting the ranker on the train window left it **behind** the unfitted fixed score by 12.9 bps.
 - The 95% interval on SYS-LEARNED's excess return is [-98.0, 237.4] bps and includes zero, so the gap between the systems is not established by this window.
 - The permutation test puts SYS-LEARNED's result at p = 0.444 — which is what a ranking with no edge looks like.
@@ -545,7 +545,7 @@ The confidence intervals above have the same problem, and the same answer: the p
 - The picks are not independent — the same company files again next week and the market moves in runs — so the plain bootstrap interval and the whole-window permutation p-value are both, if anything, too confident. The clustered interval (resampling whole companies) and the block p-value (permuting within a trading week, so the market's runs stay intact) are the honest ones, and they can only be harder to beat.
 - **B4 is the control for the weighting.** An equal-weighted basket of the watchlist, held over the same window, is measured the same way as every other system. B0 and B1 are both equal-weighted baskets of the names the corpus mentions, so if either of them comes out ahead of the index, the first thing to ask is whether B4 does too. If it does, the number was about the way the basket was built and not about the events, and the only number left that could be about the events is the system's own margin over B0. B4 enters the market on the same rule the baselines in its channel use, so the two describe the same window.
 - **What B4 is, and what it is not.** It is the watchlist's own return: an equal-weighted, daily-rebalanced basket of the names this project tracks, built from the project's own price history and measured against SPY over the same window. It is **not** a claim about equal-weight investing. The watchlist is today's membership, so a basket built from it carries the survivorship of that membership; it is the S&P 100, not the S&P 500; and it is measured against a cap-weighted index, so part of any gap is the difference between two indices rather than between two weightings. What B4 answers is one question about this project's own numbers: how much of what the baselines and the system report is simply the watchlist.
-- The basket itself, measured: its annualised volatility is 22.1% against the index's 26.1%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 30 days the series covers. The basket is measured on 13 of the 18 trading days in the window. The series behaves like the basket it claims to be.
+- The basket itself, measured: its annualised volatility is 21.1% against the index's 24.9%, it moves with the index at a correlation of 0.977, and 101–101 of the 101 names are present on every one of the 33 days the series covers. The basket is measured on 16 of the 21 trading days in the window. The series behaves like the basket it claims to be.
 
 ---
 
