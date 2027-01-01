@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-31T21:30:56+00:00",
+  "generated_at": "2027-01-01T02:57:22+00:00",
   "summary": {
     "total_trades": 154,
-    "closed_trades": 127,
-    "open_trades": 27,
-    "win_rate": 0.4488,
-    "beat_spy_rate": 0.4331,
-    "avg_net_return_bps": -4.4,
-    "avg_net_excess_bps": 9.9,
+    "closed_trades": 128,
+    "open_trades": 26,
+    "win_rate": 0.4453,
+    "beat_spy_rate": 0.4297,
+    "avg_net_return_bps": -10.6,
+    "avg_net_excess_bps": 5.0,
     "avg_r_multiple": -0.05,
     "target_hits": 11,
-    "stop_hits": 42,
+    "stop_hits": 43,
     "time_exits": 74,
     "slippage_bps": 10.0
   },
@@ -26,10 +26,10 @@
     {
       "label": "discovery",
       "total_trades": 34,
-      "closed_trades": 20,
-      "win_rate": 0.35,
-      "beat_spy_rate": 0.3,
-      "avg_net_excess_bps": -173.6
+      "closed_trades": 21,
+      "win_rate": 0.3333,
+      "beat_spy_rate": 0.2857,
+      "avg_net_excess_bps": -195.1
     },
     {
       "label": "mid",
@@ -60,10 +60,10 @@
     {
       "label": "form4_cluster",
       "total_trades": 34,
-      "closed_trades": 19,
-      "win_rate": 0.3684,
-      "beat_spy_rate": 0.3158,
-      "avg_net_excess_bps": -120.3
+      "closed_trades": 20,
+      "win_rate": 0.35,
+      "beat_spy_rate": 0.3,
+      "avg_net_excess_bps": -145.6
     },
     {
       "label": "8k_ex99",
@@ -221,17 +221,17 @@
       "cap_tier": "discovery",
       "sector": "Other",
       "signal_source": "form4_cluster",
-      "status": "open",
+      "status": "stop_hit",
       "entry_date": "2026-12-30",
       "entry_price": 5.42,
       "stop_level": 4.99,
       "target_level": 6.29,
-      "exit_date": null,
-      "exit_price": null,
-      "net_ret": null,
-      "benchmark_ret": null,
-      "net_excess_bps": null,
-      "r_multiple": null,
+      "exit_date": "2026-12-31",
+      "exit_price": 4.99,
+      "net_ret": -0.08026,
+      "benchmark_ret": -0.01767,
+      "net_excess_bps": -625.9,
+      "r_multiple": -1.0,
       "lead_summary": "1 insider(s) (Director) purchased $3,514,073 on the open market (Form 4).",
       "lead_url": "https://www.sec.gov/Archives/edgar/data/1865200/000186520026000123/form4.xml"
     },
