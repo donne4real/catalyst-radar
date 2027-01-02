@@ -1,17 +1,17 @@
 {
-  "generated_at": "2027-01-01T02:57:22+00:00",
+  "generated_at": "2027-01-02T02:52:18+00:00",
   "summary": {
-    "total_trades": 154,
-    "closed_trades": 128,
+    "total_trades": 155,
+    "closed_trades": 129,
     "open_trades": 26,
-    "win_rate": 0.4453,
-    "beat_spy_rate": 0.4297,
-    "avg_net_return_bps": -10.6,
-    "avg_net_excess_bps": 5.0,
+    "win_rate": 0.4419,
+    "beat_spy_rate": 0.4264,
+    "avg_net_return_bps": -12.0,
+    "avg_net_excess_bps": 0.1,
     "avg_r_multiple": -0.05,
     "target_hits": 11,
     "stop_hits": 43,
-    "time_exits": 74,
+    "time_exits": 75,
     "slippage_bps": 10.0
   },
   "by_cap_tier": [
@@ -25,7 +25,7 @@
     },
     {
       "label": "discovery",
-      "total_trades": 34,
+      "total_trades": 35,
       "closed_trades": 21,
       "win_rate": 0.3333,
       "beat_spy_rate": 0.2857,
@@ -34,10 +34,10 @@
     {
       "label": "mid",
       "total_trades": 22,
-      "closed_trades": 14,
-      "win_rate": 0.4286,
-      "beat_spy_rate": 0.2143,
-      "avg_net_excess_bps": -200.6
+      "closed_trades": 15,
+      "win_rate": 0.4,
+      "beat_spy_rate": 0.2,
+      "avg_net_excess_bps": -228.7
     },
     {
       "label": "large",
@@ -52,14 +52,14 @@
     {
       "label": "news",
       "total_trades": 111,
-      "closed_trades": 102,
-      "win_rate": 0.4706,
-      "beat_spy_rate": 0.4608,
-      "avg_net_excess_bps": 41.4
+      "closed_trades": 103,
+      "win_rate": 0.466,
+      "beat_spy_rate": 0.4563,
+      "avg_net_excess_bps": 34.9
     },
     {
       "label": "form4_cluster",
-      "total_trades": 34,
+      "total_trades": 35,
       "closed_trades": 20,
       "win_rate": 0.35,
       "beat_spy_rate": 0.3,
@@ -91,6 +91,30 @@
     }
   ],
   "trades": [
+    {
+      "signal_date": "2027-01-02",
+      "ticker": "CRK",
+      "company": "Comstock Resources Inc",
+      "archetype": "Form 4 Insider Cluster Buy",
+      "conviction": 79,
+      "regime_stance": "selective",
+      "cap_tier": "discovery",
+      "sector": "Other",
+      "signal_source": "form4_cluster",
+      "status": "pending",
+      "entry_date": null,
+      "entry_price": null,
+      "stop_level": null,
+      "target_level": null,
+      "exit_date": null,
+      "exit_price": null,
+      "net_ret": null,
+      "benchmark_ret": null,
+      "net_excess_bps": null,
+      "r_multiple": null,
+      "lead_summary": "1 insider(s) (10% Owner) purchased $7,499,998 on the open market (Form 4).",
+      "lead_url": "https://www.sec.gov/Archives/edgar/data/23194/000175024026000007/primarydocument.xml"
+    },
     {
       "signal_date": "2026-12-31",
       "ticker": "BORR",
@@ -1266,30 +1290,6 @@
       "r_multiple": 0.47,
       "lead_summary": "APi Group raised its fiscal 2026 outlook and accelerated its target to achieve $10 billion in revenue by fiscal 2027.",
       "lead_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPbWx5Y1BiNGNNWnd1cDN5UW9PU0p2N1NLX2M3cjd4RmVSSWg0ZGZmOUFjVDBwZC16ZjdocjFPb1VnbWhDTnhqd2QtT0wtUl9Qa09nQ1dXZm1hZUgyOTQ0aE5aR2N3dmJtZ3pCazNMOXFmTjJMQkZiTm5ocURBelBzcEJvOWR4SHUzcF9adUpSbVJXaHgwUklIbEtJYTU1YmpxbmZJazVWWjFzdw?oc=5"
-    },
-    {
-      "signal_date": "2026-12-16",
-      "ticker": "LLY",
-      "company": "Eli Lilly and Company",
-      "archetype": "Regulatory / Clinical Catalyst",
-      "conviction": 81,
-      "regime_stance": "defensive",
-      "cap_tier": "mega",
-      "sector": "Biotech / Healthcare",
-      "signal_source": "news",
-      "status": "time_exit",
-      "entry_date": "2026-12-17",
-      "entry_price": 1320.66,
-      "stop_level": 1268.36,
-      "target_level": 1425.26,
-      "exit_date": "2026-12-23",
-      "exit_price": 1328.57,
-      "net_ret": 0.00599,
-      "benchmark_ret": 0.04189,
-      "net_excess_bps": -359.0,
-      "r_multiple": 0.15,
-      "lead_summary": "Eli Lilly has received regulatory approval in the European Union for Foundayo to treat obesity and type 2 diabetes.",
-      "lead_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOQXRweFY1blRpSnBTYnlwNWZac0dhZC1wdXFXUFRQTFltVTdGQlFVSTNnQ01aVml0WENnVjduZklLVnFsZXhVM1NmRnBXbmhkT2NCNXZxZmdfMzVpRU9SYk5udEpobFlGTmJ2WWlITUpOTEduY0NBN2NzT2haUHlVVVJOdzh0RVlVTW03WWdtdEFwSXlSYUZWejFtaUFINFBsU0RjY1RXOXRGeTRuUnNaRDd6UjcteDBpeVNLN3NnNjF5by0yaG11STRkc3VzNEZORG1jQzA3bFFHLTlGdncwV2pn?oc=5"
     }
   ]
 }
